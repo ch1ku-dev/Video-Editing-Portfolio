@@ -8,7 +8,7 @@ import "./featured-projects.css";
 export function FeaturedProjects() {
   const featured = homeFeaturedProjects
     .map(withMediaAvailability)
-    .filter(({ videoSrc, videoAvailable }) => !videoSrc || videoAvailable)
+    .filter(({ videoAvailable }) => videoAvailable)
     .slice(0, 4);
   if (!featured.length) return null;
 

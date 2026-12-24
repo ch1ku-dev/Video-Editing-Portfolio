@@ -9,7 +9,7 @@
 }
 
 .motion-projects {
-  margin-top: clamp(36px, 5vw, 68px);
+  margin-top: 0;
 }
 
 .motion-rows,
@@ -30,6 +30,12 @@
 .motion-row:nth-child(n + 3) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   height: clamp(188px, 21vw, 296px);
+}
+
+.motion-row.motion-row-single {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
 
 .motion-cell {
@@ -53,8 +59,7 @@
   transition: border-color 300ms ease;
 }
 
-.motion-card:disabled,
-.motion-card[data-placeholder] {
+.motion-card:disabled {
   cursor: default;
 }
 
@@ -197,11 +202,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.motion-coming-soon {
+.motion-showcase-duration {
   position: absolute;
   z-index: 1;
-  top: clamp(14px, 2vw, 25px);
-  right: clamp(14px, 2vw, 28px);
+  top: clamp(12px, 1.4vw, 18px);
+  right: clamp(12px, 1.4vw, 18px);
 }
 
 html:has(.motion-dialog[open]) {
@@ -327,7 +332,13 @@ html:has(.motion-dialog[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .motion-cell {
+  .motion-row.motion-row-single {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.motion-cell {
     aspect-ratio: 16 / 9;
   }
 

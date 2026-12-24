@@ -1,6 +1,6 @@
 export const projectCategories = [
+  "Shorts",
   "Motion Graphics",
-  "Short-Form Editing",
 ] as const;
 
 export type ProjectCategory = (typeof projectCategories)[number];
@@ -23,6 +23,21 @@ export interface Project {
 // Add media to public/videos and public/images, then add an entry here.
 export const projects: readonly Project[] = [
   {
+    id: "short-01",
+    title: "Understanding Autism",
+    category: "Shorts",
+    videoSrc: "/videos/short-01.mp4",
+    posterSrc: "/images/short-01.webp",
+    posterAlt: "The speaker looks into the camera in an outdoor setting.",
+    type: "Personal Editing Project",
+    role: "Short-Form Editing · Talking Head",
+    software: [],
+    description:
+      "A talking-head edit focused on clear communication, readable captions, pacing, and storytelling.",
+    order: 1,
+    homeFeaturedOrder: 2,
+  },
+  {
     id: "motion-01",
     title: "FLOW — SaaS Motion Design",
     category: "Motion Graphics",
@@ -38,64 +53,13 @@ export const projects: readonly Project[] = [
     order: 1,
     homeFeaturedOrder: 1,
   },
-  {
-    id: "short-01",
-    title: "Understanding Autism",
-    category: "Short-Form Editing",
-    videoSrc: "/videos/short-01.mp4",
-    posterSrc: "/images/short-01.webp",
-    posterAlt: "The speaker looks into the camera in an outdoor setting.",
-    type: "Personal Editing Project",
-    role: "Short-Form Editing · Talking Head",
-    software: [],
-    description:
-      "A talking-head edit focused on clear communication, readable captions, pacing, and storytelling.",
-    order: 1,
-    homeFeaturedOrder: 2,
-  },
-  {
-    id: "short-02",
-    title: "Talking Head 02",
-    category: "Short-Form Editing",
-    posterSrc: "/images/short-02.webp",
-    posterAlt: "A speaker in a baseball cap gesturing toward the camera.",
-    type: "",
-    role: "",
-    software: [],
-    description: "Project description pending.",
-    order: 2,
-    homeFeaturedOrder: 3,
-  },
-  {
-    id: "short-03",
-    title: "Talking Head 03",
-    category: "Short-Form Editing",
-    posterSrc: "/images/short-03.webp",
-    posterAlt: "A speaker in a green top beside a microphone.",
-    type: "",
-    role: "",
-    software: [],
-    description: "Project description pending.",
-    order: 3,
-  },
-  {
-    id: "short-04",
-    title: "Talking Head 04",
-    category: "Short-Form Editing",
-    posterSrc: "/images/short-04.webp",
-    posterAlt: "A speaker in glasses with yellow captions.",
-    type: "",
-    role: "",
-    software: [],
-    description: "Project description pending.",
-    order: 4,
-  },
 ];
 
 export type GalleryMedia = Pick<
   Project,
   "id" | "title" | "videoSrc" | "posterSrc" | "posterAlt" | "homeFeaturedOrder"
->;
+> &
+  Partial<Pick<Project, "category" | "type" | "role" | "description">>;
 
 export const featuredShowreel: GalleryMedia & { videoSrc: string } = {
   id: "showreel",
@@ -106,40 +70,9 @@ export const featuredShowreel: GalleryMedia & { videoSrc: string } = {
 };
 
 // Each pair is one Work gallery row. homeFeaturedOrder separately controls Home.
-export const motionGalleryProjects: readonly GalleryMedia[] = [
-  ...projects.filter((project) => project.category === "Motion Graphics"),
-  {
-    id: "motion-02",
-    title: "Motion 02",
-    posterSrc: "/images/motion-02.webp",
-    posterAlt: "Still from Motion 02",
-    homeFeaturedOrder: 4,
-  },
-  {
-    id: "motion-03",
-    title: "Motion 03",
-    posterSrc: "/images/motion-03.webp",
-    posterAlt: "Still from Motion 03",
-  },
-  {
-    id: "motion-04",
-    title: "Motion 04",
-    posterSrc: "/images/motion-04.webp",
-    posterAlt: "Still from Motion 04",
-  },
-  {
-    id: "motion-05",
-    title: "Motion 05",
-    posterSrc: "/images/motion-05.webp",
-    posterAlt: "Still from Motion 05",
-  },
-  {
-    id: "motion-06",
-    title: "Motion 06",
-    posterSrc: "/images/motion-06.webp",
-    posterAlt: "Still from Motion 06",
-  },
-];
+export const motionGalleryProjects: readonly GalleryMedia[] = projects.filter(
+  (project) => project.category === "Motion Graphics",
+);
 
 export const homeFeaturedProjects = [
   featuredShowreel,

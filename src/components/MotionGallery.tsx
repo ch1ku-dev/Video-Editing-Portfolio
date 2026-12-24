@@ -27,13 +27,15 @@ export type GalleryItem = GalleryMedia & {
 
 type PlayableGalleryItem = GalleryItem & { videoSrc: string };
 
-type ShortFormDetails = Pick<Project, "category" | "description" | "type">;
+type ShortFormDetails = Pick<Project, "category" | "description" | "type"> & {
+  role?: Project["role"];
+};
 
 type MotionGalleryProps =
   | {
       showreel?: GalleryItem;
       projects: readonly GalleryItem[];
-      variant?: "hero";
+      variant?: "hero" | "showreel" | "motion";
     }
   | {
       showreel?: never;
@@ -104,6 +106,7 @@ function MotionCard({
   item,
   sizes,
   featured = false,
+  showcase = false,
   shortForm,
   onPreview,
   onStop,
@@ -115,6 +118,7 @@ function MotionCard({
   item: GalleryItem;
   sizes?: string;
   featured?: boolean;
+  showcase?: boolean;
   shortForm?: ShortFormDetails & { featured: boolean };
   onPreview: (event: PointerEvent<HTMLButtonElement>, src: string) => void;
   onStop: () => void;
@@ -122,15 +126,17 @@ function MotionCard({
   onPlaying: (video: HTMLVideoElement) => void;
   onError: (video: HTMLVideoElement) => void;
 }) {
+  if (!item.videoSrc) return null;
+
   const previewSrc =
     item.videoAvailable && (!shortForm || shortForm.featured)
       ? item.videoSrc
       : undefined;
-  const descriptionId = shortForm ? `${id}-description` : undefined;
+  const descriptionId = shortForm || showcase ? `${id}-description` : undefined;
   const cardProps = {
     className: "motion-card",
     "data-no-poster": !item.posterAvailable || undefined,
-    "data-depth": shortForm ? undefined : "",
+    "data-depth": shortForm && !showcase ? undefined : "",
   };
   const content = (
     <>
@@ -164,26 +170,32 @@ function MotionCard({
           onError={(event) => onError(event.currentTarget)}
         />
       )}
-      {shortForm?.featured && <span className="motion-badge">Featured</span>}
+      {!showcase && shortForm?.featured && (
+        <span className="motion-badge">Featured</span>
+      )}
       {featured && <span className="motion-badge">★ FEATURED SHOWREEL</span>}
       {item.videoAvailable && (
         <span className="motion-play" aria-hidden="true">
           <Play
-            size={featured || shortForm?.featured ? 24 : 17}
+            size={featured || shortForm?.featured || showcase ? 24 : 17}
             fill="currentColor"
             strokeWidth={0}
           />
         </span>
       )}
-      {!item.videoSrc && (
-        <span className="motion-duration motion-coming-soon">Coming Soon</span>
-      )}
-      {shortForm ? (
+      {showcase ? (
+        item.videoAvailable &&
+        item.duration !== undefined && (
+          <span className="motion-duration motion-showcase-duration">
+            {formatTime(item.duration)}
+          </span>
+        )
+      ) : shortForm ? (
         <>
           {item.videoAvailable && item.duration !== undefined && (
             <span className="motion-duration">{formatTime(item.duration)}</span>
           )}
-          {item.videoSrc && !item.videoAvailable && (
+          {!item.videoAvailable && (
             <span className="motion-duration">Unavailable</span>
           )}
           <span className="motion-caption short-form-caption">
@@ -208,7 +220,7 @@ function MotionCard({
           {featured && item.duration !== undefined && (
             <span className="motion-duration">{formatTime(item.duration)}</span>
           )}
-          {item.videoSrc && !item.videoAvailable && (
+          {!item.videoAvailable && (
             <span className="motion-duration">Unavailable</span>
           )}
         </span>
@@ -222,39 +234,35 @@ function MotionCard({
       className={
         featured
           ? "motion-tile motion-tile-featured"
-          : shortForm?.featured
-            ? "motion-tile short-form-featured"
-            : "motion-tile"
+          : showcase
+            ? "motion-tile motion-tile-showcase"
+            : shortForm?.featured
+              ? "motion-tile short-form-featured"
+              : "motion-tile"
       }
       data-scroll-reveal
     >
-      {item.videoSrc ? (
-        <button
-          type="button"
-          {...cardProps}
-          data-cursor={item.videoAvailable ? "PLAY" : undefined}
-          aria-label={
-            item.videoAvailable
-              ? `Play ${item.title}`
-              : `${item.title} — video unavailable`
-          }
-          aria-haspopup={item.videoAvailable ? "dialog" : undefined}
-          aria-describedby={descriptionId}
-          disabled={!item.videoAvailable}
-          onPointerEnter={
-            previewSrc ? (event) => onPreview(event, previewSrc) : undefined
-          }
-          onPointerLeave={previewSrc ? onStop : undefined}
-          onPointerCancel={previewSrc ? onStop : undefined}
-          onClick={(event) => onOpen(event.currentTarget, item)}
-        >
-          {content}
-        </button>
-      ) : (
-        <div {...cardProps} data-placeholder="">
-          {content}
-        </div>
-      )}
+      <button
+        type="button"
+        {...cardProps}
+        data-cursor={item.videoAvailable ? "PLAY" : undefined}
+        aria-label={
+          item.videoAvailable
+            ? `Play ${item.title}`
+            : `${item.title} — video unavailable`
+        }
+        aria-haspopup={item.videoAvailable ? "dialog" : undefined}
+        aria-describedby={item.description ? descriptionId : undefined}
+        disabled={!item.videoAvailable}
+        onPointerEnter={
+          previewSrc ? (event) => onPreview(event, previewSrc) : undefined
+        }
+        onPointerLeave={previewSrc ? onStop : undefined}
+        onPointerCancel={previewSrc ? onStop : undefined}
+        onClick={(event) => onOpen(event.currentTarget, item)}
+      >
+        {content}
+      </button>
     </article>
   );
 }
@@ -344,7 +352,57 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
     },
   };
 
-  const rows = variant === "short-form" ? (
+  const singleItem =
+    (variant === "short-form" || variant === "motion") &&
+    projects.length === 1
+      ? projects[0]
+      : null;
+
+  const rows = singleItem ? (
+    <div
+      className={
+        variant === "short-form"
+          ? "work-showcase work-showcase-portrait"
+          : "work-showcase work-showcase-landscape"
+      }
+    >
+      <MotionCard
+        id={singleItem.id}
+        item={singleItem}
+        showcase
+        sizes={
+          variant === "short-form"
+            ? "(max-width: 640px) 92vw, 380px"
+            : "(max-width: 820px) 92vw, 760px"
+        }
+        {...cardHandlers}
+      />
+      <div className="work-showcase-meta" data-scroll-reveal>
+        {singleItem.type && (
+          <p className="editorial-label work-showcase-type">
+            {singleItem.type}
+          </p>
+        )}
+        <h3 className="work-showcase-title">{singleItem.title}</h3>
+        {singleItem.role && (
+          <p className="work-showcase-role">{singleItem.role}</p>
+        )}
+        {singleItem.description && (
+          <p
+            id={`${singleItem.id}-description`}
+            className="work-showcase-description"
+          >
+            {singleItem.description}
+          </p>
+        )}
+        {singleItem.videoAvailable && singleItem.duration !== undefined && (
+          <p className="work-showcase-duration">
+            Duration · {formatTime(singleItem.duration)}
+          </p>
+        )}
+      </div>
+    </div>
+  ) : variant === "short-form" ? (
     <div className="short-form-grid">
       {projects.map((item, index) => (
         <MotionCard
@@ -362,20 +420,32 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
       ))}
     </div>
   ) : (
-    <div className={showreel ? "motion-rows" : "motion-rows featured-grid"}>
-      {Array.from({ length: Math.ceil(projects.length / 2) }, (_, row) => (
-        <div className="motion-row" key={row}>
-          {projects.slice(row * 2, row * 2 + 2).map((item) => (
-            <div className="motion-cell" key={item.id}>
-              <MotionCard
-                id={showreel ? item.id : `featured-${item.id}`}
-                item={item}
-                {...cardHandlers}
-              />
-            </div>
-          ))}
-        </div>
-      ))}
+    <div
+      className={
+        variant === "motion" ? "motion-rows" : "motion-rows featured-grid"
+      }
+    >
+      {Array.from({ length: Math.ceil(projects.length / 2) }, (_, row) => {
+        const rowItems = projects.slice(row * 2, row * 2 + 2);
+        return (
+          <div
+            className={
+              rowItems.length === 1 ? "motion-row motion-row-single" : "motion-row"
+            }
+            key={row}
+          >
+            {rowItems.map((item) => (
+              <div className="motion-cell" key={item.id}>
+                <MotionCard
+                  id={variant === "motion" ? item.id : `featured-${item.id}`}
+                  item={item}
+                  {...cardHandlers}
+                />
+              </div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 
@@ -393,6 +463,13 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
           featured
           {...cardHandlers}
         />
+      ) : showreel && variant === "showreel" ? (
+        <MotionCard
+          id={showreel.id}
+          item={showreel}
+          featured
+          {...cardHandlers}
+        />
       ) : showreel ? (
         <>
           <MotionCard
@@ -401,14 +478,15 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
             featured
             {...cardHandlers}
           />
-          <section className="motion-projects" aria-labelledby="category-0">
+          <section className="motion-projects" aria-labelledby="category-1">
             <header className="work-categoryHeader">
               <span className="work-categoryIndex" aria-hidden="true">
-                01
+                02
               </span>
-              <h2 id="category-0">Motion Graphics</h2>
+              <h2 id="category-1">Motion Graphics</h2>
               <span className="work-categoryCount">
-                {String(projects.length).padStart(2, "0")} PROJECTS
+                {String(projects.length).padStart(2, "0")}{" "}
+                {projects.length === 1 ? "PROJECT" : "PROJECTS"}
               </span>
             </header>
             {rows}
