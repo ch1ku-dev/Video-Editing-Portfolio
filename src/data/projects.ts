@@ -38,6 +38,38 @@ export const projects: readonly Project[] = [
     homeFeaturedOrder: 2,
   },
   {
+    id: "short-02",
+    title: "Adding Value — Talking Head",
+    category: "Shorts",
+    videoSrc: "/videos/short-02.mp4",
+    posterSrc: "/images/short-02-poster.webp",
+    posterAlt:
+      "A speaker in sunglasses and a dark knit sweater sitting on a beach and talking to the camera.",
+    type: "Talking Head Short",
+    role: "Short-Form Editing · Talking Head",
+    software: [],
+    description:
+      "A talking-head edit focused on growth mindset and problem solving, with kinetic captions, visual callouts, and clean pacing.",
+    order: 2,
+    homeFeaturedOrder: 3,
+  },
+  {
+    id: "short-03",
+    title: "Going All-In — Talking Head",
+    category: "Shorts",
+    videoSrc: "/videos/short-03.mp4",
+    posterSrc: "/images/short-03-poster.webp",
+    posterAlt:
+      "A speaker in a camo cap speaking into a studio microphone with warm rim lighting.",
+    type: "Talking Head Short",
+    role: "Short-Form Editing · Talking Head",
+    software: [],
+    description:
+      "A high-contrast studio talking-head edit built around a strong opening hook, bold captions, and punchy short-form pacing.",
+    order: 3,
+    homeFeaturedOrder: 4,
+  },
+  {
     id: "motion-01",
     title: "FLOW — SaaS Motion Design",
     category: "Motion Graphics",

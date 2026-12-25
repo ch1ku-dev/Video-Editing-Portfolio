@@ -128,10 +128,7 @@ function MotionCard({
 }) {
   if (!item.videoSrc) return null;
 
-  const previewSrc =
-    item.videoAvailable && (!shortForm || shortForm.featured)
-      ? item.videoSrc
-      : undefined;
+  const previewSrc = item.videoAvailable ? item.videoSrc : undefined;
   const descriptionId = shortForm || showcase ? `${id}-description` : undefined;
   const cardProps = {
     className: "motion-card",
@@ -213,7 +210,7 @@ function MotionCard({
         <span className="motion-caption">
           <span>
             <span className="motion-label">
-              {featured ? "Showreel" : "Motion Graphics"}
+              {featured ? "Showreel" : (item.category ?? "Motion Graphics")}
             </span>
             <span className="motion-title">{item.title}</span>
           </span>
@@ -411,8 +408,8 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
           item={item}
           sizes={
             index === 0
-              ? "(max-width: 640px) 90vw, (max-width: 1099px) 45vw, 530px"
-              : "(max-width: 640px) 90vw, (max-width: 1099px) 45vw, 270px"
+              ? "(max-width: 640px) 90vw, (max-width: 1099px) 34vw, 530px"
+              : "(max-width: 640px) 90vw, (max-width: 1099px) 34vw, 380px"
           }
           shortForm={{ ...item, featured: index === 0 }}
           {...cardHandlers}

@@ -535,6 +535,10 @@
   --short-form-inset: clamp(12px, 1.3vw, 18px);
 }
 
+.short-form-grid:has(> :nth-child(3):last-child) {
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+}
+
 .short-form-grid .motion-tile {
   width: 100%;
   height: auto;
@@ -630,13 +634,18 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .short-form-grid:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .short-form-grid .motion-tile {
     aspect-ratio: 4 / 5;
   }
 }
 
 @media (max-width: 640px) {
-  .short-form-grid {
+  .short-form-grid,
+  .short-form-grid:has(> :nth-child(3):last-child) {
     grid-template-columns: minmax(0, 1fr);
   }
 

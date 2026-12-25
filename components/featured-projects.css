@@ -92,6 +92,14 @@
   object-position: center 28%;
 }
 
+#featured-short-02 :is(.motion-poster, .motion-preview) {
+  object-position: center 44%;
+}
+
+#featured-short-03 :is(.motion-poster, .motion-preview) {
+  object-position: center 28%;
+}
+
 .featured-grid .motion-label {
   display: none;
 }
