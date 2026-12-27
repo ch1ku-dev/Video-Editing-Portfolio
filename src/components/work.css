@@ -1,5 +1,5 @@
 .work-section {
-  background: #000;
+  background: var(--background);
   position: relative;
   padding: 100px clamp(24px, 6vw, 100px) 112px;
   scroll-margin-top: 10px;
@@ -21,7 +21,7 @@
   margin: 0 0 20px;
   font-size: 10px;
   letter-spacing: 0.26em;
-  color: #929292;
+  color: var(--text-muted);
 }
 .work-title {
   margin: 0;
@@ -31,13 +31,13 @@
   letter-spacing: -0.05em;
 }
 .work-title span {
-  color: #929292;
+  color: var(--secondary);
 }
 .work-intro {
   margin: 0 0 4px;
   font-size: 14px;
   line-height: 1.8;
-  color: #929292;
+  color: var(--secondary);
 }
 .work-categories {
   display: flex;
@@ -48,11 +48,11 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  border-top: 1px solid #262626;
+  border-top: 1px solid var(--stroke-subtle);
   padding: 24px 0 28px;
 }
 .work-categoryIndex {
-  color: #888;
+  color: var(--text-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -64,16 +64,16 @@
 }
 .work-categoryCount {
   margin-left: auto;
-  color: #929292;
+  color: var(--text-muted);
   font-size: 9px;
   letter-spacing: 0.16em;
   white-space: nowrap;
 }
 .work-player {
-  border: 1px solid #292929;
+  border: 1px solid var(--stroke);
   border-radius: 12px;
   overflow: hidden;
-  background: #101010;
+  background: var(--surface);
   transition: border-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .work-player:hover,
@@ -87,7 +87,7 @@
   align-items: center;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #0a0a0a;
+  background: var(--background);
 }
 .work-portrait .work-viewport {
   aspect-ratio: 9 / 16;
@@ -115,7 +115,7 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  color: #929292;
+  color: var(--secondary);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -131,15 +131,15 @@
 .work-fallback p {
   margin: 0;
   font-size: 11px;
-  color: #666;
+  color: var(--text-muted);
 }
 .work-controls {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-top: 1px solid #242424;
-  background: #101010;
+  border-top: 1px solid var(--stroke-subtle);
+  background: var(--background-secondary);
 }
 .work-controlButton {
   flex-shrink: 0;
@@ -152,15 +152,15 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #e7e7e7;
+  color: var(--foreground);
   cursor: pointer;
   transition:
     background 300ms cubic-bezier(0.22, 1, 0.36, 1),
     color 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .work-controlButton:hover {
-  background: #262626;
-  color: white;
+  background: var(--surface-elevated);
+  color: var(--accent-hover);
 }
 .work-controlButton:disabled {
   opacity: 0.3;
@@ -193,13 +193,13 @@
   background: linear-gradient(
     to right,
     var(--accent) var(--progress),
-    #353535 var(--progress)
+    var(--stroke) var(--progress)
   );
 }
 .work-timeline input::-moz-range-track {
   height: 3px;
   border-radius: 3px;
-  background: #353535;
+  background: var(--stroke);
 }
 .work-timeline input::-moz-range-progress {
   height: 3px;
@@ -228,14 +228,14 @@
 .work-time {
   font-size: 10px;
   font-variant-numeric: tabular-nums;
-  color: #a6a6a6;
+  color: var(--secondary);
   white-space: nowrap;
   padding: 0 6px;
 }
 .work-notice {
   margin: 0;
   padding: 0 20px 12px;
-  color: #aaa;
+  color: var(--secondary);
   font-size: 11px;
 }
 @media (max-width: 640px) {

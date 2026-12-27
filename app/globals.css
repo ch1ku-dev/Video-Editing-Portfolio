@@ -1,12 +1,20 @@
 ﻿@import "tailwindcss";
 
 :root {
-  --background: #10110f;
-  --foreground: #f3f1e8;
-  --muted: #a8a79d;
-  --stroke: #34362e;
-  --accent: #d8eb9a;
-  --accent-border: color-mix(in srgb, var(--accent) 48%, var(--stroke));
+  --background: #101110;
+  --background-secondary: #141513;
+  --surface: #191a18;
+  --surface-elevated: #20211e;
+  --foreground: #e8e6df;
+  --secondary: #a5a39a;
+  --muted: #a5a39a;
+  --text-muted: #77776f;
+  --stroke: #30312d;
+  --stroke-subtle: #252622;
+  --accent: #b8b5aa;
+  --accent-hover: #d0cdc2;
+  --accent-foreground: #121311;
+  --accent-border: color-mix(in srgb, var(--accent) 46%, var(--stroke));
   --studio-gutter: clamp(20px, 5.15vw, 84px);
   --studio-max: 1360px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -15,6 +23,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-accent: var(--accent);
+  --color-border: var(--stroke);
   --font-sans: var(--font-general-sans), Arial, Helvetica, sans-serif;
 }
 
@@ -44,7 +56,7 @@ button {
 
 ::selection {
   background: var(--accent);
-  color: #15180e;
+  color: var(--accent-foreground);
 }
 
 :focus-visible {
@@ -64,7 +76,7 @@ button {
   padding: 12px 20px;
   transform: translateY(-180%);
   background: var(--accent);
-  color: #15180e;
+  color: var(--accent-foreground);
 }
 
 .skip-link:focus {

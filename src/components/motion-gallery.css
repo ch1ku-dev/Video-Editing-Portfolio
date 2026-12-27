@@ -50,9 +50,9 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border: 1px solid #292929;
+  border: 1px solid var(--stroke-subtle);
   border-radius: 14px;
-  background: #101010;
+  background: var(--surface);
   color: var(--foreground);
   text-align: left;
   cursor: pointer;
@@ -122,7 +122,7 @@
   padding: 6px 10px;
   border: 1px solid var(--accent-border);
   border-radius: 999px;
-  background: rgb(8 8 8 / 85%);
+  background: rgb(16 17 16 / 84%);
   color: var(--accent);
   font-size: 9px;
   font-weight: 700;
@@ -136,13 +136,15 @@
   height: 44px;
   margin: auto;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 55%);
+  border: 1px solid rgb(232 230 223 / 52%);
   border-radius: 50%;
-  background: rgb(8 8 8 / 62%);
-  color: white;
+  background: rgb(16 17 16 / 64%);
+  color: var(--foreground);
   transition:
     transform 300ms ease,
-    background 300ms ease;
+    background 300ms ease,
+    border-color 300ms ease,
+    color 300ms ease;
 }
 
 .motion-tile-featured .motion-play {
@@ -156,7 +158,9 @@
 
 .motion-card:is(:hover, :focus-visible) .motion-play {
   transform: scale(1.09);
-  background: rgb(8 8 8 / 85%);
+  background: rgb(20 21 19 / 86%);
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
 }
 
 .motion-caption {
@@ -170,7 +174,7 @@
 .motion-label {
   display: block;
   margin-bottom: 3px;
-  color: #d0d0d0;
+  color: var(--secondary);
   font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -196,8 +200,8 @@
   flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 5px;
-  background: rgb(8 8 8 / 78%);
-  color: #ddd;
+  background: rgb(16 17 16 / 78%);
+  color: var(--foreground);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -232,7 +236,7 @@ html:has(.motion-dialog[open]) {
 }
 
 .motion-dialog::backdrop {
-  background: rgb(0 0 0 / 89%);
+  background: rgb(10 11 10 / 88%);
   backdrop-filter: blur(6px);
   animation: motion-backdrop-in 440ms ease both;
 }
@@ -244,7 +248,7 @@ html:has(.motion-dialog[open]) {
   overflow: auto;
   border: 1px solid var(--stroke);
   border-radius: 14px;
-  background: #0a0a0a;
+  background: var(--surface);
   animation: motion-dialog-in 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -262,7 +266,7 @@ html:has(.motion-dialog[open]) {
 }
 
 .motion-dialog-panel .work-expanded {
-  background: #0a0a0a;
+  background: var(--background);
   border: 0;
   border-radius: 0;
 }

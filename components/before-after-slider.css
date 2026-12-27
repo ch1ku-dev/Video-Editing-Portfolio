@@ -5,7 +5,7 @@
   width: 100%;
   overflow: hidden;
   border-radius: 4px;
-  background: #0e0f0d;
+  background: var(--background);
   cursor: ew-resize;
   user-select: none;
   -webkit-user-select: none;
@@ -52,9 +52,9 @@
   align-items: center;
   gap: 7px;
   padding: 5px 10px;
-  border: 1px solid rgb(243 241 232 / 14%);
+  border: 1px solid rgb(232 230 223 / 14%);
   border-radius: 3px;
-  background: rgb(16 17 15 / 72%);
+  background: rgb(16 17 16 / 74%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--foreground);
@@ -69,7 +69,7 @@
 
 .ba-label-before {
   left: clamp(12px, 1.8vw, 20px);
-  color: rgb(243 241 232 / 86%);
+  color: rgb(232 230 223 / 88%);
 }
 
 .ba-label-after {
@@ -96,8 +96,8 @@
   z-index: 3;
   width: 1px;
   transform: translateX(-0.5px);
-  background: rgb(243 241 232 / 82%);
-  box-shadow: 0 0 0 1px rgb(16 17 15 / 32%);
+  background: rgb(232 230 223 / 78%);
+  box-shadow: 0 0 0 1px rgb(16 17 16 / 36%);
   pointer-events: none;
   will-change: left;
 }
@@ -113,13 +113,13 @@
   place-items: center;
   padding: 0;
   transform: translate(-50%, -50%);
-  border: 1px solid rgb(243 241 232 / 58%);
+  border: 1px solid rgb(232 230 223 / 52%);
   border-radius: 50%;
-  background: rgb(16 17 15 / 78%);
+  background: rgb(20 21 19 / 82%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--foreground);
-  box-shadow: 0 6px 22px rgb(0 0 0 / 36%);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 38%);
   cursor: ew-resize;
   will-change: left;
   transition:
@@ -132,9 +132,9 @@
 .ba-slider:hover .ba-handle,
 .ba-slider[data-dragging="true"] .ba-handle,
 .ba-handle:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: rgb(16 17 15 / 90%);
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
+  background: rgb(25 26 24 / 92%);
 }
 
 .ba-slider[data-dragging="true"] .ba-handle {

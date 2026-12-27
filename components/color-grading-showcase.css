@@ -1,6 +1,6 @@
 .grading-showcase {
   background: var(--background);
-  border-top: 1px solid var(--stroke);
+  border-top: 1px solid var(--stroke-subtle);
   padding: clamp(64px, 7.8vw, 124px) var(--studio-gutter);
 }
 
@@ -75,7 +75,7 @@
 }
 
 .grading-hint {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -92,7 +92,7 @@
   padding: 9px;
   border: 1px solid var(--stroke);
   border-radius: 9px;
-  background: #171914;
+  background: var(--surface);
 }
 
 .grading-meta {
@@ -101,7 +101,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 6px 4px;
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 10px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -124,10 +124,10 @@
   min-width: 36px;
   min-height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--stroke);
+  border: 1px solid var(--stroke-subtle);
   border-radius: 4px;
   background: transparent;
-  color: var(--muted);
+  color: var(--secondary);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.14em;
@@ -145,7 +145,7 @@
 }
 
 .grading-switch-btn[aria-pressed="true"] {
-  background: #292c22;
+  background: var(--surface-elevated);
   border-color: var(--accent-border);
   color: var(--accent);
 }

@@ -77,7 +77,7 @@
 .info-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid var(--stroke);
+  border-block: 1px solid var(--stroke-subtle);
 }
 
 .info-stat {
@@ -89,7 +89,7 @@
 }
 
 .info-stat:not(:nth-child(4n + 1)) {
-  border-inline-start: 1px solid var(--stroke);
+  border-inline-start: 1px solid var(--stroke-subtle);
 }
 
 .info-stat-value {
@@ -120,8 +120,8 @@
   align-items: center;
   gap: clamp(8px, 1.4vw, 16px);
   padding-block: clamp(12px, 1.6vw, 18px);
-  border-top: 1px solid var(--stroke);
-  color: var(--muted);
+  border-top: 1px solid var(--stroke-subtle);
+  color: var(--secondary);
   font-size: clamp(13px, 1.3vw, 16px);
   line-height: 1.35;
   transition: color 0.28s ease;
@@ -149,7 +149,7 @@
 .identity-note {
   padding: clamp(20px, 3vw, 34px);
   border: 1px solid var(--stroke);
-  background: #161714;
+  background: var(--surface);
 }
 
 .identity-note h2 {
@@ -198,8 +198,8 @@
   gap: 20px clamp(26px, 4vw, 60px);
   margin-top: clamp(48px, 7vw, 92px);
   padding: clamp(26px, 5vw, 72px);
-  background: #1d2017;
-  border: 1px solid #343b28;
+  background: var(--surface-elevated);
+  border: 1px solid var(--stroke);
 }
 
 .info-availability h2 {
@@ -234,7 +234,7 @@
 .hire-body {
   padding: clamp(22px, 4vw, 44px);
   border: 1px solid var(--stroke);
-  background: #161714;
+  background: var(--surface);
 }
 
 .hire-direct {
@@ -242,7 +242,7 @@
   gap: 14px;
   margin-top: 30px;
   padding-top: 20px;
-  border-top: 1px solid var(--stroke);
+  border-top: 1px solid var(--stroke-subtle);
   font-size: 15px;
 }
 
@@ -257,7 +257,7 @@
 .info-contact a:hover,
 .hire-direct a:hover,
 .footer-connect a:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 
 .hire-fields {
@@ -279,7 +279,7 @@
   padding: 10px 12px;
   border: 1px solid var(--stroke);
   border-radius: 3px;
-  background: #0e0f0d;
+  background: var(--background);
   color: var(--foreground);
   color-scheme: dark;
   font-size: 16px;
@@ -287,7 +287,7 @@
 }
 
 .hire-fields select:invalid {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .hire-fields select option {
   color: var(--foreground);
@@ -312,16 +312,16 @@
 }
 
 .hire-form-actions p {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 
 .site-footer {
   padding-block: clamp(39px, 6vw, 80px) 22px;
-  border-top: 1px solid var(--stroke);
-  background: #171914;
-  color: var(--muted);
+  border-top: 1px solid var(--stroke-subtle);
+  background: var(--background-secondary);
+  color: var(--secondary);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -337,7 +337,7 @@
   justify-content: space-between;
   gap: 14px;
   padding-bottom: clamp(26px, 5vw, 68px);
-  border-bottom: 1px solid var(--stroke);
+  border-bottom: 1px solid var(--stroke-subtle);
   color: var(--foreground);
 }
 
@@ -369,8 +369,9 @@
 }
 
 .studio-footer-arrow:hover {
-  background: var(--accent);
-  color: #15180e;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-foreground);
 }
 .studio-footer-arrow svg {
   width: 48%;
@@ -409,7 +410,7 @@
   place-items: center;
   border: 1px solid var(--stroke);
   border-radius: 5px;
-  color: var(--muted);
+  color: var(--secondary);
   transition:
     color 0.28s ease,
     border-color 0.28s ease;
@@ -417,12 +418,13 @@
 
 .footer-socials a.footer-socialIcon:is(:hover, :focus-visible) {
   border-color: var(--accent-border);
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 
 .footer-copyright {
   padding-top: 19px;
-  border-top: 1px solid var(--stroke);
+  border-top: 1px solid var(--stroke-subtle);
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -444,7 +446,7 @@
     border-inline-start: 0;
   }
   .info-stat:nth-child(n + 3) {
-    border-top: 1px solid var(--stroke);
+    border-top: 1px solid var(--stroke-subtle);
   }
   .info-stats .editorial-label {
     font-size: 10px;
