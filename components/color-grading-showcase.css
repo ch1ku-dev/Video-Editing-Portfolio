@@ -111,6 +111,50 @@
   color: var(--foreground);
 }
 
+.grading-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.grading-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.grading-switch-btn:hover {
+  color: var(--foreground);
+  border-color: var(--accent-border);
+}
+
+.grading-switch-btn[aria-pressed="true"] {
+  background: #292c22;
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.grading-switch-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   .grading-header {
     align-items: flex-start;
@@ -126,5 +170,12 @@
     font-size: 9px;
     letter-spacing: 0.12em;
     padding: 10px 4px 2px;
+  }
+
+  .grading-switch-btn {
+    min-width: 34px;
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 9px;
   }
 }

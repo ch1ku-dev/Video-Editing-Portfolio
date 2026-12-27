@@ -1,4 +1,4 @@
-import { BeforeAfterSlider } from "./before-after-slider";
+import { ColorGradingFrame } from "./color-grading-frame";
 import { PageMotion } from "./page-motion";
 import {
   colorGradeComparisons,
@@ -47,31 +47,7 @@ export function ColorGradingShowcase({
         </header>
 
         <div className="grading-list">
-          {available.map((item, index) => (
-            <figure
-              key={item.id}
-              className="grading-frame"
-              data-scroll-reveal
-            >
-              <BeforeAfterSlider
-                rawSrc={item.rawSrc}
-                gradedSrc={item.gradedSrc}
-                rawAlt={item.rawAlt}
-                gradedAlt={item.gradedAlt}
-                beforeLabel={item.beforeLabel}
-                afterLabel={item.afterLabel}
-                aspectRatio={item.aspectRatio}
-                rawCrop={item.rawCrop}
-                ariaLabel={`Compare ${item.title} before and after color grading`}
-              />
-              <figcaption className="grading-meta">
-                <span className="grading-meta-title">
-                  {String(index + 1).padStart(2, "0")} / {item.title}
-                </span>
-                <span>{item.caption ?? "Before / After Grade"}</span>
-              </figcaption>
-            </figure>
-          ))}
+          <ColorGradingFrame comparisons={available} />
         </div>
       </PageMotion>
     </section>

@@ -36,4 +36,25 @@ export const colorGradeComparisons: ColorGradeComparison[] = [
       height: 2283,
     },
   },
+  {
+    id: "grade-02",
+    title: "Golden Canopy",
+    caption: "Before / After Grade",
+    rawSrc: "/images/before-after/raw-02.jpg",
+    gradedSrc: "/images/before-after/graded-02.jpg",
+    rawAlt: "Ungraded raw backlit portrait of a woman in a sunlit forest wearing a white shirt and light trousers",
+    gradedAlt: "Color-graded frame of the same backlit forest portrait with warm golden highlights, richer skin tones, and cinematic contrast",
+    beforeLabel: "BEFORE",
+    afterLabel: "AFTER",
+    aspectRatio: "5472 / 3648",
+    // raw-02.jpg is 5496x3670; graded-02.jpg is a 1:1 native 5472x3648 crop from (12, 12).
+    rawCrop: {
+      sourceWidth: 5496,
+      sourceHeight: 3670,
+      x: 12,
+      y: 12,
+      width: 5472,
+      height: 3648,
+    },
+  },
 ];
