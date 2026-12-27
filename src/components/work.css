@@ -21,7 +21,7 @@
   margin: 0 0 20px;
   font-size: 10px;
   letter-spacing: 0.26em;
-  color: var(--text-muted);
+  color: var(--text-label);
 }
 .work-title {
   margin: 0;
@@ -52,7 +52,7 @@
   padding: 24px 0 28px;
 }
 .work-categoryIndex {
-  color: var(--text-muted);
+  color: var(--text-label);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -64,7 +64,7 @@
 }
 .work-categoryCount {
   margin-left: auto;
-  color: var(--text-muted);
+  color: var(--text-label);
   font-size: 9px;
   letter-spacing: 0.16em;
   white-space: nowrap;

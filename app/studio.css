@@ -59,14 +59,14 @@
 }
 
 .nav-link {
-  color: var(--muted);
+  color: var(--nav-inactive);
 }
 .nav-link:hover {
   color: var(--foreground);
 }
 .nav-link[aria-current="page"] {
   background: var(--surface-elevated);
-  color: var(--indigo);
+  color: var(--nav-active);
 }
 .nav-cta {
   margin-left: 10px;
@@ -125,7 +125,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: clamp(16px, 2.7vw, 36px);
-  color: var(--muted);
+  color: var(--text-label);
   font-size: clamp(10px, 1vw, 12px);
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -883,11 +883,12 @@
   .mobile-links a {
     display: block;
     padding: 10px;
+    color: var(--nav-inactive);
     font-size: 14px;
   }
   .mobile-links a[aria-current="page"] {
     background: var(--surface-elevated);
-    color: var(--indigo);
+    color: var(--nav-active);
   }
   .work-page .work-section {
     padding-top: 80px;

@@ -11,18 +11,21 @@
   --powder: #adbbda;
   --slate-blue: #8697c4;
 
-  /* 10% deep indigo & charcoal typography */
-  --foreground: #2b2f3c;
-  --secondary: #4e5670;
-  --muted: #4e5670;
-  --text-muted: #69738d;
+  /* 10% deep indigo & cool indigo-slate typography */
+  --foreground: #242b47;
+  --secondary: #465070;
+  --muted: #465070;
+  --text-label: #596588;
+  --text-muted: #586484;
+  --nav-active: #384785;
+  --nav-inactive: #545f82;
   --indigo: #3d52a0;
   --indigo-hover: #31448c;
 
   /* 5% vibrant periwinkle accent */
   --accent: #7091e6;
-  --accent-hover: #3d52a0;
-  --accent-foreground: #f5f2f9;
+  --accent-hover: #384785;
+  --accent-foreground: #f4f6fc;
 
   /* Light text used strictly over dark photo/video scrims */
   --on-media: #f5f2f9;
