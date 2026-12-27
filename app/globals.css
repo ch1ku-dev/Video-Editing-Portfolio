@@ -1,19 +1,19 @@
 ﻿@import "tailwindcss";
 
 :root {
-  --background: #101110;
-  --background-secondary: #141513;
-  --surface: #191a18;
-  --surface-elevated: #20211e;
-  --foreground: #e8e6df;
-  --secondary: #a5a39a;
-  --muted: #a5a39a;
-  --text-muted: #77776f;
-  --stroke: #30312d;
-  --stroke-subtle: #252622;
-  --accent: #b8b5aa;
-  --accent-hover: #d0cdc2;
-  --accent-foreground: #121311;
+  --background: #141516;
+  --background-secondary: #1b1e20;
+  --surface: #242729;
+  --surface-elevated: #2d3133;
+  --foreground: #e2e4e3;
+  --secondary: #a6acad;
+  --muted: #a6acad;
+  --text-muted: #777f81;
+  --stroke: #363b3d;
+  --stroke-subtle: #292e30;
+  --accent: #929a9b;
+  --accent-hover: #b2b9ba;
+  --accent-foreground: #141516;
   --accent-border: color-mix(in srgb, var(--accent) 46%, var(--stroke));
   --studio-gutter: clamp(20px, 5.15vw, 84px);
   --studio-max: 1360px;
@@ -31,6 +31,8 @@
 }
 
 html {
+  background: var(--background);
+  color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 112px;
   scrollbar-gutter: stable;
@@ -62,6 +64,10 @@ button {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 5px;
+}
+
+#main {
+  background: var(--background);
 }
 
 #main:focus {

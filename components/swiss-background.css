@@ -186,7 +186,7 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  background: #000;
+  background: transparent;
   /* The 75% opaque ellipse spans 75% of the hero width and 60% of its height. */
   --hero-edge-mask: radial-gradient(ellipse 50% 40% at 50% 50%,
       #000 0%,
