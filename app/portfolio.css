@@ -94,7 +94,7 @@
 
 .info-stat-value {
   order: -1;
-  color: var(--accent);
+  color: var(--indigo);
   font: italic 400 clamp(48px, 7vw, 95px)/0.85 var(--serif);
   letter-spacing: -0.035em;
 }
@@ -150,13 +150,14 @@
   padding: clamp(20px, 3vw, 34px);
   border: 1px solid var(--stroke);
   background: var(--surface);
+  box-shadow: 0 12px 32px rgb(61 82 160 / 5%);
 }
 
 .identity-note h2 {
   color: var(--foreground);
 }
 .identity-note h2 span {
-  color: var(--accent);
+  color: var(--indigo);
 }
 .identity-note p {
   max-width: 46ch;
@@ -183,7 +184,7 @@
 }
 
 .info-contact svg {
-  color: var(--accent);
+  color: var(--indigo);
 }
 .info-contact .availability {
   margin: 0;
@@ -198,8 +199,13 @@
   gap: 20px clamp(26px, 4vw, 60px);
   margin-top: clamp(48px, 7vw, 92px);
   padding: clamp(26px, 5vw, 72px);
-  background: var(--surface-elevated);
-  border: 1px solid var(--stroke);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--powder) 34%, var(--surface)),
+    color-mix(in srgb, var(--slate-blue) 18%, var(--background-secondary))
+  );
+  border: 1px solid color-mix(in srgb, var(--slate-blue) 42%, var(--stroke));
+  box-shadow: 0 14px 36px rgb(61 82 160 / 6%);
 }
 
 .info-availability h2 {
@@ -210,7 +216,7 @@
 
 .info-availability h2 span {
   display: block;
-  color: var(--accent);
+  color: var(--indigo);
 }
 
 .info-availability p {
@@ -235,6 +241,7 @@
   padding: clamp(22px, 4vw, 44px);
   border: 1px solid var(--stroke);
   background: var(--surface);
+  box-shadow: 0 12px 32px rgb(61 82 160 / 5%);
 }
 
 .hire-direct {
@@ -281,7 +288,7 @@
   border-radius: 3px;
   background: var(--background);
   color: var(--foreground);
-  color-scheme: dark;
+  color-scheme: light;
   font-size: 16px;
   transition: border-color 0.28s ease;
 }
@@ -319,8 +326,12 @@
 
 .site-footer {
   padding-block: clamp(39px, 6vw, 80px) 22px;
-  border-top: 1px solid var(--stroke-subtle);
-  background: var(--background-secondary);
+  border-top: 1px solid var(--stroke);
+  background: linear-gradient(
+    180deg,
+    var(--background-secondary),
+    color-mix(in srgb, var(--powder) 24%, var(--background-secondary))
+  );
   color: var(--secondary);
   font-size: 14px;
   line-height: 1.55;
@@ -347,7 +358,7 @@
 }
 
 .studio-footer-call em {
-  color: var(--accent);
+  color: var(--indigo);
   font-family: var(--serif);
   font-size: 1.13em;
   font-weight: 400;
@@ -361,16 +372,17 @@
   aspect-ratio: 1;
   border: 1px solid var(--accent-border);
   border-radius: 50%;
-  color: var(--accent);
+  color: var(--indigo);
   transition:
     color 0.28s ease,
     background 0.28s ease,
+    border-color 0.28s ease,
     translate 0.19s var(--ease);
 }
 
 .studio-footer-arrow:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--indigo);
+  border-color: var(--indigo);
   color: var(--accent-foreground);
 }
 .studio-footer-arrow svg {

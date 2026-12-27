@@ -18,7 +18,13 @@
   inset: 0;
   place-items: center;
   overflow: clip;
-  background: var(--background);
+  background:
+    radial-gradient(
+      ellipse 65% 55% at 50% 42%,
+      rgb(173 187 218 / 30%),
+      transparent 72%
+    ),
+    var(--background);
   color: var(--foreground);
 }
 
@@ -73,6 +79,7 @@
   position: absolute;
   right: max(var(--intro-gutter), env(safe-area-inset-right));
   bottom: max(var(--intro-gutter), env(safe-area-inset-bottom));
+  color: var(--indigo);
   font: italic 400 clamp(76px, 14vw, 190px)/0.8 var(--serif);
   letter-spacing: 0.015em;
   counter-reset: intro-progress var(--site-intro-count);

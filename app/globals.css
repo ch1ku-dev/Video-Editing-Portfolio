@@ -1,20 +1,38 @@
 ﻿@import "tailwindcss";
 
 :root {
-  --background: #141516;
-  --background-secondary: #1b1e20;
-  --surface: #242729;
-  --surface-elevated: #2d3133;
-  --foreground: #e2e4e3;
-  --secondary: #a6acad;
-  --muted: #a6acad;
-  --text-muted: #777f81;
-  --stroke: #363b3d;
-  --stroke-subtle: #292e30;
-  --accent: #929a9b;
-  --accent-hover: #b2b9ba;
-  --accent-foreground: #141516;
-  --accent-border: color-mix(in srgb, var(--accent) 46%, var(--stroke));
+  /* 60% pale lavender-white canvas & matte light surfaces */
+  --background: #ede8f5;
+  --background-secondary: #e5e0ef;
+  --surface: #f5f2f9;
+  --surface-elevated: #dfe5f2;
+
+  /* 25% powder blue & muted slate blue */
+  --powder: #adbbda;
+  --slate-blue: #8697c4;
+
+  /* 10% deep indigo & charcoal typography */
+  --foreground: #2b2f3c;
+  --secondary: #4e5670;
+  --muted: #4e5670;
+  --text-muted: #69738d;
+  --indigo: #3d52a0;
+  --indigo-hover: #31448c;
+
+  /* 5% vibrant periwinkle accent */
+  --accent: #7091e6;
+  --accent-hover: #3d52a0;
+  --accent-foreground: #f5f2f9;
+
+  /* Light text used strictly over dark photo/video scrims */
+  --on-media: #f5f2f9;
+  --media-scrim: #191f36;
+
+  /* Subtle cool borders */
+  --stroke: #d1d3e2;
+  --stroke-subtle: #dcdce9;
+  --accent-border: color-mix(in srgb, var(--slate-blue) 56%, var(--stroke));
+
   --studio-gutter: clamp(20px, 5.15vw, 84px);
   --studio-max: 1360px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -32,7 +50,7 @@
 
 html {
   background: var(--background);
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
   scroll-padding-top: 112px;
   scrollbar-gutter: stable;
@@ -57,7 +75,7 @@ button {
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--indigo);
   color: var(--accent-foreground);
 }
 
@@ -81,7 +99,7 @@ button {
   z-index: 100;
   padding: 12px 20px;
   transform: translateY(-180%);
-  background: var(--accent);
+  background: var(--indigo);
   color: var(--accent-foreground);
 }
 

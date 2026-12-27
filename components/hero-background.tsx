@@ -51,7 +51,7 @@ export function HeroBackground() {
           viewBox="0 0 1440 900"
           preserveAspectRatio="none"
           fill="none"
-          stroke="rgba(255,255,255,0.10)"
+          stroke="rgba(61,82,160,0.34)"
           strokeWidth="1"
           shapeRendering="crispEdges"
           aria-hidden="true"

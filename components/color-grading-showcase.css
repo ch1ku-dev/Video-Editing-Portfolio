@@ -55,9 +55,9 @@
       padding-inline: 0.08em;
       background-image: linear-gradient(
         to right,
-        var(--foreground) 36%,
-        71%,
-        var(--accent)
+        var(--foreground) 18%,
+        66%,
+        var(--indigo)
       );
       -webkit-background-clip: text;
       background-clip: text;
@@ -93,6 +93,7 @@
   border: 1px solid var(--stroke);
   border-radius: 9px;
   background: var(--surface);
+  box-shadow: 0 16px 42px rgb(61 82 160 / 7%);
 }
 
 .grading-meta {
@@ -140,14 +141,14 @@
 }
 
 .grading-switch-btn:hover {
-  color: var(--foreground);
+  color: var(--indigo);
   border-color: var(--accent-border);
 }
 
 .grading-switch-btn[aria-pressed="true"] {
   background: var(--surface-elevated);
-  border-color: var(--accent-border);
-  color: var(--accent);
+  border-color: var(--indigo);
+  color: var(--indigo);
 }
 
 .grading-switch-btn:focus-visible {
