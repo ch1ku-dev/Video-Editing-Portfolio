@@ -167,7 +167,7 @@
 
 .studio-hero-title i {
   margin-left: 0.035em;
-  color: var(--indigo);
+  color: var(--heading-gradient-end);
   font-family: var(--serif);
   font-weight: 400;
 }
@@ -353,8 +353,18 @@
 }
 
 .work-title em {
-  color: var(--indigo);
+  color: var(--heading-gradient-end);
   font: italic 400 1.12em/0.85 var(--serif);
+}
+
+:is(
+  .studio-hero-title,
+  .featured-title,
+  .work-title,
+  .editorial-title,
+  .studio-footer-call h2
+) {
+  color: var(--heading-gradient-start);
 }
 
 @media screen and (not (forced-colors: active)) {
@@ -371,9 +381,9 @@
       padding-inline: 0.08em;
       background-image: linear-gradient(
         to right,
-        var(--foreground) 18%,
+        var(--heading-gradient-start) 18%,
         66%,
-        var(--indigo)
+        var(--heading-gradient-end)
       );
       -webkit-background-clip: text;
       background-clip: text;
