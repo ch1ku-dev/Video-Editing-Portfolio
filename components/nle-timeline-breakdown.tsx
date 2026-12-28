@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from "react";
 import { formatTimecode } from "@/src/data/media";
+import { useSfx } from "./sfx-provider";
 import "./nle-timeline-breakdown.css";
 
 type TrackId = "V3" | "V2" | "V1" | "A1";
@@ -92,6 +93,7 @@ export function NleTimelineBreakdown() {
   const timecodeRef = useRef<HTMLOutputElement>(null);
   const eqBarsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const cueRef = useRef<HTMLSpanElement>(null);
+  const { playSfx } = useSfx();
 
   const [duration, setDuration] = useState(DEFAULT_DURATION);
   const [playing, setPlaying] = useState(false);
@@ -283,6 +285,7 @@ export function NleTimelineBreakdown() {
     const rawV = rawVideoRef.current;
     if (!finalV) return;
 
+    playSfx("tick");
     if (finalV.paused) {
       manualPauseRef.current = false;
       if (withPulse) {
@@ -305,6 +308,7 @@ export function NleTimelineBreakdown() {
   const toggleMute = () => {
     const finalV = finalVideoRef.current;
     if (!finalV) return;
+    playSfx("tick");
     const nextMuted = !finalV.muted;
     finalV.muted = nextMuted;
     setMuted(nextMuted);
@@ -312,6 +316,7 @@ export function NleTimelineBreakdown() {
 
   const handleToggleSolo = (track: TrackId) => {
     const next = soloTrack === track ? null : track;
+    playSfx(next ? "toggleOn" : "toggleOff");
     setSoloTrack(next);
 
     const finalV = finalVideoRef.current;
@@ -382,7 +387,10 @@ export function NleTimelineBreakdown() {
               <button
                 type="button"
                 className="nle-reset-btn"
-                onClick={() => setSoloTrack(null)}
+                onClick={() => {
+                  playSfx("toggleOff");
+                  setSoloTrack(null);
+                }}
               >
                 <RotateCcw size={12} aria-hidden="true" />
                 Reset Mix
@@ -578,7 +586,10 @@ export function NleTimelineBreakdown() {
                   type="button"
                   className="nle-marker-pill"
                   data-active={activeMarker === marker.id ? "true" : undefined}
-                  onClick={() => seekTo(marker.time, marker.id)}
+                  onClick={() => {
+                    playSfx("tick");
+                    seekTo(marker.time, marker.id);
+                  }}
                 >
                   {marker.label}
                 </button>
