@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import { CustomCursor } from "@/components/custom-cursor";
 import { Navbar } from "@/components/navbar";
 import { NoiseOverlay } from "@/components/noise-overlay";
-import { SfxProvider } from "@/components/sfx-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteIntro } from "@/components/site-intro";
 import { UnifiedAsciiBackground } from "@/components/unified-ascii-background";
@@ -49,20 +48,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body
         className={`min-h-full flex flex-col ${clashDisplay.variable} ${instrumentSerif.variable} ${generalSans.variable}`}
       >
-        <SfxProvider>
-          <UnifiedAsciiBackground />
-          <SiteIntro />
-          <a className="skip-link" href="#main">
-            Skip to content
-          </a>
-          <Navbar />
-          <main id="main" className="grow" tabIndex={-1}>
-            {children}
-          </main>
-          <SiteFooter />
-          <CustomCursor />
-          <NoiseOverlay />
-        </SfxProvider>
+        <UnifiedAsciiBackground />
+        <SiteIntro />
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <Navbar />
+        <main id="main" className="grow" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter />
+        <CustomCursor />
+        <NoiseOverlay />
       </body>
     </html>
   );

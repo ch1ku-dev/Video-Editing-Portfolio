@@ -3,7 +3,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { contact } from "@/src/data/site";
-import { useSfx } from "./sfx-provider";
 
 const projectTypes = [
   "Short-Form Editing",
@@ -13,11 +12,8 @@ const projectTypes = [
 ];
 
 export function HireForm() {
-  const { playSfx } = useSfx();
-
   function openDraft(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    playSfx("confirm");
     const data = new FormData(event.currentTarget);
     const value = (field: string) => String(data.get(field) ?? "").trim();
     const subject = value("subject").replace(/[\r\n]/g, " ");

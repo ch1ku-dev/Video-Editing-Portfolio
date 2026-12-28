@@ -6,7 +6,6 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { playEntrance, useServerRenderedMount } from "./entrance-motion";
-import { useSfx } from "./sfx-provider";
 import { getPendingIntroExit } from "./site-intro";
 
 const satoshi = localFont({
@@ -17,14 +16,12 @@ const satoshi = localFont({
   variable: "--font-satoshi",
 });
 
-const primaryLinks = [
+const links = [
   { href: "/", label: "Home" },
   { href: "/work", label: "My Work" },
   { href: "/info", label: "Info" },
+  { href: "/hire", label: "Hire Me ↗" },
 ];
-
-const hireLink = { href: "/hire", label: "Hire Me ↗" };
-const links = [...primaryLinks, hireLink];
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -33,7 +30,6 @@ export function Navbar() {
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const serverRendered = useServerRenderedMount();
-  const { enabled: sfxEnabled, toggleSfx, playSfx } = useSfx();
 
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
@@ -103,90 +99,41 @@ export function Navbar() {
           className="logo"
           data-magnetic=""
           aria-label="Soumen Mandal — Home"
-          onClick={() => {
-            playSfx("tick");
-            setOpen(false);
-          }}
+          onClick={() => setOpen(false)}
         >
           sm.
         </Link>
-        <div className="nav-right">
-          <div className="desktop-links">
-            {primaryLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="nav-link"
-                aria-current={pathname === link.href ? "page" : undefined}
-                data-magnetic=""
-                onClick={() => playSfx("tick")}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="nav-sfx-pill"
-            data-sfx={sfxEnabled ? "on" : "off"}
-            aria-pressed={sfxEnabled}
-            aria-label={sfxEnabled ? "Disable UI sound effects" : "Enable UI sound effects"}
-            onClick={toggleSfx}
-          >
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+        <div className="desktop-links">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={link.href === "/hire" ? "nav-cta" : "nav-link"}
+              aria-current={pathname === link.href ? "page" : undefined}
+              data-magnetic=""
             >
-              <path d="M2.5 6.2H5l3.5-2.8v9.2L5 9.8H2.5a.7.7 0 0 1-.7-.7V6.9a.7.7 0 0 1 .7-.7Z" />
-              {sfxEnabled ? (
-                <>
-                  <path d="M11.2 5.6a3.4 3.4 0 0 1 0 4.8" />
-                  <path d="M13.2 3.8a6 6 0 0 1 0 8.4" />
-                </>
-              ) : (
-                <path d="M11.3 6.2 14.5 9.8M14.5 6.2 11.3 9.8" />
-              )}
-            </svg>
-            <span className="nav-sfx-label">SFX</span>
-          </button>
-          <Link
-            href={hireLink.href}
-            className="nav-cta desktop-cta"
-            aria-current={pathname === hireLink.href ? "page" : undefined}
-            data-magnetic=""
-            onClick={() => playSfx("tick")}
-          >
-            {hireLink.label}
-          </Link>
-          <button
-            ref={toggle}
-            type="button"
-            className="menu-toggle"
-            aria-expanded={open}
-            aria-controls="mobile-navigation"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => {
-              playSfx("tick");
-              setOpen(!open);
-            }}
-          >
-            <span>{open ? "Close" : "Menu"}</span>
-            <span
-              className={`menu-icon ${open ? "is-open" : ""}`}
-              aria-hidden="true"
-            >
-              <i />
-              <i />
-            </span>
-          </button>
+              {link.label}
+            </Link>
+          ))}
         </div>
+        <button
+          ref={toggle}
+          type="button"
+          className="menu-toggle"
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen(!open)}
+        >
+          <span>{open ? "Close" : "Menu"}</span>
+          <span
+            className={`menu-icon ${open ? "is-open" : ""}`}
+            aria-hidden="true"
+          >
+            <i />
+            <i />
+          </span>
+        </button>
       </nav>
       <nav
         id="mobile-navigation"
@@ -199,10 +146,7 @@ export function Navbar() {
             key={link.href}
             href={link.href}
             aria-current={pathname === link.href ? "page" : undefined}
-            onClick={() => {
-              playSfx("tick");
-              setOpen(false);
-            }}
+            onClick={() => setOpen(false)}
           >
             {link.label}
           </Link>

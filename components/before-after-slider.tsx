@@ -11,7 +11,6 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { useSfx } from "./sfx-provider";
 import "./before-after-slider.css";
 
 export interface BeforeAfterCrop {
@@ -86,7 +85,6 @@ export function BeforeAfterSlider({
   const positionRef = useRef(start);
   const widthRef = useRef(0);
   const rafRef = useRef(0);
-  const { playSfx } = useSfx();
 
   const isRawVideo = isVideoSrc(rawSrc);
   const isGradedVideo = isVideoSrc(gradedSrc);
@@ -202,7 +200,6 @@ export function BeforeAfterSlider({
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (activePointerId.current !== null) return;
-    playSfx("tick");
     activePointerId.current = event.pointerId;
     event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(true);

@@ -2,7 +2,6 @@
 
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useSfx } from "./sfx-provider";
 
 interface FooterCopyEmailProps {
   email: string;
@@ -11,7 +10,6 @@ interface FooterCopyEmailProps {
 export function FooterCopyEmail({ email }: FooterCopyEmailProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
-  const { playSfx } = useSfx();
 
   useEffect(() => {
     return () => {
@@ -41,7 +39,6 @@ export function FooterCopyEmail({ email }: FooterCopyEmailProps) {
       document.body.removeChild(input);
     }
 
-    playSfx("confirm");
     setCopied(true);
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
