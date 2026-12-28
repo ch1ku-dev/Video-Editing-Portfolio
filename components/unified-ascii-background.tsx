@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 const CELL = 10;
 const RIPPLE_LIFE = 0.28; // ~280ms smooth decay back to quiet matrix dots.
+const WATERMARK_KOI_ALPHA = 0.42; // Subtle contrast on Home / Work / Info.
 const DENSITY_CHARS = [".", ":", "=", "+", "*", "%", "#", "@"] as const;
 const RIPPLE_CHARS = ["·", ":", "+", ":"] as const;
 const POINTER_QUERY = "(hover: hover) and (pointer: fine)";
@@ -131,8 +132,11 @@ export function UnifiedAsciiBackground() {
     let active = true;
     let tabVisible = !document.hidden;
 
-    // Smooth fade factor between calm routes (0) and /hire swimming marine life (1).
-    let koiAlpha = isHireRef.current ? 1 : 0;
+    // Smooth opacity multiplier: 1.0 on /hire, 0.42 subtle watermark elsewhere.
+    const isCalmStatic = () => reducedMotion.matches || !finePointer.matches;
+    const getTargetKoiAlpha = () =>
+      isCalmStatic() ? 0 : isHireRef.current ? 1 : WATERMARK_KOI_ALPHA;
+    let koiAlpha = getTargetKoiAlpha();
 
     let creatures: Creature[] = [];
     const wakeParticles: WakeParticle[] = [];
@@ -411,10 +415,10 @@ export function UnifiedAsciiBackground() {
     };
 
     const drawScene = (dt: number) => {
-      const targetKoi = isHireRef.current ? 1 : 0;
+      const targetKoi = getTargetKoiAlpha();
 
       if (dt > 0) {
-        const fadeStep = 1 - Math.exp(-5.2 * dt);
+        const fadeStep = 1 - Math.exp(-4.8 * dt);
         koiAlpha += (targetKoi - koiAlpha) * fadeStep;
         if (Math.abs(targetKoi - koiAlpha) < 0.004) koiAlpha = targetKoi;
 
@@ -536,8 +540,8 @@ export function UnifiedAsciiBackground() {
         });
       }
 
-      // Layer 3: Route-aware ASCII koi & hammerhead silhouettes (/hire only)
-      // with soft ~80px vertical edge fade along the bottom of the viewport.
+      // Layer 3: Route-aware ASCII koi & hammerhead silhouettes across all routes
+      // (full 1.0 opacity on /hire, subtle 0.42 watermark elsewhere) with soft ~80px bottom fade.
       if (koiAlpha > 0.004 && creatureCtx) {
         creatureCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         creatureCtx.clearRect(0, 0, width, height);
@@ -618,7 +622,7 @@ export function UnifiedAsciiBackground() {
 
     const tick = (now: number) => {
       rafId = 0;
-      if (!active || !tabVisible || reducedMotion.matches) {
+      if (!active || !tabVisible || isCalmStatic()) {
         prevTime = 0;
         return;
       }
@@ -626,29 +630,18 @@ export function UnifiedAsciiBackground() {
       const dt = prevTime ? Math.min((now - prevTime) / 1000, 0.05) : 1 / 60;
       prevTime = now;
       drawScene(dt);
-
-      const needMoreFrames =
-        isHireRef.current ||
-        koiAlpha > 0.004 ||
-        activeRipples.size > 0;
-
-      if (needMoreFrames) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        // Zero-idle-cost on Home / Work / Info once ripples finish decaying.
-        prevTime = 0;
-      }
+      rafId = window.requestAnimationFrame(tick);
     };
 
     const ensureLoop = () => {
-      if (!rafId && active && tabVisible && !reducedMotion.matches) {
+      if (!rafId && active && tabVisible && !isCalmStatic()) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
     kickRef.current = () => {
-      if (reducedMotion.matches || !finePointer.matches) {
-        koiAlpha = isHireRef.current ? 1 : 0;
+      if (isCalmStatic()) {
+        koiAlpha = 0;
         drawScene(0);
         return;
       }
@@ -731,7 +724,7 @@ export function UnifiedAsciiBackground() {
 
     const onVisibilityChange = () => {
       tabVisible = !document.hidden;
-      if (tabVisible && (isHireRef.current || activeRipples.size > 0 || koiAlpha > 0.004)) {
+      if (tabVisible && !isCalmStatic()) {
         ensureLoop();
       } else if (!tabVisible) {
         stopLoop();
@@ -739,12 +732,12 @@ export function UnifiedAsciiBackground() {
     };
 
     const onMotionChange = () => {
-      if (reducedMotion.matches || !finePointer.matches) {
+      if (isCalmStatic()) {
         stopLoop();
         activeRipples.clear();
-        koiAlpha = isHireRef.current ? 1 : 0;
+        koiAlpha = 0;
         drawScene(0);
-      } else if (isHireRef.current) {
+      } else {
         ensureLoop();
       }
     };
@@ -757,7 +750,7 @@ export function UnifiedAsciiBackground() {
     reducedMotion.addEventListener("change", onMotionChange);
     finePointer.addEventListener("change", onMotionChange);
 
-    if (isHireRef.current && !reducedMotion.matches && finePointer.matches) {
+    if (!isCalmStatic()) {
       ensureLoop();
     }
 
