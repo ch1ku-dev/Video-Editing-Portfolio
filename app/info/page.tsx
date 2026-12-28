@@ -22,12 +22,62 @@ const stats = [
   { value: "∞", label: "Creative possibilities" },
 ];
 
-const software = [
+const software: { icon?: string; name: string; kind?: "davinci" }[] = [
   { icon: "/icons/adobe-premiere-pro.svg", name: "Adobe Premiere Pro" },
   { icon: "/icons/adobe-after-effects.svg", name: "Adobe After Effects" },
   { icon: "/icons/adobe-photoshop.svg", name: "Adobe Photoshop" },
   { icon: "/icons/adobe-illustrator.svg", name: "Adobe Illustrator" },
+  { name: "DaVinci Resolve", kind: "davinci" },
 ];
+
+function DaVinciResolveIcon() {
+  return (
+    <svg
+      className="info-tool-icon"
+      width={36}
+      height={36}
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="dvr-red" x1="12" y1="6" x2="20" y2="15" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF5A5F" />
+          <stop offset="100%" stopColor="#FF8A3D" />
+        </linearGradient>
+        <linearGradient id="dvr-green" x1="16" y1="15" x2="25" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#10B981" />
+        </linearGradient>
+        <linearGradient id="dvr-blue" x1="7" y1="16" x2="16" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#2563EB" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="5.75" fill="#111622" />
+      <rect
+        x="0.5"
+        y="0.5"
+        width="31"
+        height="31"
+        rx="5.25"
+        stroke="rgba(255,255,255,0.14)"
+        strokeWidth="1"
+      />
+      <circle
+        cx="16"
+        cy="16"
+        r="11.1"
+        stroke="rgba(255,255,255,0.09)"
+        strokeWidth="0.75"
+      />
+      <circle cx="16" cy="10.45" r="4.75" fill="url(#dvr-red)" />
+      <circle cx="20.81" cy="18.78" r="4.75" fill="url(#dvr-green)" />
+      <circle cx="11.19" cy="18.78" r="4.75" fill="url(#dvr-blue)" />
+      <circle cx="16" cy="16" r="3.1" fill="#111622" />
+    </svg>
+  );
+}
 
 export default function InfoPage() {
   return (
@@ -78,16 +128,20 @@ export default function InfoPage() {
         >
           <h2 id="info-tools-title">SOFTWARE &amp; TOOLS</h2>
           <ul className="info-tools-grid" role="list">
-            {software.map(({ icon, name }) => (
+            {software.map(({ icon, name, kind }) => (
               <li key={name} className="info-tool">
-                <Image
-                  className="info-tool-icon"
-                  src={icon}
-                  alt=""
-                  width={36}
-                  height={36}
-                  unoptimized
-                />
+                {kind === "davinci" ? (
+                  <DaVinciResolveIcon />
+                ) : (
+                  <Image
+                    className="info-tool-icon"
+                    src={icon!}
+                    alt=""
+                    width={36}
+                    height={36}
+                    unoptimized
+                  />
+                )}
                 <span>{name}</span>
               </li>
             ))}
