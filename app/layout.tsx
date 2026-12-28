@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { CustomCursor } from "@/components/custom-cursor";
 import { Navbar } from "@/components/navbar";
+import { NoiseOverlay } from "@/components/noise-overlay";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteIntro } from "@/components/site-intro";
 import "./globals.css";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <CustomCursor />
+        <NoiseOverlay />
       </body>
     </html>
   );

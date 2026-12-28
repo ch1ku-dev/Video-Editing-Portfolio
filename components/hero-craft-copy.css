@@ -1,0 +1,180 @@
+.craft-word {
+  position: relative;
+  display: inline-block;
+  color: var(--foreground);
+  font-weight: 500;
+  border-radius: 3px;
+  cursor: default;
+  transition: color 220ms ease;
+}
+
+.craft-word:hover,
+.craft-word:focus-visible {
+  color: var(--indigo);
+}
+
+.craft-word:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 1. hooks — quick, snappy magnetic pull/nudge */
+.craft-hooks {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1),
+    color 200ms ease;
+}
+
+.craft-hooks:focus-visible {
+  transform: translate3d(3px, -2px, 0);
+}
+
+/* 2. pacing — smooth elastic GPU per-letter expansion (zero layout shift) */
+.craft-pacing {
+  display: inline-flex;
+  align-items: baseline;
+  margin-inline: 1px;
+}
+
+.craft-pacing-char {
+  display: inline-block;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.craft-pacing:hover .craft-pacing-char,
+.craft-pacing:focus-visible .craft-pacing-char {
+  transform: translate3d(var(--char-shift, 0px), 0, 0);
+}
+
+/* 3. captions — crisp animated highlight underline wipe */
+.craft-captions {
+  padding-inline: 1px;
+}
+
+.craft-captions-text {
+  position: relative;
+  z-index: 1;
+}
+
+.craft-captions-bar {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 0.06em;
+  height: 0.2em;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 44%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.craft-captions:hover .craft-captions-bar,
+.craft-captions:focus-visible .craft-captions-bar {
+  transform: scaleX(1);
+}
+
+/* 4. sound design — 4 minimal animated vertical audio equalizer bars */
+.craft-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
+}
+
+.craft-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.82em;
+  padding-bottom: 0.08em;
+}
+
+.craft-eq i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0.72;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+  transition: opacity 200ms ease;
+}
+
+.craft-eq i:nth-child(1) {
+  transform: scaleY(0.36);
+}
+.craft-eq i:nth-child(2) {
+  transform: scaleY(0.72);
+}
+.craft-eq i:nth-child(3) {
+  transform: scaleY(0.48);
+}
+.craft-eq i:nth-child(4) {
+  transform: scaleY(0.62);
+}
+
+.craft-sound:hover .craft-eq i,
+.craft-sound:focus-visible .craft-eq i {
+  opacity: 1;
+}
+
+.craft-sound:hover .craft-eq i:nth-child(1),
+.craft-sound:focus-visible .craft-eq i:nth-child(1) {
+  animation: eq-bounce-a 480ms ease-in-out infinite alternate;
+}
+
+.craft-sound:hover .craft-eq i:nth-child(2),
+.craft-sound:focus-visible .craft-eq i:nth-child(2) {
+  animation: eq-bounce-b 390ms ease-in-out 70ms infinite alternate;
+}
+
+.craft-sound:hover .craft-eq i:nth-child(3),
+.craft-sound:focus-visible .craft-eq i:nth-child(3) {
+  animation: eq-bounce-a 430ms ease-in-out 130ms infinite alternate;
+}
+
+.craft-sound:hover .craft-eq i:nth-child(4),
+.craft-sound:focus-visible .craft-eq i:nth-child(4) {
+  animation: eq-bounce-b 510ms ease-in-out 40ms infinite alternate;
+}
+
+@keyframes eq-bounce-a {
+  0% {
+    transform: scaleY(0.24);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+  100% {
+    transform: scaleY(0.46);
+  }
+}
+
+@keyframes eq-bounce-b {
+  0% {
+    transform: scaleY(0.86);
+  }
+  50% {
+    transform: scaleY(0.32);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-hooks,
+  .craft-pacing-char,
+  .craft-captions-bar,
+  .craft-eq i {
+    transition: none;
+    animation: none !important;
+  }
+}

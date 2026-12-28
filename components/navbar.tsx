@@ -1,4 +1,5 @@
 ﻿"use client";
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import localFont from "next/font/local";
@@ -6,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { playEntrance, useServerRenderedMount } from "./entrance-motion";
 import { getPendingIntroExit } from "./site-intro";
+
 const satoshi = localFont({
   src: "../public/fonts/Satoshi-Bold.woff2",
   weight: "700",
@@ -13,18 +15,22 @@ const satoshi = localFont({
   display: "swap",
   variable: "--font-satoshi",
 });
+
 const links = [
   { href: "/", label: "Home" },
   { href: "/work", label: "My Work" },
   { href: "/info", label: "Info" },
   { href: "/hire", label: "Hire Me ↗" },
 ];
+
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const serverRendered = useServerRenderedMount();
+
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
@@ -35,6 +41,25 @@ export function Navbar() {
     });
     return () => media.revert();
   }, [serverRendered]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateScroll = () => {
+      rafId = 0;
+      const next = window.scrollY > 36;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateScroll);
+    };
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) {
@@ -61,8 +86,13 @@ export function Navbar() {
       window.removeEventListener("popstate", close);
     };
   }, [open]);
+
   return (
-    <header className={`site-header ${satoshi.variable}`} ref={header}>
+    <header
+      className={`site-header ${satoshi.variable}`}
+      data-scrolled={scrolled ? "true" : undefined}
+      ref={header}
+    >
       <nav aria-label="Main navigation" className="nav-shell">
         <Link
           href="/"

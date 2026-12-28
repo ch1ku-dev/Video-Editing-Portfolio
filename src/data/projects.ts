@@ -1,3 +1,5 @@
+import { SHOWREEL_CONFIG } from "./media";
+
 export const projectCategories = [
   "Shorts",
   "Motion Graphics",
@@ -94,11 +96,11 @@ export type GalleryMedia = Pick<
   Partial<Pick<Project, "category" | "type" | "role" | "description">>;
 
 export const featuredShowreel: GalleryMedia & { videoSrc: string } = {
-  id: "showreel",
-  title: "Showreel",
-  videoSrc: "/videos/showreel.mp4",
-  posterSrc: "/images/showreel.webp",
-  posterAlt: "Featured showreel cover",
+  id: SHOWREEL_CONFIG.id,
+  title: SHOWREEL_CONFIG.title,
+  videoSrc: SHOWREEL_CONFIG.src,
+  posterSrc: SHOWREEL_CONFIG.posterSrc,
+  posterAlt: SHOWREEL_CONFIG.posterAlt,
 };
 
 // Each pair is one Work gallery row. homeFeaturedOrder separately controls Home.

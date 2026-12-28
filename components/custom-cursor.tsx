@@ -89,6 +89,16 @@ export function CustomCursor() {
     function draw() {
       frame = 0;
       // Scrolling and clicks can change what is under a stationary pointer.
+      const edgePad = 6;
+      if (
+        x <= edgePad ||
+        y <= edgePad ||
+        x >= window.innerWidth - edgePad ||
+        y >= window.innerHeight - edgePad
+      ) {
+        hide();
+        return;
+      }
       const target = document.elementFromPoint(x, y);
       if (
         !target ||
@@ -98,6 +108,9 @@ export function CustomCursor() {
         hide();
         return;
       }
+      const suppressCustom = Boolean(
+        target.closest("[data-custom-cursor-suppress]"),
+      );
       const candidate = target.closest<HTMLElement>(actionTargets);
       const action = candidate?.matches(":disabled,[aria-disabled='true']")
         ? null
@@ -122,13 +135,19 @@ export function CustomCursor() {
       setSurface(depth, "depth");
       setSurface(scene, "scene");
 
-      const state = action?.dataset.cursor ?? (action ? "link" : "dot");
+      if (suppressCustom) {
+        cursor.dataset.state = "suppressed";
+        setVisible(false);
+        return;
+      }
+
+      const state = action?.dataset.cursor ?? (action ? "link" : "idle");
       if (cursor.dataset.state !== state) {
         cursor.dataset.state = state;
         if (state === "PLAY" || state === "DRAG") label.textContent = state;
       }
       cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      setVisible(true);
+      setVisible(state !== "idle");
     }
 
     function scheduleDraw() {

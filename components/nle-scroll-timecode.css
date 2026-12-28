@@ -1,0 +1,71 @@
+.nle-playhead-track {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+}
+
+.nle-playhead-marker {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  z-index: 2;
+  width: 2px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--indigo);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.nle-playhead-marker::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 6px;
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--accent);
+}
+
+.nle-timecode {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--foreground);
+}
+
+.nle-timecode-label {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.nle-timecode-value {
+  min-width: 11ch;
+  text-align: right;
+}
+
+@media (max-width: 660px) {
+  .nle-timecode {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+}

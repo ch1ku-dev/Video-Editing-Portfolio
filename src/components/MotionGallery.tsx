@@ -12,6 +12,7 @@ import {
   type PointerEvent,
 } from "react";
 import type { GalleryMedia, Project } from "@/src/data/projects";
+import { formatTimecode, NLE_FPS } from "@/src/data/media";
 import { VideoPlayer } from "./VideoPlayer";
 import { formatTime, setGalleryPlaying } from "./work-media";
 import "./motion-gallery.css";
@@ -108,10 +109,10 @@ function MotionCard({
   featured = false,
   showcase = false,
   shortForm,
-  onPreview,
-  onStop,
+  onScrubStart,
+  onScrubMove,
+  onScrubEnd,
   onOpen,
-  onPlaying,
   onError,
 }: {
   id: string;
@@ -120,10 +121,10 @@ function MotionCard({
   featured?: boolean;
   showcase?: boolean;
   shortForm?: ShortFormDetails & { featured: boolean };
-  onPreview: (event: PointerEvent<HTMLButtonElement>, src: string) => void;
-  onStop: () => void;
+  onScrubStart: (event: PointerEvent<HTMLButtonElement>, src: string) => void;
+  onScrubMove: (event: PointerEvent<HTMLButtonElement>) => void;
+  onScrubEnd: (button?: HTMLButtonElement) => void;
   onOpen: (button: HTMLButtonElement, item: GalleryItem) => void;
-  onPlaying: (video: HTMLVideoElement) => void;
   onError: (video: HTMLVideoElement) => void;
 }) {
   if (!item.videoSrc) return null;
@@ -156,16 +157,23 @@ function MotionCard({
         />
       )}
       {previewSrc && (
-        <video
-          className="motion-preview"
-          preload="none"
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-          onPlaying={(event) => onPlaying(event.currentTarget)}
-          onError={(event) => onError(event.currentTarget)}
-        />
+        <>
+          <video
+            className="motion-preview"
+            preload="none"
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+            onError={(event) => onError(event.currentTarget)}
+          />
+          <span className="motion-scrub-tc" data-scrub-tc aria-hidden="true">
+            00:00:00:00
+          </span>
+          <span className="motion-scrub-track" aria-hidden="true">
+            <span className="motion-scrub-fill" data-scrub-fill />
+          </span>
+        </>
       )}
       {!showcase && shortForm?.featured && (
         <span className="motion-badge">Featured</span>
@@ -252,10 +260,15 @@ function MotionCard({
         aria-describedby={item.description ? descriptionId : undefined}
         disabled={!item.videoAvailable}
         onPointerEnter={
-          previewSrc ? (event) => onPreview(event, previewSrc) : undefined
+          previewSrc ? (event) => onScrubStart(event, previewSrc) : undefined
         }
-        onPointerLeave={previewSrc ? onStop : undefined}
-        onPointerCancel={previewSrc ? onStop : undefined}
+        onPointerMove={previewSrc ? onScrubMove : undefined}
+        onPointerLeave={
+          previewSrc ? (event) => onScrubEnd(event.currentTarget) : undefined
+        }
+        onPointerCancel={
+          previewSrc ? (event) => onScrubEnd(event.currentTarget) : undefined
+        }
         onClick={(event) => onOpen(event.currentTarget, item)}
       >
         {content}
@@ -268,33 +281,73 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
   const [selected, setSelected] = useState<PlayableGalleryItem | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const modalOpen = useRef(false);
-  const preview = useRef<HTMLVideoElement | null>(null);
-  const previewTimer = useRef<number | undefined>(undefined);
+  const activeScrub = useRef<{
+    button: HTMLButtonElement;
+    video: HTMLVideoElement;
+    tc: HTMLElement | null;
+    fill: HTMLElement | null;
+    ratio: number;
+    pendingSeek: number | null;
+    rafId: number;
+    onSeeked: () => void;
+    onLoaded: () => void;
+  } | null>(null);
 
-  const stopPreview = useCallback(() => {
-    window.clearTimeout(previewTimer.current);
-    previewTimer.current = undefined;
-    const clip = preview.current;
-    preview.current = null;
-    if (clip) {
-      clip.removeAttribute("data-playing");
-      clip.pause();
-      if (clip.readyState > 0) clip.currentTime = 0;
-      if (clip.hasAttribute("src")) {
-        clip.removeAttribute("src");
-        clip.load();
-      }
+  const applyScrubFrame = useCallback(() => {
+    const scrub = activeScrub.current;
+    if (!scrub) return;
+    scrub.rafId = 0;
+
+    const { video, tc, fill, ratio } = scrub;
+    if (fill) {
+      fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
+
+    if (video.readyState < 1 || !Number.isFinite(video.duration) || video.duration <= 0) {
+      return;
+    }
+
+    const targetTime = Math.min(
+      Math.max(0, ratio * video.duration),
+      Math.max(0, video.duration - 0.04),
+    );
+    if (tc) {
+      tc.textContent = formatTimecode(targetTime, NLE_FPS);
+    }
+    video.setAttribute("data-scrubbing", "");
+
+    if (video.seeking) {
+      scrub.pendingSeek = targetTime;
+      return;
+    }
+    if (Math.abs(video.currentTime - targetTime) > 0.025) {
+      video.currentTime = targetTime;
+    }
+  }, []);
+
+  const stopScrub = useCallback((button?: HTMLButtonElement) => {
+    const scrub = activeScrub.current;
+    if (!scrub) return;
+    if (button && scrub.button !== button) return;
+    activeScrub.current = null;
+    if (scrub.rafId) window.cancelAnimationFrame(scrub.rafId);
+    scrub.video.removeEventListener("seeked", scrub.onSeeked);
+    scrub.video.removeEventListener("loadedmetadata", scrub.onLoaded);
+    scrub.video.removeAttribute("data-scrubbing");
+    scrub.video.removeAttribute("data-playing");
+    scrub.button.removeAttribute("data-scrubbing");
+    scrub.video.pause();
+    if (scrub.fill) scrub.fill.style.transform = "scaleX(0)";
     if (!modalOpen.current) setGalleryPlaying(false);
   }, []);
 
   useEffect(() => {
     const preference = window.matchMedia(hoverQuery);
     const onPreferenceChange = () => {
-      if (!preference.matches) stopPreview();
+      if (!preference.matches) stopScrub();
     };
     const onVisibilityChange = () => {
-      if (document.hidden) stopPreview();
+      if (document.hidden) stopScrub();
     };
     preference.addEventListener("change", onPreferenceChange);
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -302,50 +355,113 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
       preference.removeEventListener("change", onPreferenceChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       modalOpen.current = false;
-      stopPreview();
+      stopScrub();
     };
-  }, [stopPreview]);
+  }, [stopScrub]);
 
-  function startPreview(event: PointerEvent<HTMLButtonElement>, src: string) {
-    if (
-      modalOpen.current ||
-      event.pointerType !== "mouse" ||
-      !window.matchMedia(hoverQuery).matches
-    )
-      return;
-    const clip = event.currentTarget.querySelector("video");
-    if (!clip || preview.current === clip) return;
-    stopPreview();
-    preview.current = clip;
-    const timer = window.setTimeout(() => {
-      if (document.hidden || preview.current !== clip) return;
+  const startScrub = useCallback(
+    (event: PointerEvent<HTMLButtonElement>, src: string) => {
+      if (
+        modalOpen.current ||
+        event.pointerType !== "mouse" ||
+        !window.matchMedia(hoverQuery).matches
+      ) {
+        return;
+      }
+      const button = event.currentTarget;
+      const video = button.querySelector<HTMLVideoElement>("video");
+      if (!video) return;
+
+      if (activeScrub.current?.button !== button) {
+        stopScrub();
+      } else {
+        return;
+      }
+
+      const tc = button.querySelector<HTMLElement>("[data-scrub-tc]");
+      const fill = button.querySelector<HTMLElement>("[data-scrub-fill]");
+      const rect = button.getBoundingClientRect();
+      const initialRatio = Math.max(
+        0,
+        Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)),
+      );
+
+      button.setAttribute("data-scrubbing", "");
+      video.muted = true;
+      video.preload = "auto";
+      if (video.getAttribute("src") !== src) {
+        video.src = src;
+        video.load();
+      }
+
+      const onSeeked = () => {
+        const current = activeScrub.current;
+        if (!current || current.video !== video) return;
+        if (current.pendingSeek !== null) {
+          const next = current.pendingSeek;
+          current.pendingSeek = null;
+          video.currentTime = next;
+        }
+      };
+
+      const onLoaded = () => {
+        const current = activeScrub.current;
+        if (!current || current.video !== video) return;
+        applyScrubFrame();
+      };
+
+      video.addEventListener("seeked", onSeeked);
+      video.addEventListener("loadedmetadata", onLoaded);
+
+      activeScrub.current = {
+        button,
+        video,
+        tc,
+        fill,
+        ratio: initialRatio,
+        pendingSeek: null,
+        rafId: 0,
+        onSeeked,
+        onLoaded,
+      };
       setGalleryPlaying(true);
-      clip.muted = true;
-      clip.src = src;
-      void clip.play().catch(() => {
-        if (previewTimer.current === timer) stopPreview();
-      });
-    }, 140);
-    previewTimer.current = timer;
-  }
+      applyScrubFrame();
+    },
+    [applyScrubFrame, stopScrub],
+  );
+
+  const moveScrub = useCallback(
+    (event: PointerEvent<HTMLButtonElement>) => {
+      const scrub = activeScrub.current;
+      if (!scrub || scrub.button !== event.currentTarget) return;
+      if (event.pointerType !== "mouse") return;
+      const rect = scrub.button.getBoundingClientRect();
+      scrub.ratio = Math.max(
+        0,
+        Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)),
+      );
+      if (!scrub.rafId) {
+        scrub.rafId = window.requestAnimationFrame(applyScrubFrame);
+      }
+    },
+    [applyScrubFrame],
+  );
 
   const cardHandlers = {
-    onPreview: startPreview,
-    onStop: stopPreview,
+    onScrubStart: startScrub,
+    onScrubMove: moveScrub,
+    onScrubEnd: stopScrub,
     onOpen: (button: HTMLButtonElement, item: GalleryItem) => {
       const { videoSrc } = item;
       if (!item.videoAvailable || !videoSrc) return;
       opener.current = button;
       modalOpen.current = true;
-      stopPreview();
+      stopScrub();
       setGalleryPlaying(true);
       setSelected({ ...item, videoSrc });
     },
-    onPlaying: (video: HTMLVideoElement) => {
-      if (preview.current === video) video.setAttribute("data-playing", "");
-    },
     onError: (video: HTMLVideoElement) => {
-      if (preview.current === video) stopPreview();
+      if (activeScrub.current?.video === video) stopScrub();
     },
   };
 
