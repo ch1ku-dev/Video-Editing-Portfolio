@@ -8,6 +8,7 @@ import {
   withMediaAvailability,
 } from "@/src/data/public-assets";
 import { readMp4Duration } from "@/src/data/mp4-duration";
+import { NleTimelineBreakdown } from "@/components/nle-timeline-breakdown";
 import Link from "next/link";
 import { MotionGallery } from "./MotionGallery";
 import "./work.css";
@@ -64,6 +65,9 @@ export function WorkSection() {
                 {motionCategory} <span aria-hidden="true">↓</span>
               </Link>
             )}
+            <Link href="#timeline-breakdown" data-magnetic="">
+              Timeline Breakdown <span aria-hidden="true">↓</span>
+            </Link>
           </nav>
         </header>
         <div className="work-categories">
@@ -100,6 +104,7 @@ export function WorkSection() {
               <MotionGallery projects={motionProjects} variant="motion" />
             </section>
           )}
+          <NleTimelineBreakdown />
         </div>
       </div>
     </section>
