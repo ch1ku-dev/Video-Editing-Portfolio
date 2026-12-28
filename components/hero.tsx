@@ -38,7 +38,7 @@ export function Hero() {
               </span>
             </h1>
             <p className="studio-hero-description" data-page-enter>
-              I shape raw footage into stories and turn ideas into motion.
+              I edit short-form videos and motion graphics that hold attention — hooks, pacing, captions and sound design, done for you.
             </p>
             <div className="studio-actions" data-page-enter>
               <Link
