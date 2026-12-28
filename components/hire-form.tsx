@@ -211,62 +211,52 @@ export function HireForm() {
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
-    if (!trimmedName || !trimmedEmail) {
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+    if (!trimmedName || !emailValid) {
       setStatus({
         kind: "error",
-        text: "Please enter both your name and email address.",
+        text: !trimmedName
+          ? "Please enter your name."
+          : "Please enter a valid email address.",
       });
       return;
     }
 
-    const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
-    const web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
-
-    if (!formspreeId && !web3formsKey) {
-      await openGmailFallback();
-      return;
-    }
+    const accessKey =
+      process.env.NEXT_PUBLIC_WEB3FORMS_KEY ||
+      "f637fe51-388f-4fe9-9dc1-6ef8661e8d41";
 
     setSubmitting(true);
     setStatus(null);
 
     try {
-      const subject = `Project Inquiry: ${editStyle} (${timeline}) — ${trimmedName}`;
-      const endpoint = formspreeId
-        ? `https://formspree.io/f/${formspreeId}`
-        : "https://api.web3forms.com/submit";
-      const payload = formspreeId
-        ? {
-            name: trimmedName,
-            email: trimmedEmail,
-            editStyle,
-            addOns: addOns.join(", "),
-            timeline,
-            message: brief.trim(),
-            _subject: subject,
-          }
-        : {
-            access_key: web3formsKey,
-            subject,
-            from_name: trimmedName,
-            email: trimmedEmail,
-            message: buildFullInquiry(),
-          };
-
-      const res = await fetch(endpoint, {
+      const subject = `New Portfolio Inquiry — ${selectedStyle.id} (${trimmedName})`;
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject,
+          from_name: "Portfolio Brief Builder",
+          name: trimmedName,
+          email: trimmedEmail,
+          message: buildFullInquiry(),
+        }),
       });
 
-      if (!res.ok) throw new Error("Submission request failed");
+      const result = (await res.json().catch(() => null)) as { success?: boolean } | null;
+      if (!res.ok || !result?.success) {
+        throw new Error("Web3Forms submission failed");
+      }
 
+      setName("");
+      setEmail("");
       setStatus({
         kind: "sent",
-        text: "BRIEF SENT ✓ — I'll reply within 12 hours.",
+        text: "BRIEF SENT ✓ — Got your brief. I'll reply within 12 hours.",
       });
     } catch {
       await openGmailFallback();
@@ -408,7 +398,7 @@ export function HireForm() {
           className="hire-btn-primary"
           disabled={submitting}
         >
-          <span>{submitting ? "Sending..." : "Send Brief"}</span>
+          <span>{submitting ? "Sending Brief..." : "Send Brief"}</span>
           <ArrowUpRight size={15} aria-hidden="true" />
         </button>
 
