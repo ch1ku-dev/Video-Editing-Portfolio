@@ -97,12 +97,14 @@ export function NleTimelineBreakdown() {
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [soloTrack, setSoloTrack] = useState<TrackId | null>(null);
-  const [activeMarker, setActiveMarker] = useState<string | null>(null);
+  const [activeMarker, setActiveMarker] = useState<string>("hook");
+  const [pulseState, setPulseState] = useState<{ kind: "play" | "pause"; seq: number } | null>(null);
 
   const draggingRef = useRef(false);
   const inViewRef = useRef(false);
   const manualPauseRef = useRef(false);
   const durationRef = useRef(DEFAULT_DURATION);
+  const activeMarkerRef = useRef<string>("hook");
 
   const pct = useCallback(
     (sec: number) => {
@@ -134,6 +136,17 @@ export function NleTimelineBreakdown() {
         cueRef.current.textContent = "REC.709 GRADE";
       }
     }
+
+    // Highlight active timeline marker pill only when the playback window changes.
+    let nextMarker = "hook";
+    if (time >= 20) nextMarker = "badges";
+    else if (time >= 15) nextMarker = "burn";
+    else if (time >= 13) nextMarker = "strike";
+    else if (time >= 8) nextMarker = "crt";
+    if (activeMarkerRef.current !== nextMarker) {
+      activeMarkerRef.current = nextMarker;
+      setActiveMarker(nextMarker);
+    }
   }, []);
 
   const syncRawToFinal = useCallback((force = false) => {
@@ -160,8 +173,11 @@ export function NleTimelineBreakdown() {
       const clamped = Math.max(0, Math.min(d - 0.05, time));
       if (finalV) finalV.currentTime = clamped;
       if (rawV && rawV.readyState >= 1) rawV.currentTime = clamped;
+      if (markerId) {
+        activeMarkerRef.current = markerId;
+        setActiveMarker(markerId);
+      }
       syncPlayheadDOM(clamped);
-      if (markerId) setActiveMarker(markerId);
     },
     [syncPlayheadDOM],
   );
@@ -262,19 +278,25 @@ export function NleTimelineBreakdown() {
     };
   }, [syncPlayheadDOM]);
 
-  const togglePlay = () => {
+  const togglePlay = (withPulse = false) => {
     const finalV = finalVideoRef.current;
     const rawV = rawVideoRef.current;
     if (!finalV) return;
 
     if (finalV.paused) {
       manualPauseRef.current = false;
+      if (withPulse) {
+        setPulseState((prev) => ({ kind: "play", seq: (prev?.seq ?? 0) + 1 }));
+      }
       void finalV.play().then(() => {
         syncRawToFinal(true);
         void rawV?.play().catch(() => {});
       }).catch(() => {});
     } else {
       manualPauseRef.current = true;
+      if (withPulse) {
+        setPulseState((prev) => ({ kind: "pause", seq: (prev?.seq ?? 0) + 1 }));
+      }
       finalV.pause();
       rawV?.pause();
     }
@@ -380,8 +402,22 @@ export function NleTimelineBreakdown() {
         <div className="nle-workspace">
           {/* Left: Zero-Flicker Dual-Video 9:16 Preview Stage */}
           <div className="nle-preview-col">
-            <div className="nle-viewport" data-solo={soloTrack ?? "FULL"}>
-              {/* Primary composited final edit */}
+            <div className="nle-preview-shell">
+              <div
+                className="nle-viewport"
+                data-solo={soloTrack ?? "FULL"}
+                role="button"
+                tabIndex={0}
+                aria-label={playing ? "Pause preview video" : "Play preview video"}
+                onClick={() => togglePlay(true)}
+                onKeyDown={(event) => {
+                  if (event.key === " " || event.key === "Enter") {
+                    event.preventDefault();
+                    togglePlay(true);
+                  }
+                }}
+              >
+                {/* Primary composited final edit */}
               <video
                 ref={finalVideoRef}
                 className="nle-video nle-video-final"
@@ -485,33 +521,50 @@ export function NleTimelineBreakdown() {
                   </div>
                 </div>
               )}
-            </div>
 
-            <div className="nle-transport">
-              <button
-                type="button"
-                className="nle-transport-btn"
-                onClick={togglePlay}
-                aria-label={playing ? "Pause timeline playback" : "Play timeline playback"}
-              >
-                {playing ? (
-                  <Pause size={14} fill="currentColor" strokeWidth={0} />
-                ) : (
-                  <Play size={14} fill="currentColor" strokeWidth={0} />
-                )}
-                <span>{playing ? "Pause" : "Play"}</span>
-              </button>
+              {pulseState && (
+                <span
+                  key={pulseState.seq}
+                  className="nle-click-pulse"
+                  aria-hidden="true"
+                >
+                  {pulseState.kind === "play" ? (
+                    <Play size={22} fill="currentColor" strokeWidth={0} />
+                  ) : (
+                    <Pause size={22} fill="currentColor" strokeWidth={0} />
+                  )}
+                </span>
+              )}
+              </div>
 
-              <button
-                type="button"
-                className="nle-transport-btn"
-                onClick={toggleMute}
-                aria-pressed={!muted}
-                aria-label={muted ? "Turn sound on" : "Turn sound off"}
-              >
-                {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                <span>{muted ? "Sound Off" : "Sound On"}</span>
-              </button>
+              <div className="nle-transport">
+                <button
+                  type="button"
+                  className="nle-transport-btn"
+                  onClick={() => togglePlay(false)}
+                  aria-label={playing ? "Pause timeline playback" : "Play timeline playback"}
+                >
+                  {playing ? (
+                    <Pause size={13} fill="currentColor" strokeWidth={0} />
+                  ) : (
+                    <Play size={13} fill="currentColor" strokeWidth={0} />
+                  )}
+                  <span>{playing ? "Pause" : "Play"}</span>
+                </button>
+
+                <span className="nle-transport-divider" aria-hidden="true" />
+
+                <button
+                  type="button"
+                  className="nle-transport-btn"
+                  onClick={toggleMute}
+                  aria-pressed={!muted}
+                  aria-label={muted ? "Turn sound on" : "Turn sound off"}
+                >
+                  {muted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                  <span>{muted ? "Sound Off" : "Sound On"}</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -626,7 +679,13 @@ export function NleTimelineBreakdown() {
                         width: `calc(${pct(clip.end)} - ${pct(clip.start)})`,
                       }}
                     >
+                      <span className="nle-kf-diamond nle-kf-edge-start" aria-hidden="true">
+                        ◆
+                      </span>
                       <span className="nle-clip-label">{clip.label}</span>
+                      <span className="nle-kf-diamond nle-kf-edge-end" aria-hidden="true">
+                        ◆
+                      </span>
                       {clip.keyframes.map((kf) => {
                         const rel = ((kf - clip.start) / (clip.end - clip.start)) * 100;
                         return (
