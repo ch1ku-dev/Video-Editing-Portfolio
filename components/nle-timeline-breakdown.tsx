@@ -606,6 +606,7 @@ export function NleTimelineBreakdown() {
                     <div
                       key={track.id}
                       className="nle-track-head"
+                      data-track={track.id}
                       data-dimmed={isTrackDimmed(track.id) ? "true" : undefined}
                       data-solo={isSolo ? "true" : undefined}
                     >
@@ -662,6 +663,17 @@ export function NleTimelineBreakdown() {
                     >
                       0:{String(sec).padStart(2, "0")}
                     </span>
+                  ))}
+                </div>
+
+                {/* Faint vertical time-ruler guide lines running behind all 4 tracks */}
+                <div className="nle-grid-guides" aria-hidden="true">
+                  {RULER_TICKS.map((sec) => (
+                    <span
+                      key={sec}
+                      className="nle-grid-guide"
+                      style={{ left: pct(sec) }}
+                    />
                   ))}
                 </div>
 
@@ -742,7 +754,7 @@ export function NleTimelineBreakdown() {
                       {WAVEFORM_BARS.map((h, i) => (
                         <span
                           key={i}
-                          className="nle-wave-bar"
+                          className={h > 0.72 ? "nle-wave-bar nle-wave-bar-peak" : "nle-wave-bar"}
                           style={{ height: `${Math.round(h * 100)}%` }}
                         />
                       ))}
