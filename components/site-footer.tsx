@@ -69,15 +69,7 @@ export function SiteFooter() {
 
         {/* Row 3: Full-width giant interactive fluid kinetic wave wordmark */}
         <div className="footer-wordmark-cell">
-          <span className="footer-tick footer-tick-bl" aria-hidden="true" />
-          <span className="footer-tick footer-tick-br" aria-hidden="true" />
           <InteractiveKineticWordmark text="SOUMEN." />
-        </div>
-
-        {/* Bottom micro-bar */}
-        <div className="footer-bottom-bar">
-          <span>24 FPS · Craft &amp; Motion</span>
-          <span>{contact.location}</span>
         </div>
       </div>
     </footer>
