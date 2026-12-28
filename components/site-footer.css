@@ -270,40 +270,36 @@
   font-size: 12px;
 }
 
-/* Row 3: Full-width giant interactive SOUMEN. wordmark cell */
+/* Row 3: Full-width giant interactive SOUMEN. kinetic wave wordmark cell */
 .footer-wordmark-cell {
   position: relative;
-  padding: clamp(24px, 3.6vw, 48px) clamp(14px, 2.4vw, 28px);
+  padding: clamp(32px, 4.4vw, 62px) clamp(14px, 2.4vw, 28px)
+    clamp(24px, 3.2vw, 44px);
   overflow: hidden;
   border-bottom: 1px solid var(--grid-line);
 }
 
-.grid-wordmark {
-  position: relative;
+.kinetic-wordmark {
+  display: flex;
   width: 100%;
-  height: clamp(5.2rem, 16vw, 13.8rem);
-  display: grid;
-  place-items: center;
-  cursor: crosshair;
-  user-select: none;
-}
-
-.grid-wordmark-sizer {
-  position: absolute;
-  visibility: hidden;
-  pointer-events: none;
-  white-space: nowrap;
+  align-items: baseline;
+  justify-content: center;
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(4.5rem, 15vw, 13rem);
+  font-size: clamp(3.1rem, 14.2vw, 13.5rem);
   line-height: 0.9;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
+  color: #2b3a8c;
+  cursor: default;
+  user-select: none;
+  padding-top: 12px;
 }
 
-.grid-wordmark-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.kinetic-wordmark-char {
+  display: inline-block;
+  transform-origin: bottom center;
+  will-change: transform;
+  color: #2b3a8c;
 }
 
 /* Bottom architectural micro-bar */

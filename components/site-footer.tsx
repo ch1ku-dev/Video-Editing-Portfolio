@@ -2,7 +2,7 @@ import { contact } from "@/src/data/site";
 import { FooterCopyEmail } from "./footer-copy-email";
 import { FooterMagneticArrow } from "./footer-magnetic-arrow";
 import { FooterSocials } from "./footer-socials";
-import { InteractiveGridWordmark } from "./interactive-grid-wordmark";
+import { InteractiveKineticWordmark } from "./interactive-kinetic-wordmark";
 import "./site-footer.css";
 
 export function SiteFooter() {
@@ -67,11 +67,11 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Row 3: Full-width giant interactive stepped-pixel wordmark */}
+        {/* Row 3: Full-width giant interactive fluid kinetic wave wordmark */}
         <div className="footer-wordmark-cell">
           <span className="footer-tick footer-tick-bl" aria-hidden="true" />
           <span className="footer-tick footer-tick-br" aria-hidden="true" />
-          <InteractiveGridWordmark text="SOUMEN." color="#2B3A8C" cellSize={6} />
+          <InteractiveKineticWordmark text="SOUMEN." />
         </div>
 
         {/* Bottom micro-bar */}
