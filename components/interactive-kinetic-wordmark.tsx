@@ -6,9 +6,10 @@ const INTERACTIVE_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 
 const BASE_RGB = [43, 58, 140] as const; // #2B3A8C
-const MID_RGB = [55, 48, 163] as const; // #3730A3
-const PEAK_RGB = [79, 70, 229] as const; // #4F46E5
-const INFLUENCE_SIGMA = 140;
+const MID_RGB = [63, 70, 200] as const; // #3F46C8
+const PEAK_RGB = [82, 92, 235] as const; // #525CEB
+const FALLOFF_RADIUS = 230;
+const DAMPING_LERP = 0.075;
 
 export interface InteractiveKineticWordmarkProps {
   text?: string;
@@ -29,16 +30,13 @@ export function InteractiveKineticWordmark({
 
     const preference = window.matchMedia(INTERACTIVE_QUERY);
 
-    let centers: Array<{ x: number; left: number; top: number; height: number }> = [];
-    let width = 1;
-    let sigma = 140;
+    let centers: number[] = [];
+    let letterInfluences: number[] = [];
+    let sigma = FALLOFF_RADIUS;
 
     let targetX = 0;
     let targetStrength = 0;
-
     let curX = 0;
-    let prevCurX = 0;
-    let velX = 0;
     let strength = 0;
 
     let rafId = 0;
@@ -50,20 +48,18 @@ export function InteractiveKineticWordmark({
 
     const measure = () => {
       const box = container.getBoundingClientRect();
-      width = Math.max(box.width, 1);
-      // Fixed tactile falloff radius (~140px) scaled gently down only on tiny screens.
-      sigma = Math.min(INFLUENCE_SIGMA, Math.max(76, width * 0.22));
+      // Wide overlapping Gaussian radius (~230px on desktop) so 3–4 letters glide together.
+      sigma = Math.min(FALLOFF_RADIUS, Math.max(110, box.width * 0.34));
 
       centers = charRefs.current.map((el) => {
-        if (!el) return { x: 0, left: 0, top: 0, height: 1 };
+        if (!el) return 0;
         const r = el.getBoundingClientRect();
-        return {
-          x: r.left - box.left + r.width / 2,
-          left: r.left - box.left,
-          top: r.top - box.top,
-          height: Math.max(r.height, 1),
-        };
+        return r.left - box.left + r.width / 2;
       });
+
+      if (letterInfluences.length !== charRefs.current.length) {
+        letterInfluences = new Array<number>(charRefs.current.length).fill(0);
+      }
     };
 
     const clearStyles = () => {
@@ -71,9 +67,6 @@ export function InteractiveKineticWordmark({
         const el = charRefs.current[i];
         if (!el) continue;
         el.style.transform = "";
-        el.style.backgroundImage = "";
-        el.style.webkitBackgroundClip = "";
-        el.style.backgroundClip = "";
         el.style.color = "";
       }
     };
@@ -85,87 +78,64 @@ export function InteractiveKineticWordmark({
       const dt = prevTime ? Math.min((now - prevTime) / 1000, 0.05) : 1 / 60;
       prevTime = now;
 
-      // Refresh-rate normalized spring damping (~0.14 lerp per 60Hz frame).
-      const frameRatio = dt * 60;
-      const posFactor = 1 - Math.pow(1 - 0.14, frameRatio);
-      const strengthFactor =
-        1 - Math.pow(1 - (targetStrength > strength ? 0.18 : 0.11), frameRatio);
+      // Refresh-rate normalized silky damping (0.075 lerp per 60Hz frame).
+      const factor = 1 - Math.pow(1 - DAMPING_LERP, dt * 60);
 
-      prevCurX = curX;
-      curX += (targetX - curX) * posFactor;
-      strength += (targetStrength - strength) * strengthFactor;
-
-      const rawVelX = dt > 0 ? (curX - prevCurX) / dt : 0;
-      velX += (rawVelX - velX) * (1 - Math.pow(1 - 0.16, frameRatio));
-
-      // Velocity tilt clamped smoothly within ±5deg.
-      const skewBase = Math.max(-5, Math.min(5, velX * 0.0055));
+      curX += (targetX - curX) * factor;
+      strength += (targetStrength - strength) * factor;
 
       const twoSigmaSq = 2 * sigma * sigma;
       let anyActive = false;
 
       for (let i = 0; i < charRefs.current.length; i++) {
         const el = charRefs.current[i];
-        const info = centers[i];
-        if (!el || !info) continue;
+        if (!el) continue;
 
-        const dx = info.x - curX;
-        const bell = Math.exp(-(dx * dx) / twoSigmaSq);
-        const influence = bell * strength;
+        const dx = centers[i] - curX;
+        const desired =
+          targetStrength > 0 || strength > 0.0005
+            ? Math.exp(-(dx * dx) / twoSigmaSq) * strength
+            : 0;
 
-        if (influence < 0.002) {
-          el.style.transform = "";
-          el.style.backgroundImage = "";
-          el.style.webkitBackgroundClip = "";
-          el.style.backgroundClip = "";
-          el.style.color = "";
+        // Smooth each letter's own influence so lift, scale, and tint glide cleanly to 0.
+        const current = (letterInfluences[i] ?? 0) + (desired - (letterInfluences[i] ?? 0)) * factor;
+        letterInfluences[i] = current;
+
+        if (current < 0.001 && desired < 0.001) {
+          letterInfluences[i] = 0;
+          if (el.style.transform !== "") el.style.transform = "";
+          if (el.style.color !== "") el.style.color = "";
           continue;
         }
 
         anyActive = true;
 
-        // Tactile wave lift, horizontal magnetic spread (±4px), elastic squash/stretch, & velocity tilt.
-        const liftY = -20 * influence;
-        const spreadNorm = Math.max(-1, Math.min(1, dx / Math.max(sigma, 1)));
-        const pushX = spreadNorm * 4 * Math.sin(Math.min(1, Math.abs(dx) / Math.max(sigma, 1)) * Math.PI) * strength;
-        const scaleY = 1 + 0.11 * influence;
-        const scaleX = 1 - 0.03 * influence;
-        const skew = skewBase * Math.min(1, bell * 1.18) * strength;
+        const liftY = -12 * current;
+        const scaleY = 1 + 0.045 * current;
+        el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scaleY(${scaleY.toFixed(4)})`;
 
-        el.style.transform = `translate3d(${pushX.toFixed(2)}px, ${liftY.toFixed(2)}px, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)}) skewX(${skew.toFixed(2)}deg)`;
-
-        // High-contrast color shift: #2B3A8C -> #3730A3 -> #4F46E5 at wave peak.
+        // Rich, cohesive tonal shift: #2B3A8C -> #3F46C8 -> #525CEB (no harsh white slice).
         let r: number;
         let g: number;
         let b: number;
-        if (influence < 0.5) {
-          const t = influence * 2;
+        if (current < 0.5) {
+          const t = current * 2;
           r = Math.round(BASE_RGB[0] + (MID_RGB[0] - BASE_RGB[0]) * t);
           g = Math.round(BASE_RGB[1] + (MID_RGB[1] - BASE_RGB[1]) * t);
           b = Math.round(BASE_RGB[2] + (MID_RGB[2] - BASE_RGB[2]) * t);
         } else {
-          const t = (influence - 0.5) * 2;
+          const t = (current - 0.5) * 2;
           r = Math.round(MID_RGB[0] + (PEAK_RGB[0] - MID_RGB[0]) * t);
           g = Math.round(MID_RGB[1] + (PEAK_RGB[1] - MID_RGB[1]) * t);
           b = Math.round(MID_RGB[2] + (PEAK_RGB[2] - MID_RGB[2]) * t);
         }
-        const baseCss = `rgb(${r}, ${g}, ${b})`;
-
-        // Tight, sharp ~35px angled diagonal specular glint clipped strictly inside each glyph.
-        const glintPos = curX - info.left;
-        const glintAlpha = (0.72 * strength * Math.min(1, bell * 1.2)).toFixed(3);
-        const edgeAlpha = (0.28 * strength * Math.min(1, bell * 1.2)).toFixed(3);
-
-        el.style.backgroundImage = `linear-gradient(118deg, transparent ${(glintPos - 26).toFixed(1)}px, rgba(165, 180, 252, ${edgeAlpha}) ${(glintPos - 13).toFixed(1)}px, rgba(238, 242, 255, ${glintAlpha}) ${glintPos.toFixed(1)}px, rgba(165, 180, 252, ${edgeAlpha}) ${(glintPos + 13).toFixed(1)}px, transparent ${(glintPos + 26).toFixed(1)}px), linear-gradient(${baseCss}, ${baseCss})`;
-        el.style.webkitBackgroundClip = "text";
-        el.style.backgroundClip = "text";
-        el.style.color = "transparent";
+        el.style.color = `rgb(${r}, ${g}, ${b})`;
       }
 
-      if (!anyActive && targetStrength === 0 && strength < 0.002) {
+      if (!anyActive && targetStrength === 0 && strength < 0.001) {
         strength = 0;
-        velX = 0;
         prevTime = 0;
+        initialized = false;
         clearStyles();
         return;
       }
@@ -184,10 +154,9 @@ export function InteractiveKineticWordmark({
       const box = container.getBoundingClientRect();
       const px = event.clientX - box.left;
 
-      if (!initialized || strength < 0.005) {
+      if (!initialized) {
         measure();
-        curX = prevCurX = targetX = px;
-        velX = 0;
+        curX = targetX = px;
         initialized = true;
       } else {
         targetX = px;
@@ -198,6 +167,7 @@ export function InteractiveKineticWordmark({
     };
 
     const handleLeave = () => {
+      // Smoothly decay target to 0 inside RAF rather than snapping values.
       targetStrength = 0;
       ensureLoop();
     };
@@ -210,8 +180,8 @@ export function InteractiveKineticWordmark({
       prevTime = 0;
       strength = 0;
       targetStrength = 0;
-      velX = 0;
       initialized = false;
+      letterInfluences.fill(0);
       clearStyles();
     };
 
