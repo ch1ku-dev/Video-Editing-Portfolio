@@ -91,7 +91,7 @@ export function HireForm() {
   };
 
   return (
-    <form className="hire-minimal-form" onSubmit={(e) => void handleSubmit(e)}>
+    <form className="hire-editorial-form" onSubmit={(e) => void handleSubmit(e)}>
       <fieldset className="hire-group">
         <legend className="hire-field-label">Project Type</legend>
         <div className="hire-pill-row">
@@ -117,51 +117,57 @@ export function HireForm() {
       </fieldset>
 
       <div className="hire-client-grid">
-        <label className="hire-field">
+        <label className="hire-underline-field">
           <span className="hire-field-label">Your Name</span>
-          <input
-            name="name"
-            type="text"
-            autoComplete="name"
-            placeholder="Rohan Sharma"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              if (status) setStatus(null);
-            }}
-            required
-          />
+          <span className="hire-input-wrap">
+            <input
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Rohan Sharma"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (status) setStatus(null);
+              }}
+              required
+            />
+          </span>
         </label>
-        <label className="hire-field">
+        <label className="hire-underline-field">
           <span className="hire-field-label">Your Email</span>
-          <input
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="rohan@brand.com"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              if (status) setStatus(null);
-            }}
-            required
-          />
+          <span className="hire-input-wrap">
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="rohan@brand.com"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (status) setStatus(null);
+              }}
+              required
+            />
+          </span>
         </label>
       </div>
 
-      <label className="hire-field hire-field-grow">
+      <label className="hire-underline-field">
         <span className="hire-field-label">Project Details</span>
-        <textarea
-          name="message"
-          rows={5}
-          placeholder="Share your Google Drive / Frame.io footage link, target video length, and any reference style..."
-          value={message}
-          onChange={(event) => {
-            setMessage(event.target.value);
-            if (status) setStatus(null);
-          }}
-          required
-        />
+        <span className="hire-input-wrap">
+          <textarea
+            name="message"
+            rows={3}
+            placeholder="Paste your Drive / Frame.io footage link, target length, and reference vibe..."
+            value={message}
+            onChange={(event) => {
+              setMessage(event.target.value);
+              if (status) setStatus(null);
+            }}
+            required
+          />
+        </span>
       </label>
 
       <div className="hire-actions-row">
@@ -170,10 +176,8 @@ export function HireForm() {
           className="hire-btn-primary"
           disabled={submitting}
         >
-          <span>{submitting ? "Sending..." : "Send Inquiry"}</span>
-          <span className="hire-btn-arrow" aria-hidden="true">
-            <ArrowUpRight size={15} />
-          </span>
+          {submitting ? "Sending..." : "Send Inquiry"}
+          <ArrowUpRight className="hire-btn-arrow" size={15} strokeWidth={2} aria-hidden="true" />
         </button>
 
         {status && (

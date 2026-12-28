@@ -13,29 +13,34 @@ export const metadata: Metadata = {
 export default function HirePage() {
   return (
     <div className="hire-stage">
-      <PageMotion className="hire-split-shell">
-        <div className="hire-split-grid">
-          <aside className="hire-card hire-card-left" data-page-enter>
-            <span className="hire-status-pill">
+      <PageMotion className="hire-shell">
+        <div className="hire-arch-grid">
+          <span className="hire-reg-tick hire-reg-tl" aria-hidden="true" />
+          <span className="hire-reg-tick hire-reg-tc" aria-hidden="true" />
+          <span className="hire-reg-tick hire-reg-tr" aria-hidden="true" />
+
+          <aside className="hire-col hire-col-left" data-page-enter>
+            <p className="hire-status-line">
               <span className="hire-status-dot" aria-hidden="true" />
-              Available for new projects
-            </span>
+              Open for projects · Worldwide remote
+            </p>
 
             <h1 className="hire-display-title">
-              Let&apos;s work <em>together.</em>
+              Tell me about
+              <br />
+              the <em>cut.</em>
             </h1>
 
             <p className="hire-lead">
-              Available for high-retention edits, 2.5D documentary storytelling,
-              and clean UI motion. Share your project details and raw footage
-              link to get started.
+              High-retention edits, 2.5D documentary storytelling, and crisp UI
+              motion. First cut delivered in 48–72 hours.
             </p>
 
             <HireDirectContact />
           </aside>
 
           <section
-            className="hire-card hire-card-right"
+            className="hire-col hire-col-right"
             aria-label="Project inquiry form"
             data-page-enter
           >

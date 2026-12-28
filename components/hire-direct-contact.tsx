@@ -46,27 +46,28 @@ export function HireDirectContact() {
   return (
     <div className="hire-direct-block">
       <span className="hire-direct-label">Direct Email</span>
-      <button
-        type="button"
-        className="hire-copy-email-btn"
-        data-copied={copied ? "true" : undefined}
-        data-cursor={copied ? "COPIED" : "COPY"}
-        onClick={() => void handleCopyEmail()}
-        aria-label={`Copy email address ${contact.email}`}
-      >
-        <span className="hire-copy-email-text">{contact.email}</span>
-        <span className="hire-copy-email-state" aria-live="polite">
+      <div className="hire-email-row">
+        <a href={`mailto:${contact.email}`} className="hire-email-link">
+          {contact.email}
+        </a>
+        <button
+          type="button"
+          className="hire-email-copy-btn"
+          data-copied={copied ? "true" : undefined}
+          data-cursor={copied ? "COPIED" : "COPY"}
+          onClick={() => void handleCopyEmail()}
+          aria-label={`Copy email address ${contact.email}`}
+        >
           {copied ? (
             <>
-              Copied
-              <Check size={13} strokeWidth={2.4} aria-hidden="true" />
+              <span>Copied</span>
+              <Check size={12} strokeWidth={2.4} aria-hidden="true" />
             </>
           ) : (
             <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
           )}
-        </span>
-      </button>
-      <p className="hire-response-note">Typical response within 12 hours.</p>
+        </button>
+      </div>
     </div>
   );
 }
