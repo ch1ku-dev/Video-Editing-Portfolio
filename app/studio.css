@@ -173,7 +173,7 @@
 }
 
 .studio-hero-description {
-  max-width: 30ch;
+  max-width: 640px;
   margin-top: clamp(18px, 2.5vw, 36px);
   color: var(--muted);
   font-size: clamp(16px, 1.55vw, 22px);
