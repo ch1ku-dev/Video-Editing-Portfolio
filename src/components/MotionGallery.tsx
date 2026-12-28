@@ -250,7 +250,7 @@ function MotionCard({
       <button
         type="button"
         {...cardProps}
-        data-cursor={item.videoAvailable ? "PLAY" : undefined}
+        data-cursor={item.videoAvailable ? "SCRUB" : undefined}
         aria-label={
           item.videoAvailable
             ? `Play ${item.title}`

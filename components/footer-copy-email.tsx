@@ -54,6 +54,7 @@ export function FooterCopyEmail({ email }: FooterCopyEmailProps) {
       <button
         type="button"
         className="footer-email-btn"
+        data-cursor={copied ? "COPIED" : "COPY"}
         onClick={() => void handleCopy()}
         aria-label={`Copy email address ${email}`}
       >
