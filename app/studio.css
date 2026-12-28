@@ -23,38 +23,120 @@
 }
 
 .nav-shell {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 54px;
   align-items: center;
   justify-content: space-between;
   gap: clamp(14px, 2.4vw, 32px);
   padding: 6px 6px 6px 22px;
-  border: 1px solid color-mix(in srgb, var(--stroke) 82%, rgb(255 255 255 / 72%));
+  border: 0;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--surface) 74%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(246, 246, 252, 0.38) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(175%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(175%) brightness(1.05);
   box-shadow:
-    0 10px 30px rgb(36 43 71 / 8%),
-    0 2px 6px rgb(61 82 160 / 5%),
-    0 1px 0 rgb(255 255 255 / 62%) inset;
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1.5px 3px rgba(43, 58, 140, 0.12),
+    0 10px 30px -8px rgba(20, 28, 68, 0.18);
   transition:
     min-height 300ms cubic-bezier(0.22, 1, 0.36, 1),
     padding 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 280ms ease,
-    border-color 280ms ease,
+    background 280ms ease,
     box-shadow 280ms ease;
+}
+
+@supports (backdrop-filter: url(#liquid-glass-nav-filter) blur(14px)) {
+  .nav-shell[data-refract="active"] {
+    -webkit-backdrop-filter: blur(14px) saturate(175%) brightness(1.05);
+    backdrop-filter: url(#liquid-glass-nav-filter) blur(14px) saturate(175%) brightness(1.05);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nav-shell {
+    background: rgba(252, 252, 254, 0.94);
+  }
+}
+
+/* Specular bevel rim: brightest upper-left, crisp indigo-tinted lower-right */
+.nav-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.22) 44%,
+    rgba(43, 58, 140, 0.22) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Curved top sheen + subtle pointer-tracking specular glint (below labels) */
+.nav-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.08) 42%,
+      transparent 70%
+    ),
+    radial-gradient(
+      170px circle at var(--glass-mx, 50%) var(--glass-my, 0%),
+      rgba(255, 255, 255, 0.42),
+      transparent 70%
+    );
+  opacity: 0.78;
+  transition: opacity 220ms ease;
+}
+
+.nav-shell[data-glint="true"]::after {
+  opacity: 1;
 }
 
 .site-header[data-scrolled="true"] .nav-shell {
   min-height: 46px;
   padding: 4px 5px 4px 19px;
-  background: color-mix(in srgb, var(--surface) 84%, transparent);
-  border-color: color-mix(in srgb, var(--powder) 65%, var(--stroke));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(246, 246, 252, 0.46) 100%
+  );
   box-shadow:
-    0 14px 36px rgb(36 43 71 / 12%),
-    0 2px 8px rgb(61 82 160 / 7%),
-    0 1px 0 rgb(255 255 255 / 70%) inset;
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.9),
+    inset 0 -1.5px 3px rgba(43, 58, 140, 0.14),
+    0 14px 36px -10px rgba(20, 28, 68, 0.22);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nav-shell,
+  .site-header[data-scrolled="true"] .nav-shell {
+    background: rgba(252, 252, 254, 0.95);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .nav-shell::after {
+    display: none;
+  }
 }
 
 .logo {
@@ -62,7 +144,7 @@
   min-width: 0;
   min-height: 38px;
   align-items: center;
-  color: var(--foreground);
+  color: #1a2456;
   font-family: var(--font-satoshi), Arial, sans-serif;
   font-size: 26px;
   font-weight: 700;
@@ -93,6 +175,7 @@
   transition:
     color 0.22s ease,
     background 0.22s ease,
+    box-shadow 0.22s ease,
     translate 0.19s var(--ease);
 }
 
@@ -103,25 +186,31 @@
 }
 
 .nav-link {
-  color: var(--nav-inactive);
+  color: #1a2456;
 }
 .nav-link:hover {
-  color: var(--foreground);
-  background: color-mix(in srgb, var(--surface-elevated) 55%, transparent);
+  color: #1a2456;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 .nav-link[aria-current="page"] {
-  background: var(--surface-elevated);
-  color: var(--nav-active);
+  background: rgba(43, 58, 140, 0.13);
+  color: #1a2456;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1px rgba(43, 58, 140, 0.08);
 }
 .nav-cta {
   margin-left: 6px;
-  background: var(--indigo);
+  background: linear-gradient(180deg, #3547a6 0%, #2b3a8c 100%);
   color: var(--accent-foreground);
-  box-shadow: 0 4px 14px rgb(61 82 160 / 22%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 14px rgba(43, 58, 140, 0.26);
 }
 .nav-cta:hover,
 .nav-cta[aria-current="page"] {
-  background: var(--indigo-hover);
+  background: linear-gradient(180deg, #2b3a8c 0%, #202c6e 100%);
   color: var(--accent-foreground);
 }
 .menu-toggle,
@@ -841,12 +930,19 @@
   .mobile-links {
     margin-top: 8px;
     padding: 8px;
-    border: 1px solid color-mix(in srgb, var(--stroke) 85%, rgb(255 255 255 / 72%));
+    border: 1px solid rgba(255, 255, 255, 0.72);
     border-radius: 18px;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 14px 36px rgb(36 43 71 / 12%);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(246, 246, 252, 0.62) 100%
+    );
+    -webkit-backdrop-filter: blur(18px) saturate(175%) brightness(1.05);
+    backdrop-filter: blur(18px) saturate(175%) brightness(1.05);
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.85),
+      inset 0 -1px 2px rgba(43, 58, 140, 0.1),
+      0 14px 36px -8px rgba(20, 28, 68, 0.2);
   }
   .mobile-links a {
     display: block;

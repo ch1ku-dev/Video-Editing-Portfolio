@@ -1,11 +1,12 @@
 ﻿"use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import gsap from "gsap";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { playEntrance, useServerRenderedMount } from "./entrance-motion";
+import { LiquidGlassNavFilter } from "./liquid-glass-nav-filter";
 import { getPendingIntroExit } from "./site-intro";
 
 const satoshi = localFont({
@@ -28,8 +29,24 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
+  const navShell = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const serverRendered = useServerRenderedMount();
+
+  const handleNavPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    const el = navShell.current;
+    if (!el || event.pointerType !== "mouse") return;
+    const rect = el.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+    const y = ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+    el.style.setProperty("--glass-mx", `${x.toFixed(1)}%`);
+    el.style.setProperty("--glass-my", `${y.toFixed(1)}%`);
+    el.setAttribute("data-glint", "true");
+  };
+
+  const handleNavPointerLeave = () => {
+    navShell.current?.removeAttribute("data-glint");
+  };
 
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
@@ -93,7 +110,14 @@ export function Navbar() {
       data-scrolled={scrolled ? "true" : undefined}
       ref={header}
     >
-      <nav aria-label="Main navigation" className="nav-shell">
+      <LiquidGlassNavFilter targetRef={navShell} />
+      <nav
+        ref={navShell}
+        aria-label="Main navigation"
+        className="nav-shell"
+        onPointerMove={handleNavPointerMove}
+        onPointerLeave={handleNavPointerLeave}
+      >
         <Link
           href="/"
           className="logo"
