@@ -1,224 +1,45 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { contact } from "@/src/data/site";
+import { ArrowUpRight } from "lucide-react";
+import { useState, type FormEvent } from "react";
 
-const EDIT_STYLES = [
-  { id: "High-Retention Short", format: "9:16 VERTICAL MASTER" },
-  { id: "2.5D Documentary", format: "16:9 / 9:16 MASTER" },
-  { id: "SaaS / UI Motion", format: "16:9 / 1:1 MASTER" },
-  { id: "YouTube Long-Form", format: "16:9 4K MASTER" },
-  { id: "Monthly Retainer", format: "MULTI-FORMAT PIPELINE" },
+const PROJECT_TYPES = [
+  "Short-Form Edit",
+  "2.5D Documentary",
+  "UI Motion",
+  "Monthly Retainer",
 ] as const;
 
-const ADD_ONS = [
-  "Custom SFX & Mix",
-  "Rec.709 Color Grade",
-  "Kinetic Captions",
-  "Hook Variants",
-] as const;
-
-const TIMELINES = [
-  { id: "Standard (3–5 Days)", turnaround: "3–5 DAYS" },
-  { id: "Priority Rush (48h)", turnaround: "48 HOURS" },
-  { id: "Flexible", turnaround: "FLEXIBLE" },
-] as const;
-
-type EditStyleId = (typeof EDIT_STYLES)[number]["id"];
-type AddOnId = (typeof ADD_ONS)[number];
-type TimelineId = (typeof TIMELINES)[number]["id"];
-
-function formatScopeHeader(style: EditStyleId, timeline: TimelineId, addOns: AddOnId[]) {
-  const scopeLine = `Scope: ${style} · ${timeline}`;
-  const addOnLine = `Add-ons: ${addOns.length > 0 ? addOns.join(", ") : "None selected"}`;
-  return { scopeLine, addOnLine };
-}
-
-function buildInitialBrief(style: EditStyleId, timeline: TimelineId, addOns: AddOnId[]) {
-  const { scopeLine, addOnLine } = formatScopeHeader(style, timeline, addOns);
-  return [
-    scopeLine,
-    addOnLine,
-    "Raw Footage Link (Drive / Frame.io): ",
-    "Target Length & Reference Vibe: ",
-  ].join("\n");
-}
-
-function syncBriefHeader(
-  currentText: string,
-  style: EditStyleId,
-  timeline: TimelineId,
-  addOns: AddOnId[],
-) {
-  const { scopeLine, addOnLine } = formatScopeHeader(style, timeline, addOns);
-  const lines = currentText.split(/\r?\n/);
-
-  let foundScope = false;
-  let foundAddOns = false;
-
-  const updated = lines.map((line) => {
-    if (/^Scope\s*:/i.test(line.trim())) {
-      foundScope = true;
-      return scopeLine;
-    }
-    if (/^Add-ons\s*:/i.test(line.trim())) {
-      foundAddOns = true;
-      return addOnLine;
-    }
-    return line;
-  });
-
-  if (!foundAddOns) {
-    const scopeIdx = updated.findIndex((line) => /^Scope\s*:/i.test(line.trim()));
-    if (scopeIdx >= 0) {
-      updated.splice(scopeIdx + 1, 0, addOnLine);
-    } else {
-      updated.unshift(addOnLine);
-    }
-  }
-
-  if (!foundScope) {
-    updated.unshift(scopeLine);
-  }
-
-  return updated.join("\n");
-}
-
-async function copyTextToClipboard(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    try {
-      document.execCommand("copy");
-    } catch {}
-    document.body.removeChild(area);
-  }
-}
+type ProjectType = (typeof PROJECT_TYPES)[number];
 
 export function HireForm() {
-  const [editStyle, setEditStyle] = useState<EditStyleId>("2.5D Documentary");
-  const [addOns, setAddOns] = useState<AddOnId[]>([
-    "Custom SFX & Mix",
-    "Rec.709 Color Grade",
-  ]);
-  const [timeline, setTimeline] = useState<TimelineId>("Standard (3–5 Days)");
+  const [projectType, setProjectType] = useState<ProjectType>("Short-Form Edit");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [brief, setBrief] = useState(() =>
-    buildInitialBrief("2.5D Documentary", "Standard (3–5 Days)", [
-      "Custom SFX & Mix",
-      "Rec.709 Color Grade",
-    ]),
-  );
-
+  const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [copiedBrief, setCopiedBrief] = useState(false);
-  const [status, setStatus] = useState<{ kind: "sent" | "gmail" | "error"; text: string } | null>(
+  const [status, setStatus] = useState<{ kind: "sent" | "error"; text: string } | null>(
     null,
   );
-  const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
-
-  const selectedStyle = EDIT_STYLES.find((s) => s.id === editStyle) ?? EDIT_STYLES[1];
-  const selectedTimeline = TIMELINES.find((t) => t.id === timeline) ?? TIMELINES[0];
-
-  const handleSelectStyle = (nextStyle: EditStyleId) => {
-    setEditStyle(nextStyle);
-    setBrief((prev) => syncBriefHeader(prev, nextStyle, timeline, addOns));
-    setStatus(null);
-  };
-
-  const handleToggleAddOn = (item: AddOnId) => {
-    const nextAddOns = addOns.includes(item)
-      ? addOns.filter((a) => a !== item)
-      : [...addOns, item];
-    setAddOns(nextAddOns);
-    setBrief((prev) => syncBriefHeader(prev, editStyle, timeline, nextAddOns));
-    setStatus(null);
-  };
-
-  const handleSelectTimeline = (nextTimeline: TimelineId) => {
-    setTimeline(nextTimeline);
-    setBrief((prev) => syncBriefHeader(prev, editStyle, nextTimeline, addOns));
-    setStatus(null);
-  };
-
-  const buildFullInquiry = () => {
-    const senderName = name.trim() || "—";
-    const senderEmail = email.trim() || "—";
-    return [
-      `To: ${contact.email}`,
-      `From: ${senderName} <${senderEmail}>`,
-      `Edit Style: ${editStyle}`,
-      `Timeline: ${timeline}`,
-      `Add-ons: ${addOns.length > 0 ? addOns.join(", ") : "None"}`,
-      "",
-      brief.trim(),
-    ].join("\n");
-  };
-
-  const handleCopyBrief = async () => {
-    await copyTextToClipboard(buildFullInquiry());
-    setCopiedBrief(true);
-    if (copyTimerRef.current !== null) {
-      window.clearTimeout(copyTimerRef.current);
-    }
-    copyTimerRef.current = window.setTimeout(() => {
-      setCopiedBrief(false);
-      copyTimerRef.current = null;
-    }, 2000);
-  };
-
-  const openGmailFallback = async () => {
-    const subject = `Project Inquiry: ${editStyle} (${timeline})${name.trim() ? ` — ${name.trim()}` : ""}`;
-    const body = [
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      "",
-      brief.trim(),
-    ].join("\n");
-
-    await copyTextToClipboard(buildFullInquiry());
-    setStatus({
-      kind: "gmail",
-      text: "Brief copied! Opening Gmail compose...",
-    });
-
-    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-      contact.email,
-    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
-    if (!trimmedName || !emailValid) {
-      setStatus({
-        kind: "error",
-        text: !trimmedName
-          ? "Please enter your name."
-          : "Please enter a valid email address.",
-      });
+
+    if (!trimmedName) {
+      setStatus({ kind: "error", text: "Please enter your name." });
+      return;
+    }
+    if (!emailValid) {
+      setStatus({ kind: "error", text: "Please enter a valid email address." });
+      return;
+    }
+    if (!trimmedMessage) {
+      setStatus({ kind: "error", text: "Please share a few project details." });
       return;
     }
 
@@ -230,7 +51,6 @@ export function HireForm() {
     setStatus(null);
 
     try {
-      const subject = `New Portfolio Inquiry — ${selectedStyle.id} (${trimmedName})`;
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -239,113 +59,63 @@ export function HireForm() {
         },
         body: JSON.stringify({
           access_key: accessKey,
-          subject,
+          subject: `New Portfolio Inquiry — ${projectType} (${trimmedName})`,
           from_name: "Portfolio Brief Builder",
+          project_type: projectType,
           name: trimmedName,
           email: trimmedEmail,
-          message: buildFullInquiry(),
+          message: trimmedMessage,
         }),
       });
 
       const result = (await res.json().catch(() => null)) as { success?: boolean } | null;
       if (!res.ok || !result?.success) {
-        throw new Error("Web3Forms submission failed");
+        throw new Error("Submission failed");
       }
 
       setName("");
       setEmail("");
+      setMessage("");
       setStatus({
         kind: "sent",
-        text: "BRIEF SENT ✓ — Got your brief. I'll reply within 12 hours.",
+        text: "Inquiry sent — I'll reply within 12 hours.",
       });
     } catch {
-      await openGmailFallback();
+      setStatus({
+        kind: "error",
+        text: "Something went wrong sending your inquiry. Please email sm2007153@gmail.com directly.",
+      });
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <form className="hire-brief-form" onSubmit={(e) => void handleSubmit(e)}>
-      {/* 01 · EDIT STYLE */}
+    <form className="hire-minimal-form" onSubmit={(e) => void handleSubmit(e)}>
       <fieldset className="hire-group">
-        <legend className="hire-group-label">01 · Edit Style</legend>
+        <legend className="hire-field-label">Project Type</legend>
         <div className="hire-pill-row">
-          {EDIT_STYLES.map((style) => {
-            const active = editStyle === style.id;
+          {PROJECT_TYPES.map((type) => {
+            const active = projectType === type;
             return (
               <button
-                key={style.id}
+                key={type}
                 type="button"
                 className="hire-pill"
                 aria-pressed={active}
                 data-active={active ? "true" : undefined}
-                onClick={() => handleSelectStyle(style.id)}
+                onClick={() => {
+                  setProjectType(type);
+                  if (status) setStatus(null);
+                }}
               >
-                {style.id}
+                {type}
               </button>
             );
           })}
         </div>
       </fieldset>
 
-      {/* 02 · ADD-ONS */}
-      <fieldset className="hire-group">
-        <legend className="hire-group-label">
-          02 · Add-ons <span className="hire-group-hint">(multi-select)</span>
-        </legend>
-        <div className="hire-pill-row">
-          {ADD_ONS.map((addon) => {
-            const active = addOns.includes(addon);
-            return (
-              <button
-                key={addon}
-                type="button"
-                className="hire-pill"
-                aria-pressed={active}
-                data-active={active ? "true" : undefined}
-                onClick={() => handleToggleAddOn(addon)}
-              >
-                {active && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
-                <span>{addon}</span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      {/* 03 · TIMELINE */}
-      <fieldset className="hire-group">
-        <legend className="hire-group-label">03 · Timeline</legend>
-        <div className="hire-pill-row">
-          {TIMELINES.map((item) => {
-            const active = timeline === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className="hire-pill"
-                aria-pressed={active}
-                data-active={active ? "true" : undefined}
-                onClick={() => handleSelectTimeline(item.id)}
-              >
-                {item.id}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      {/* Live Telemetry Strip */}
-      <div className="hire-telemetry" aria-live="polite">
-        <span className="hire-telemetry-dot" aria-hidden="true" />
-        <span>
-          EST. TURNAROUND: <strong>{selectedTimeline.turnaround}</strong> · FORMAT:{" "}
-          <strong>{selectedStyle.format}</strong>
-        </span>
-      </div>
-
-      {/* 2-Column Client Details */}
       <div className="hire-client-grid">
         <label className="hire-field">
           <span className="hire-field-label">Your Name</span>
@@ -353,7 +123,7 @@ export function HireForm() {
             name="name"
             type="text"
             autoComplete="name"
-            placeholder="e.g. Rohan Sharma / Studio Name"
+            placeholder="Rohan Sharma"
             value={name}
             onChange={(event) => {
               setName(event.target.value);
@@ -368,7 +138,7 @@ export function HireForm() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="e.g. rohan@brand.com"
+            placeholder="rohan@brand.com"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -379,59 +149,43 @@ export function HireForm() {
         </label>
       </div>
 
-      {/* Guided Brief Textarea */}
-      <label className="hire-field hire-field-brief">
-        <span className="hire-field-label">Project Brief &amp; Footage Link</span>
+      <label className="hire-field hire-field-grow">
+        <span className="hire-field-label">Project Details</span>
         <textarea
-          name="brief"
+          name="message"
           rows={5}
-          value={brief}
-          onChange={(event) => setBrief(event.target.value)}
+          placeholder="Share your Google Drive / Frame.io footage link, target video length, and any reference style..."
+          value={message}
+          onChange={(event) => {
+            setMessage(event.target.value);
+            if (status) setStatus(null);
+          }}
           required
         />
       </label>
 
-      {/* Reliable 3-way Action Row */}
       <div className="hire-actions-row">
         <button
           type="submit"
           className="hire-btn-primary"
           disabled={submitting}
         >
-          <span>{submitting ? "Sending Brief..." : "Send Brief"}</span>
-          <ArrowUpRight size={15} aria-hidden="true" />
+          <span>{submitting ? "Sending..." : "Send Inquiry"}</span>
+          <span className="hire-btn-arrow" aria-hidden="true">
+            <ArrowUpRight size={15} />
+          </span>
         </button>
 
-        <button
-          type="button"
-          className="hire-btn-secondary"
-          data-copied={copiedBrief ? "true" : undefined}
-          data-cursor={copiedBrief ? "COPIED" : "COPY"}
-          onClick={() => void handleCopyBrief()}
-        >
-          {copiedBrief ? (
-            <>
-              <Check size={14} strokeWidth={2.4} aria-hidden="true" />
-              <span>COPIED</span>
-            </>
-          ) : (
-            <>
-              <Copy size={14} strokeWidth={1.8} aria-hidden="true" />
-              <span>Copy Brief</span>
-            </>
-          )}
-        </button>
+        {status && (
+          <p
+            className={`hire-status hire-status-${status.kind}`}
+            role="status"
+            aria-live="polite"
+          >
+            {status.text}
+          </p>
+        )}
       </div>
-
-      {status && (
-        <p
-          className={`hire-status hire-status-${status.kind}`}
-          role="status"
-          aria-live="polite"
-        >
-          {status.text}
-        </p>
-      )}
     </form>
   );
 }

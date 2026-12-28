@@ -1,10 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { contact } from "@/src/data/site";
-
-const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`;
 
 export function HireDirectContact() {
   const [copied, setCopied] = useState(false);
@@ -47,7 +45,7 @@ export function HireDirectContact() {
 
   return (
     <div className="hire-direct-block">
-      <span className="hire-direct-label">Direct Contact</span>
+      <span className="hire-direct-label">Direct Email</span>
       <button
         type="button"
         className="hire-copy-email-btn"
@@ -60,23 +58,15 @@ export function HireDirectContact() {
         <span className="hire-copy-email-state" aria-live="polite">
           {copied ? (
             <>
+              Copied
               <Check size={13} strokeWidth={2.4} aria-hidden="true" />
-              COPIED
             </>
           ) : (
-            <Copy size={14} strokeWidth={1.8} aria-hidden="true" />
+            <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
           )}
         </span>
       </button>
-      <a
-        href={GMAIL_COMPOSE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hire-gmail-link"
-      >
-        Open directly in Gmail Web
-        <ArrowUpRight size={13} aria-hidden="true" />
-      </a>
+      <p className="hire-response-note">Typical response within 12 hours.</p>
     </div>
   );
 }
