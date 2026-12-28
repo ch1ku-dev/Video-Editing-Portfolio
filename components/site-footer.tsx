@@ -71,7 +71,7 @@ export function SiteFooter() {
         <div className="footer-wordmark-cell">
           <span className="footer-tick footer-tick-bl" aria-hidden="true" />
           <span className="footer-tick footer-tick-br" aria-hidden="true" />
-          <InteractiveGridWordmark text="SOUMEN." color="#2B3A8C" cellSize={9} />
+          <InteractiveGridWordmark text="SOUMEN." color="#2B3A8C" cellSize={6} />
         </div>
 
         {/* Bottom micro-bar */}
