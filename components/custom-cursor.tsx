@@ -128,6 +128,7 @@ export function CustomCursor() {
       }
 
       const suppress = Boolean(target.closest("[data-custom-cursor-suppress]"));
+      const inNavbar = Boolean(target.closest(".site-header"));
       const candidate = target.closest<HTMLElement>(ACTION_TARGETS);
       const action = candidate?.matches(":disabled,[aria-disabled='true']")
         ? null
@@ -135,7 +136,7 @@ export function CustomCursor() {
 
       magnet = selectSurface(
         magnet,
-        action?.closest<HTMLElement>("[data-magnetic]") ?? null,
+        inNavbar ? null : (action?.closest<HTMLElement>("[data-magnetic]") ?? null),
         "magnet",
       );
       depth = selectSurface(
@@ -163,7 +164,9 @@ export function CustomCursor() {
       const nextState = cursorAttr
         ? cursorAttr
         : action
-          ? "link"
+          ? inNavbar
+            ? "nav"
+            : "link"
           : "default";
 
       applyState(nextState);

@@ -1,6 +1,13 @@
 ﻿"use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import gsap from "gsap";
 import localFont from "next/font/local";
 import Link from "next/link";
@@ -17,12 +24,19 @@ const satoshi = localFont({
   variable: "--font-satoshi",
 });
 
-const links = [
+const primaryLinks = [
   { href: "/", label: "Home" },
   { href: "/work", label: "My Work" },
   { href: "/info", label: "Info" },
-  { href: "/hire", label: "Hire Me ↗" },
 ];
+
+const hireLink = { href: "/hire", label: "Hire Me" };
+const links = [...primaryLinks, { href: "/hire", label: "Hire Me ↗" }];
+
+// Critically damped liquid-glass spring (zero bounce, silky glide)
+const PILL_STIFFNESS = 260;
+const PILL_DAMPING = 32;
+const PILL_MASS = 0.9;
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -30,8 +44,125 @@ export function Navbar() {
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const navShell = useRef<HTMLElement>(null);
+  const linksTrack = useRef<HTMLDivElement>(null);
+  const hoverPill = useRef<HTMLSpanElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const serverRendered = useServerRenderedMount();
+
+  // Imperative spring state for the sliding hover pill (zero React re-renders on hover).
+  const pillState = useRef({
+    visible: false,
+    x: 0,
+    w: 0,
+    tx: 0,
+    tw: 0,
+    vx: 0,
+    vw: 0,
+    rafId: 0,
+    lastTime: 0,
+  });
+
+  useEffect(() => {
+    const state = pillState.current;
+    return () => {
+      if (state.rafId) {
+        window.cancelAnimationFrame(state.rafId);
+        state.rafId = 0;
+      }
+    };
+  }, []);
+
+  const ensurePillLoop = useCallback(() => {
+    const s = pillState.current;
+    if (s.rafId) return;
+
+    const step = (now: number) => {
+      const pill = hoverPill.current;
+      if (!pill) {
+        s.rafId = 0;
+        return;
+      }
+
+      const dt = s.lastTime ? Math.min((now - s.lastTime) / 1000, 0.05) : 1 / 60;
+      s.lastTime = now;
+
+      const ax = ((s.tx - s.x) * PILL_STIFFNESS - s.vx * PILL_DAMPING) / PILL_MASS;
+      const aw = ((s.tw - s.w) * PILL_STIFFNESS - s.vw * PILL_DAMPING) / PILL_MASS;
+      s.vx += ax * dt;
+      s.vw += aw * dt;
+      s.x += s.vx * dt;
+      s.w += s.vw * dt;
+
+      pill.style.transform = `translate3d(${s.x.toFixed(2)}px, 0, 0)`;
+      pill.style.width = `${Math.max(0, s.w).toFixed(2)}px`;
+
+      const settled =
+        Math.abs(s.tx - s.x) < 0.12 &&
+        Math.abs(s.tw - s.w) < 0.12 &&
+        Math.abs(s.vx) < 0.8 &&
+        Math.abs(s.vw) < 0.8;
+
+      if (settled) {
+        s.x = s.tx;
+        s.w = s.tw;
+        s.vx = 0;
+        s.vw = 0;
+        s.lastTime = 0;
+        s.rafId = 0;
+        pill.style.transform = `translate3d(${s.x.toFixed(2)}px, 0, 0)`;
+        pill.style.width = `${Math.max(0, s.w).toFixed(2)}px`;
+        return;
+      }
+
+      s.rafId = window.requestAnimationFrame(step);
+    };
+
+    s.lastTime = 0;
+    s.rafId = window.requestAnimationFrame(step);
+  }, []);
+
+  const moveHoverPillTo = useCallback(
+    (target: HTMLElement) => {
+      const pill = hoverPill.current;
+      const track = linksTrack.current;
+      if (!pill || !track) return;
+
+      const s = pillState.current;
+      const trackRect = track.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const nextX = targetRect.left - trackRect.left;
+      const nextW = targetRect.width;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      s.tx = nextX;
+      s.tw = nextW;
+
+      if (!s.visible || reducedMotion) {
+        s.x = nextX;
+        s.w = nextW;
+        s.vx = 0;
+        s.vw = 0;
+        pill.style.transform = `translate3d(${nextX.toFixed(2)}px, 0, 0)`;
+        pill.style.width = `${nextW.toFixed(2)}px`;
+        pill.style.opacity = "1";
+        s.visible = true;
+        return;
+      }
+
+      pill.style.opacity = "1";
+      ensurePillLoop();
+    },
+    [ensurePillLoop],
+  );
+
+  const hideHoverPill = useCallback(() => {
+    const pill = hoverPill.current;
+    const s = pillState.current;
+    s.visible = false;
+    if (pill) {
+      pill.style.opacity = "0";
+    }
+  }, []);
 
   const handleNavPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
     const el = navShell.current;
@@ -121,24 +252,44 @@ export function Navbar() {
         <Link
           href="/"
           className="logo"
-          data-magnetic=""
           aria-label="Soumen Mandal — Home"
           onClick={() => setOpen(false)}
         >
           sm.
         </Link>
-        <div className="desktop-links">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={link.href === "/hire" ? "nav-cta" : "nav-link"}
-              aria-current={pathname === link.href ? "page" : undefined}
-              data-magnetic=""
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="nav-group">
+          <div
+            ref={linksTrack}
+            className="desktop-links"
+            onPointerLeave={hideHoverPill}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                hideHoverPill();
+              }
+            }}
+          >
+            <span ref={hoverPill} className="nav-hover-pill" aria-hidden="true" />
+            {primaryLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="nav-link"
+                aria-current={pathname === link.href ? "page" : undefined}
+                onPointerEnter={(event) => moveHoverPillTo(event.currentTarget)}
+                onFocus={(event) => moveHoverPillTo(event.currentTarget)}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <Link
+            href={hireLink.href}
+            className="nav-cta desktop-cta"
+            aria-current={pathname === hireLink.href ? "page" : undefined}
+          >
+            <span>{hireLink.label}</span>
+            <span className="nav-cta-arrow" aria-hidden="true">↗</span>
+          </Link>
         </div>
         <button
           ref={toggle}

@@ -88,6 +88,14 @@
   border-color: rgba(43, 58, 140, 0.45);
 }
 
+/* Navbar links -> calm, low-opacity glide with zero snap */
+.cc-follower[data-state="nav"] .cc-follower-shape {
+  width: 28px;
+  height: 28px;
+  background: rgba(43, 58, 140, 0.04);
+  border-color: rgba(43, 58, 140, 0.24);
+}
+
 /* Contextual frosted porcelain pills (no heavy backdrop-filter lag) */
 .cc-follower:is(
     [data-state="SCRUB"],
