@@ -1,0 +1,784 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+
+const CELL = 10;
+const RIPPLE_LIFE = 0.28; // ~280ms smooth decay back to quiet matrix dots.
+const DENSITY_CHARS = [".", ":", "=", "+", "*", "%", "#", "@"] as const;
+const RIPPLE_CHARS = ["·", ":", "+", ":"] as const;
+const POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+
+type Palette = {
+  tile: string;
+  glyph: string;
+};
+
+const PALETTES: readonly Palette[] = [
+  // 0: Deep indigo koi
+  { tile: "rgba(43, 58, 140, ", glyph: "rgba(28, 39, 108, " },
+  // 1: Muted bronze / taupe-ochre koi (warm contrast)
+  { tile: "rgba(140, 115, 91, ", glyph: "rgba(116, 92, 68, " },
+  // 2: Periwinkle-slate hammerhead
+  { tile: "rgba(91, 107, 192, ", glyph: "rgba(56, 70, 148, " },
+  // 3: Soft cool slate koi
+  { tile: "rgba(124, 141, 181, ", glyph: "rgba(74, 94, 142, " },
+];
+
+interface Creature {
+  kind: "koi" | "hammerhead";
+  paletteIndex: number;
+  x: number;
+  y: number;
+  angle: number;
+  speed: number;
+  scale: number;
+  phase: number;
+  swimFreq: number;
+  turnOffset: number;
+  spineLen: number;
+  history: Array<{ x: number; y: number }>;
+  wakeTimer: number;
+}
+
+interface WakeParticle {
+  x: number;
+  y: number;
+  age: number;
+  life: number;
+  charIndex: number;
+  paletteIndex: number;
+}
+
+function createCreature(
+  kind: "koi" | "hammerhead",
+  paletteIndex: number,
+  x: number,
+  y: number,
+  angle: number,
+  speed: number,
+  scale: number,
+  phase: number,
+  swimFreq: number,
+  spineLen: number,
+): Creature {
+  const history = Array.from({ length: spineLen }, (_, i) => ({
+    x: x - Math.cos(angle) * i * 6 * scale,
+    y: y - Math.sin(angle) * i * 6 * scale,
+  }));
+  return {
+    kind,
+    paletteIndex,
+    x,
+    y,
+    angle,
+    speed,
+    scale,
+    phase,
+    swimFreq,
+    turnOffset: Math.random() * Math.PI * 2,
+    spineLen,
+    history,
+    wakeTimer: 0,
+  };
+}
+
+function normalizeAngle(a: number) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+export function UnifiedAsciiBackground() {
+  const pathname = usePathname();
+  const isHireRoute = pathname === "/hire" || pathname.startsWith("/hire/");
+  const isHireRef = useRef(isHireRoute);
+  const kickRef = useRef<(() => void) | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    isHireRef.current = isHireRoute;
+    kickRef.current?.();
+  }, [isHireRoute]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia(POINTER_QUERY);
+
+    // Offscreen pre-baked dot matrix (#F6F6FC + faint 10x10 · dots).
+    const dotCanvas = document.createElement("canvas");
+    const dotCtx = dotCanvas.getContext("2d");
+
+    // Offscreen creature layer so bottom ~80px vertical edge fade applies cleanly
+    // without erasing the base matrix dots.
+    const creatureCanvas = document.createElement("canvas");
+    const creatureCtx = creatureCanvas.getContext("2d");
+
+    let width = 1;
+    let height = 1;
+    let dpr = 1;
+    let cols = 1;
+    let rows = 1;
+
+    let rafId = 0;
+    let prevTime = 0;
+    let simTime = 0;
+    let active = true;
+    let tabVisible = !document.hidden;
+
+    // Smooth fade factor between calm routes (0) and /hire swimming marine life (1).
+    let koiAlpha = isHireRef.current ? 1 : 0;
+
+    let creatures: Creature[] = [];
+    const wakeParticles: WakeParticle[] = [];
+    const activeRipples = new Map<number, number>(); // cellKey -> age (seconds)
+
+    const cellDensity = new Map<number, number>();
+    const cellPalette = new Map<number, number>();
+
+    let pointer = { x: -999, y: -999, active: false };
+    let lastRipplePos: { x: number; y: number } | null = null;
+
+    const bakeDotGrid = () => {
+      dotCanvas.width = Math.max(1, Math.round(width * dpr));
+      dotCanvas.height = Math.max(1, Math.round(height * dpr));
+      if (!dotCtx) return;
+
+      dotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dotCtx.fillStyle = "#F6F6FC";
+      dotCtx.fillRect(0, 0, width, height);
+
+      dotCtx.fillStyle = "rgba(43, 58, 140, 0.085)";
+      dotCtx.font =
+        "500 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+      dotCtx.textAlign = "center";
+      dotCtx.textBaseline = "middle";
+
+      for (let gy = 0; gy < rows; gy++) {
+        const cy = gy * CELL + CELL / 2;
+        for (let gx = 0; gx < cols; gx++) {
+          dotCtx.fillText("·", gx * CELL + CELL / 2, cy);
+        }
+      }
+    };
+
+    const seedCreatures = () => {
+      const compact = width < 700;
+      const baseScale = compact
+        ? 0.85
+        : Math.min(1.4, Math.max(1.1, width / 1080));
+
+      creatures = [
+        createCreature(
+          "koi",
+          0,
+          width * 0.56,
+          height * 0.16,
+          0.16,
+          42,
+          baseScale * 1.15,
+          0.2,
+          2.5,
+          26,
+        ),
+        createCreature(
+          "koi",
+          1,
+          width * 0.62,
+          height * 0.8,
+          -2.85,
+          36,
+          baseScale * 1.12,
+          2.1,
+          2.35,
+          25,
+        ),
+        createCreature(
+          "hammerhead",
+          2,
+          width * 0.88,
+          height * 0.44,
+          1.82,
+          46,
+          baseScale * 1.18,
+          1.3,
+          2.0,
+          30,
+        ),
+        createCreature(
+          "koi",
+          3,
+          width * 0.1,
+          height * 0.6,
+          -0.92,
+          38,
+          baseScale * 0.92,
+          4.0,
+          2.8,
+          22,
+        ),
+      ];
+    };
+
+    const stampDisc = (
+      cx: number,
+      cy: number,
+      radius: number,
+      peakDensity: number,
+      paletteIndex: number,
+    ) => {
+      const minGx = Math.max(0, Math.floor((cx - radius) / CELL));
+      const maxGx = Math.min(cols - 1, Math.ceil((cx + radius) / CELL));
+      const minGy = Math.max(0, Math.floor((cy - radius) / CELL));
+      const maxGy = Math.min(rows - 1, Math.ceil((cy + radius) / CELL));
+      const rSq = radius * radius;
+
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        const py = gy * CELL + CELL / 2;
+        const dy = py - cy;
+        for (let gx = minGx; gx <= maxGx; gx++) {
+          const px = gx * CELL + CELL / 2;
+          const dx = px - cx;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > rSq) continue;
+
+          const falloff = 1 - Math.sqrt(dSq) / Math.max(radius, 0.1);
+          const density = peakDensity * (0.38 + 0.62 * falloff);
+          const key = gy * cols + gx;
+          if (density > (cellDensity.get(key) ?? 0)) {
+            cellDensity.set(key, density);
+            cellPalette.set(key, paletteIndex);
+          }
+        }
+      }
+    };
+
+    const stampCreature = (c: Creature, t: number) => {
+      const n = c.spineLen;
+      const isShark = c.kind === "hammerhead";
+
+      const spine: Array<{
+        x: number;
+        y: number;
+        nx: number;
+        ny: number;
+        s: number;
+      }> = [];
+      for (let i = 0; i < n; i++) {
+        const frac = i / (n - 1);
+        const h = c.history[i];
+        const prev = c.history[Math.max(0, i - 1)];
+        const next = c.history[Math.min(n - 1, i + 1)];
+        let tx = prev.x - next.x;
+        let ty = prev.y - next.y;
+        const tLen = Math.hypot(tx, ty) || 1;
+        tx /= tLen;
+        ty /= tLen;
+        const nx = -ty;
+        const ny = tx;
+
+        const swayAmp = (isShark ? 14 : 11) * c.scale * Math.pow(frac, 1.35);
+        const sway = Math.sin(t * c.swimFreq + c.phase - frac * 4.6) * swayAmp;
+        spine.push({
+          x: h.x + nx * sway,
+          y: h.y + ny * sway,
+          nx,
+          ny,
+          s: frac,
+        });
+      }
+
+      // 1. Torso
+      for (let i = 0; i < n; i++) {
+        const pt = spine[i];
+        let bodyR: number;
+        let dens: number;
+        if (isShark) {
+          bodyR =
+            pt.s < 0.28
+              ? (12 + pt.s * 24) * c.scale
+              : Math.max(
+                  2.6,
+                  18.7 * Math.pow(1 - (pt.s - 0.28) / 0.72, 1.18) * c.scale,
+                );
+          dens = 0.92 * (1 - pt.s * 0.45);
+        } else {
+          bodyR =
+            pt.s < 0.24
+              ? (10 + Math.sin((pt.s / 0.24) * (Math.PI / 2)) * 10) * c.scale
+              : Math.max(
+                  3.0,
+                  20 * Math.pow(1 - (pt.s - 0.24) / 0.76, 1.12) * c.scale,
+                );
+          dens = 0.95 * (1 - pt.s * 0.42);
+        }
+        stampDisc(pt.x, pt.y, bodyR, dens, c.paletteIndex);
+      }
+
+      // 2. Signature Hammerhead cephalofoil (wide T-shaped head)
+      if (isShark && spine.length > 2) {
+        const head = spine[1];
+        const barHalf = 31 * c.scale;
+        const barSteps = 7;
+        for (let k = -barSteps; k <= barSteps; k++) {
+          const u = k / barSteps;
+          const bx = head.x + head.nx * u * barHalf;
+          const by = head.y + head.ny * u * barHalf;
+          const tipR = (7.2 + (1 - Math.abs(u)) * 3.8) * c.scale;
+          stampDisc(bx, by, tipR, 0.88 - Math.abs(u) * 0.14, c.paletteIndex);
+        }
+      }
+
+      // 3. Flowing pectoral fins
+      const pecIdx = isShark ? 7 : 6;
+      if (spine[pecIdx]) {
+        const p = spine[pecIdx];
+        const finLen = (isShark ? 40 : 31) * c.scale;
+        const finFlap = Math.sin(t * c.swimFreq * 0.85 + c.phase) * 0.16;
+        const finSteps = 6;
+        const tx =
+          spine[Math.max(0, pecIdx - 1)].x -
+          spine[Math.min(n - 1, pecIdx + 1)].x;
+        const ty =
+          spine[Math.max(0, pecIdx - 1)].y -
+          spine[Math.min(n - 1, pecIdx + 1)].y;
+        const tLen = Math.hypot(tx, ty) || 1;
+
+        for (const side of [-1, 1]) {
+          for (let f = 1; f <= finSteps; f++) {
+            const u = f / finSteps;
+            const sweepBack = u * (isShark ? 22 : 16) * c.scale;
+            const fx =
+              p.x +
+              p.nx * side * u * finLen * (1 + finFlap * side) -
+              (tx / tLen) * sweepBack;
+            const fy =
+              p.y +
+              p.ny * side * u * finLen * (1 + finFlap * side) -
+              (ty / tLen) * sweepBack;
+            const fr = (isShark ? 8.5 : 9.2) * (1 - u * 0.62) * c.scale;
+            stampDisc(fx, fy, fr, 0.56 * (1 - u * 0.38), c.paletteIndex);
+          }
+        }
+      }
+
+      // 4. Secondary pelvic fins for koi
+      if (!isShark && spine[14]) {
+        const rp = spine[14];
+        for (const side of [-1, 1]) {
+          for (let f = 1; f <= 3; f++) {
+            const u = f / 3;
+            const fx = rp.x + rp.nx * side * u * 16 * c.scale;
+            const fy = rp.y + rp.ny * side * u * 16 * c.scale;
+            stampDisc(
+              fx,
+              fy,
+              6.2 * (1 - u * 0.45) * c.scale,
+              0.42 * (1 - u * 0.3),
+              c.paletteIndex,
+            );
+          }
+        }
+      }
+
+      // 5. Forked crescent / fan tail
+      const tail = spine[n - 1];
+      const beforeTail = spine[n - 3];
+      let btx = tail.x - beforeTail.x;
+      let bty = tail.y - beforeTail.y;
+      const btLen = Math.hypot(btx, bty) || 1;
+      btx /= btLen;
+      bty /= btLen;
+      const bnx = -bty;
+      const bny = btx;
+      const forkSpan = (isShark ? 30 : 22) * c.scale;
+      const forkLength = (isShark ? 28 : 26) * c.scale;
+
+      for (const side of [-1, 1]) {
+        for (let k = 1; k <= 5; k++) {
+          const u = k / 5;
+          const kx = tail.x + btx * u * forkLength + bnx * side * u * forkSpan;
+          const ky = tail.y + bty * u * forkLength + bny * side * u * forkSpan;
+          const kr = (isShark ? 6.5 : 8.8) * (1 - u * 0.52) * c.scale;
+          stampDisc(kx, ky, kr, 0.48 * (1 - u * 0.32), c.paletteIndex);
+        }
+      }
+    };
+
+    const drawScene = (dt: number) => {
+      const targetKoi = isHireRef.current ? 1 : 0;
+
+      if (dt > 0) {
+        const fadeStep = 1 - Math.exp(-5.2 * dt);
+        koiAlpha += (targetKoi - koiAlpha) * fadeStep;
+        if (Math.abs(targetKoi - koiAlpha) < 0.004) koiAlpha = targetKoi;
+
+        // Age cursor-proximity ASCII ripples (~280ms decay back to ·)
+        activeRipples.forEach((age, key) => {
+          const next = age + dt;
+          if (next >= RIPPLE_LIFE) activeRipples.delete(key);
+          else activeRipples.set(key, next);
+        });
+
+        // Update marine creatures only when visible or fading
+        if (koiAlpha > 0.004) {
+          simTime += dt;
+          const pad = 160;
+          for (let i = 0; i < creatures.length; i++) {
+            const c = creatures[i];
+            const wander =
+              Math.sin(simTime * 0.28 + c.turnOffset) * 0.26 +
+              Math.sin(simTime * 0.13 + c.turnOffset * 2.1) * 0.14;
+            c.angle += wander * dt;
+
+            if (pointer.active) {
+              const dx = c.x - pointer.x;
+              const dy = c.y - pointer.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 190 && dist > 1) {
+                const awayAngle = Math.atan2(dy, dx);
+                const diff = normalizeAngle(awayAngle - c.angle);
+                c.angle += diff * (1 - dist / 190) * 1.15 * dt;
+              }
+            }
+
+            c.x += Math.cos(c.angle) * c.speed * dt;
+            c.y += Math.sin(c.angle) * c.speed * dt;
+
+            let wrapped = false;
+            if (c.x < -pad) {
+              c.x = width + pad;
+              wrapped = true;
+            } else if (c.x > width + pad) {
+              c.x = -pad;
+              wrapped = true;
+            }
+            if (c.y < -pad) {
+              c.y = height + pad;
+              wrapped = true;
+            } else if (c.y > height + pad) {
+              c.y = -pad;
+              wrapped = true;
+            }
+
+            if (wrapped) {
+              for (let k = 0; k < c.history.length; k++) {
+                c.history[k].x = c.x - Math.cos(c.angle) * k * 6 * c.scale;
+                c.history[k].y = c.y - Math.sin(c.angle) * k * 6 * c.scale;
+              }
+            } else {
+              c.history[0].x = c.x;
+              c.history[0].y = c.y;
+              const segDist = 6.2 * c.scale;
+              for (let k = 1; k < c.history.length; k++) {
+                const prev = c.history[k - 1];
+                const curr = c.history[k];
+                const dx = curr.x - prev.x;
+                const dy = curr.y - prev.y;
+                const d = Math.hypot(dx, dy) || 0.001;
+                if (d > segDist) {
+                  curr.x = prev.x + (dx / d) * segDist;
+                  curr.y = prev.y + (dy / d) * segDist;
+                }
+              }
+            }
+
+            c.wakeTimer += dt;
+            if (c.wakeTimer > 0.14) {
+              c.wakeTimer = 0;
+              const tEnd = c.history[c.history.length - 1];
+              wakeParticles.push({
+                x: tEnd.x + (Math.random() - 0.5) * 14,
+                y: tEnd.y + (Math.random() - 0.5) * 14,
+                age: 0,
+                life: 1.2 + Math.random() * 0.6,
+                charIndex: Math.floor(Math.random() * RIPPLE_CHARS.length),
+                paletteIndex: c.paletteIndex,
+              });
+              if (wakeParticles.length > 90) wakeParticles.shift();
+            }
+          }
+
+          let wWrite = 0;
+          for (let i = 0; i < wakeParticles.length; i++) {
+            const wp = wakeParticles[i];
+            wp.age += dt;
+            if (wp.age < wp.life) wakeParticles[wWrite++] = wp;
+          }
+          wakeParticles.length = wWrite;
+        }
+      }
+
+      // Layer 1: Unified soft porcelain base + quiet 10x10 micro-dot matrix
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.drawImage(dotCanvas, 0, 0, width, height);
+
+      // Layer 2: Subtle cursor-proximity ASCII ripples (:, +, ·) on all routes
+      if (activeRipples.size > 0) {
+        ctx.font =
+          "600 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        activeRipples.forEach((age, key) => {
+          const t = age / RIPPLE_LIFE;
+          const fade = Math.max(0, 1 - t);
+          const gx = key % cols;
+          const gy = Math.floor(key / cols);
+          const char =
+            t < 0.32 ? "+" : t < 0.68 ? ":" : "·";
+          ctx.fillStyle = `rgba(79, 70, 229, ${(0.22 * fade).toFixed(3)})`;
+          ctx.fillText(char, gx * CELL + CELL / 2, gy * CELL + CELL / 2);
+        });
+      }
+
+      // Layer 3: Route-aware ASCII koi & hammerhead silhouettes (/hire only)
+      // with soft ~80px vertical edge fade along the bottom of the viewport.
+      if (koiAlpha > 0.004 && creatureCtx) {
+        creatureCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        creatureCtx.clearRect(0, 0, width, height);
+
+        cellDensity.clear();
+        cellPalette.clear();
+        for (let i = 0; i < creatures.length; i++) {
+          stampCreature(creatures[i], simTime);
+        }
+
+        creatureCtx.font =
+          "600 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+        creatureCtx.textAlign = "center";
+        creatureCtx.textBaseline = "middle";
+
+        // Wake trail particles
+        for (let i = 0; i < wakeParticles.length; i++) {
+          const wp = wakeParticles[i];
+          const fade = 1 - wp.age / wp.life;
+          const gx = Math.floor(wp.x / CELL);
+          const gy = Math.floor(wp.y / CELL);
+          if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) continue;
+          const pal = PALETTES[wp.paletteIndex];
+          creatureCtx.fillStyle = `${pal.glyph}${(fade * 0.42).toFixed(3)})`;
+          creatureCtx.fillText(
+            RIPPLE_CHARS[wp.charIndex],
+            gx * CELL + CELL / 2,
+            gy * CELL + CELL / 2,
+          );
+        }
+
+        // Creature ASCII mosaic tiles + density glyphs
+        cellDensity.forEach((density, key) => {
+          const gx = key % cols;
+          const gy = Math.floor(key / cols);
+          const px = gx * CELL;
+          const py = gy * CELL;
+          const pal = PALETTES[cellPalette.get(key) ?? 0];
+
+          const tileAlpha = Math.min(0.4, 0.12 + density * 0.28);
+          const glyphAlpha = Math.min(0.92, 0.34 + density * 0.56);
+          const charIdx = Math.min(
+            DENSITY_CHARS.length - 1,
+            Math.max(0, Math.floor(density * DENSITY_CHARS.length)),
+          );
+
+          creatureCtx.fillStyle = `${pal.tile}${tileAlpha.toFixed(3)})`;
+          creatureCtx.fillRect(px + 0.5, py + 0.5, CELL - 1, CELL - 1);
+
+          creatureCtx.fillStyle = `${pal.glyph}${glyphAlpha.toFixed(3)})`;
+          creatureCtx.fillText(
+            DENSITY_CHARS[charIdx],
+            px + CELL / 2,
+            py + CELL / 2 + 0.3,
+          );
+        });
+
+        // Soft vertical dissolve over the bottom ~80px of the viewport
+        const fadeHeight = Math.min(80, height * 0.18);
+        const maskGrad = creatureCtx.createLinearGradient(
+          0,
+          height - fadeHeight,
+          0,
+          height,
+        );
+        maskGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+        maskGrad.addColorStop(1, "rgba(0, 0, 0, 1)");
+        creatureCtx.globalCompositeOperation = "destination-out";
+        creatureCtx.fillStyle = maskGrad;
+        creatureCtx.fillRect(0, height - fadeHeight, width, fadeHeight);
+        creatureCtx.globalCompositeOperation = "source-over";
+
+        ctx.globalAlpha = koiAlpha;
+        ctx.drawImage(creatureCanvas, 0, 0, width, height);
+        ctx.globalAlpha = 1;
+      }
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      if (!active || !tabVisible || reducedMotion.matches) {
+        prevTime = 0;
+        return;
+      }
+
+      const dt = prevTime ? Math.min((now - prevTime) / 1000, 0.05) : 1 / 60;
+      prevTime = now;
+      drawScene(dt);
+
+      const needMoreFrames =
+        isHireRef.current ||
+        koiAlpha > 0.004 ||
+        activeRipples.size > 0;
+
+      if (needMoreFrames) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        // Zero-idle-cost on Home / Work / Info once ripples finish decaying.
+        prevTime = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId && active && tabVisible && !reducedMotion.matches) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    kickRef.current = () => {
+      if (reducedMotion.matches || !finePointer.matches) {
+        koiAlpha = isHireRef.current ? 1 : 0;
+        drawScene(0);
+        return;
+      }
+      ensureLoop();
+    };
+
+    const resize = () => {
+      width = Math.max(1, window.innerWidth);
+      height = Math.max(1, window.innerHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cols = Math.ceil(width / CELL);
+      rows = Math.ceil(height / CELL);
+
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+
+      creatureCanvas.width = canvas.width;
+      creatureCanvas.height = canvas.height;
+
+      bakeDotGrid();
+      if (creatures.length === 0) seedCreatures();
+      drawScene(0);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      prevTime = 0;
+    };
+
+    const spawnRippleAt = (x: number, y: number) => {
+      const r = 34;
+      const minGx = Math.max(0, Math.floor((x - r) / CELL));
+      const maxGx = Math.min(cols - 1, Math.ceil((x + r) / CELL));
+      const minGy = Math.max(0, Math.floor((y - r) / CELL));
+      const maxGy = Math.min(rows - 1, Math.ceil((y + r) / CELL));
+
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        for (let gx = minGx; gx <= maxGx; gx++) {
+          const px = gx * CELL + CELL / 2;
+          const py = gy * CELL + CELL / 2;
+          const dist = Math.hypot(px - x, py - y);
+          if (dist > r || dist < r * 0.48) continue;
+          const key = gy * cols + gx;
+          activeRipples.set(key, 0);
+        }
+      }
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (
+        event.pointerType !== "mouse" ||
+        reducedMotion.matches ||
+        !finePointer.matches
+      ) {
+        return;
+      }
+      const x = event.clientX;
+      const y = event.clientY;
+      pointer = { x, y, active: true };
+
+      if (
+        !lastRipplePos ||
+        Math.hypot(x - lastRipplePos.x, y - lastRipplePos.y) > 18
+      ) {
+        spawnRippleAt(x, y);
+        lastRipplePos = { x, y };
+        ensureLoop();
+      }
+    };
+
+    const onPointerLeave = () => {
+      pointer.active = false;
+      lastRipplePos = null;
+    };
+
+    const onVisibilityChange = () => {
+      tabVisible = !document.hidden;
+      if (tabVisible && (isHireRef.current || activeRipples.size > 0 || koiAlpha > 0.004)) {
+        ensureLoop();
+      } else if (!tabVisible) {
+        stopLoop();
+      }
+    };
+
+    const onMotionChange = () => {
+      if (reducedMotion.matches || !finePointer.matches) {
+        stopLoop();
+        activeRipples.clear();
+        koiAlpha = isHireRef.current ? 1 : 0;
+        drawScene(0);
+      } else if (isHireRef.current) {
+        ensureLoop();
+      }
+    };
+
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("mouseleave", onPointerLeave, { passive: true });
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    reducedMotion.addEventListener("change", onMotionChange);
+    finePointer.addEventListener("change", onMotionChange);
+
+    if (isHireRef.current && !reducedMotion.matches && finePointer.matches) {
+      ensureLoop();
+    }
+
+    return () => {
+      active = false;
+      kickRef.current = null;
+      stopLoop();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("mouseleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMotion.removeEventListener("change", onMotionChange);
+      finePointer.removeEventListener("change", onMotionChange);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="unified-ascii-canvas"
+      aria-hidden="true"
+    />
+  );
+}

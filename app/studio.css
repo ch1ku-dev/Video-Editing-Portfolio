@@ -140,15 +140,14 @@
   background:
     radial-gradient(
       ellipse 72% 62% at 74% 34%,
-      rgb(173 187 218 / 34%),
+      rgb(173 187 218 / 24%),
       transparent 70%
     ),
     radial-gradient(
       ellipse 52% 48% at 18% 82%,
-      rgb(134 151 196 / 16%),
+      rgb(134 151 196 / 12%),
       transparent 72%
-    ),
-    var(--background);
+    );
 }
 
 .studio-hero > .studio-frame {
@@ -319,7 +318,7 @@
 }
 
 .featured-work {
-  border-top: 1px solid var(--stroke-subtle);
+  border-top: 0;
 }
 
 .featured-work .featured-inner,
@@ -359,7 +358,7 @@
 }
 
 .work-page .work-section {
-  background: var(--background);
+  background: transparent;
   padding-inline: var(--studio-gutter);
 }
 

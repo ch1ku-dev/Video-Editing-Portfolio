@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { AsciiKoiBackground } from "@/components/ascii-koi-background";
 import { HireForm } from "@/components/hire-form";
 import { PageMotion } from "@/components/page-motion";
 import { contact } from "@/src/data/site";
@@ -14,7 +13,6 @@ export const metadata: Metadata = {
 export default function HirePage() {
   return (
     <div className="hire-stage">
-      <AsciiKoiBackground />
       <PageMotion className="editorial-page hire-page hire-stage-inner">
         <header className="editorial-header hire-header-card">
           <p className="editorial-eyebrow editorial-label" data-page-enter>

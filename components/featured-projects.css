@@ -1,9 +1,5 @@
 .featured-work {
-  background: linear-gradient(
-    180deg,
-    var(--background-secondary),
-    color-mix(in srgb, var(--powder) 14%, var(--background-secondary))
-  );
+  background: transparent;
   padding: clamp(64px, 7.8vw, 124px) clamp(20px, 6.7vw, 96px);
   scroll-margin-top: -80px;
 }

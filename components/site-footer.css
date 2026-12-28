@@ -2,13 +2,10 @@
   --grid-line: rgba(43, 58, 140, 0.14);
   --grid-tick: #2b3a8c;
   position: relative;
-  padding-block: clamp(44px, 6vw, 84px) clamp(24px, 3vw, 40px);
-  border-top: 1px solid var(--grid-line);
-  background: linear-gradient(
-    180deg,
-    var(--background-secondary) 0%,
-    color-mix(in srgb, var(--powder) 20%, var(--background-secondary)) 100%
-  );
+  z-index: 1;
+  padding-block: clamp(32px, 5vw, 72px) clamp(28px, 3.6vw, 48px);
+  border-top: 0;
+  background: transparent;
   color: var(--text-muted);
   font-size: 14px;
   line-height: 1.55;
@@ -19,7 +16,7 @@
   width: min(var(--studio-max), calc(100% - 2 * var(--studio-gutter)));
   margin-inline: auto;
   border: 1px solid var(--grid-line);
-  background: color-mix(in srgb, var(--surface) 44%, transparent);
+  background: rgba(248, 249, 255, 0.35);
 }
 
 /* 4x4px deep-indigo architectural registration ticks at intersections */

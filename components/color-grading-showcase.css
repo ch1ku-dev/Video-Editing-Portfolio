@@ -1,6 +1,6 @@
 .grading-showcase {
-  background: var(--background);
-  border-top: 1px solid var(--stroke-subtle);
+  background: transparent;
+  border-top: 0;
   padding: clamp(64px, 7.8vw, 124px) var(--studio-gutter);
 }
 

@@ -1,5 +1,5 @@
 .work-section {
-  background: var(--background);
+  background: transparent;
   position: relative;
   padding: 100px clamp(24px, 6vw, 100px) 112px;
   scroll-margin-top: 10px;
