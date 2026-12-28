@@ -209,7 +209,7 @@ export function HeroShowreelStage() {
 
         <span className="showreel-stage-scrim" aria-hidden="true" />
 
-        {/* Subtle magnetic circular pill following pointer on desktop hover */}
+        {/* Magnetic frosted porcelain-glass pill following pointer on desktop hover */}
         <span
           ref={pillRef}
           className="showreel-magnetic-pill"
@@ -217,14 +217,18 @@ export function HeroShowreelStage() {
           aria-hidden="true"
         >
           <span className="showreel-magnetic-pill-inner">
-            <Play size={11} fill="currentColor" strokeWidth={0} />
-            <span>Play with sound</span>
+            <span className="showreel-magnetic-badge">
+              <Play size={11} fill="currentColor" strokeWidth={0} />
+            </span>
+            <span className="showreel-magnetic-label">Play with sound</span>
           </span>
         </span>
 
-        {/* Touch / mobile & keyboard fallback indicator */}
+        {/* Touch / mobile fallback indicator (hidden via display:none on fine-pointer desktop) */}
         <span className="showreel-touch-pill" aria-hidden="true">
-          <Play size={12} fill="currentColor" strokeWidth={0} />
+          <span className="showreel-touch-badge">
+            <Play size={10} fill="currentColor" strokeWidth={0} />
+          </span>
           <span>Play Reel</span>
         </span>
       </button>

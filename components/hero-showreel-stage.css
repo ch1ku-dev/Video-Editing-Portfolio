@@ -8,12 +8,9 @@
   overflow: hidden;
   isolation: isolate;
   border-radius: 16px; /* rounded-2xl */
-  border: 1px solid color-mix(in srgb, var(--slate-blue) 42%, var(--stroke));
+  border: 1px solid rgba(255, 255, 255, 0.65);
   background: var(--media-scrim);
-  box-shadow:
-    0 24px 60px -12px rgb(36 43 71 / 20%),
-    0 8px 20px -6px rgb(61 82 160 / 12%),
-    0 1px 0 rgb(255 255 255 / 45%) inset;
+  box-shadow: 0 24px 56px -12px rgba(32, 44, 105, 0.16);
   cursor: pointer;
   transition:
     border-color 280ms ease,
@@ -22,11 +19,8 @@
 
 .showreel-stage:hover,
 .showreel-stage:focus-visible {
-  border-color: var(--accent);
-  box-shadow:
-    0 30px 72px -12px rgb(36 43 71 / 24%),
-    0 12px 28px -8px rgb(112 145 230 / 26%),
-    0 1px 0 rgb(255 255 255 / 55%) inset;
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 28px 64px -12px rgba(32, 44, 105, 0.22);
 }
 
 .showreel-stage-video {
@@ -50,15 +44,15 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgb(25 31 54 / 6%) 0%,
-    transparent 45%,
-    rgb(25 31 54 / 24%) 100%
+    rgb(25 31 54 / 4%) 0%,
+    transparent 48%,
+    rgb(25 31 54 / 16%) 100%
   );
   pointer-events: none;
   transition: opacity 260ms ease;
 }
 
-/* Desktop magnetic pill cursor */
+/* Desktop magnetic porcelain-glass cursor pill */
 .showreel-magnetic-pill {
   display: none;
   position: absolute;
@@ -72,26 +66,44 @@
 .showreel-magnetic-pill-inner {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 13px 18px;
+  gap: 10px;
+  padding: 7px 16px 7px 7px;
   border-radius: 9999px;
-  border: 1px solid rgb(245 242 249 / 52%);
-  background: rgb(36 43 71 / 86%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: var(--accent-foreground);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(248, 249, 255, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 12px 32px rgba(28, 39, 94, 0.22);
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.76);
+  transition:
+    opacity 200ms ease,
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.showreel-magnetic-badge {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #2b3a8c;
+  color: #ffffff;
+}
+
+.showreel-magnetic-badge svg {
+  margin-left: 1.5px;
+}
+
+.showreel-magnetic-label {
+  color: #1a2456;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   line-height: 1;
   text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: 0 12px 32px rgb(25 31 54 / 32%);
-  opacity: 0;
-  transform: scale(0.72);
-  transition:
-    opacity 220ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .showreel-magnetic-pill[data-visible="true"] .showreel-magnetic-pill-inner {
@@ -107,21 +119,42 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
+  gap: 8px;
+  padding: 6px 13px 6px 6px;
   border-radius: 9999px;
-  border: 1px solid rgb(245 242 249 / 45%);
-  background: rgb(36 43 71 / 78%);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--accent-foreground);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(248, 249, 255, 0.9);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  color: #1a2456;
   font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   line-height: 1;
   text-transform: uppercase;
   pointer-events: none;
-  box-shadow: 0 8px 24px rgb(25 31 54 / 24%);
+  box-shadow: 0 10px 26px rgba(28, 39, 94, 0.2);
+}
+
+.showreel-touch-badge {
+  display: grid;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #2b3a8c;
+  color: #ffffff;
+}
+
+.showreel-touch-badge svg {
+  margin-left: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .showreel-touch-pill {
+    display: none;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -131,16 +164,6 @@
 
   .showreel-magnetic-pill {
     display: block;
-  }
-
-  /* Show pill only on keyboard focus when not actively hovering with mouse */
-  .showreel-touch-pill {
-    opacity: 0;
-    transition: opacity 220ms ease;
-  }
-
-  .showreel-stage:focus-visible .showreel-touch-pill {
-    opacity: 1;
   }
 }
 
