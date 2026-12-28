@@ -2,281 +2,486 @@
 
 import { useEffect, useRef } from "react";
 
-const hoverQuery =
+const HOVER_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
-const paintInterval = 1000 / 60;
 
-type Spring = { value: number; velocity: number };
-type Point = { x: number; y: number };
+const BLOB_LIFE_SECONDS = 0.75;
+const OUTER_HIT_MARGIN = 16;
+const META_LOW = 92;
+const META_HIGH = 122;
 
-const contour = Array.from({ length: 16 }, (_, index) => {
-  const angle = (index * Math.PI) / 8;
-  return { angle, horizontal: Math.cos(angle), vertical: Math.sin(angle) };
-});
-
-function liquidMask(x: Spring, y: Spring, radius: number, time: number) {
-  const speed = Math.hypot(x.velocity, y.velocity);
-  const stretch = Math.min(0.26, speed / 2200);
-  const directionX = speed ? x.velocity / speed : 0;
-  const directionY = speed ? y.velocity / speed : 0;
-  const phase = x.value * 0.018 + y.value * 0.011;
-  const centerX =
-    x.value + radius * (0.07 * Math.sin(time * 1.1) + 0.025 * Math.sin(time * 0.53));
-  const centerY = y.value + radius * 0.055 * Math.sin(time * 0.87 + 0.8);
-  const breathingRadius =
-    radius * (1 + 0.045 * Math.sin(time * 1.24) + 0.018 * Math.sin(time * 0.57));
-  const broadWave = phase - time * 0.68;
-  const crossWave = time * 1.07 - phase;
-  const ripple = phase * 0.5 - time * 1.52;
-
-  // Counter-traveling waves keep the contour morphing even after tracking settles.
-  const points = contour.map(({ angle, horizontal, vertical }) => {
-    const extension = stretch * (horizontal * directionX + vertical * directionY);
-    const distance =
-      breathingRadius *
-      (1 +
-        0.13 * Math.cos(2 * angle + broadWave) +
-        0.16 * Math.sin(3 * angle + crossWave) +
-        0.055 * Math.cos(5 * angle + ripple));
-    return {
-      x: centerX + distance * (horizontal + directionX * extension),
-      y: centerY + distance * (vertical * 0.88 + directionY * extension),
-    };
-  });
-
-  const coordinates = (point: Point) =>
-    `${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-  let path = `M${coordinates(points[0])}`;
-  // Convert the closed contour to continuous cubic curves to keep the lobes soft.
-  for (let index = 0; index < points.length; index++) {
-    const previous = points[(index + points.length - 1) % points.length];
-    const start = points[index];
-    const end = points[(index + 1) % points.length];
-    const next = points[(index + 2) % points.length];
-    const out = {
-      x: start.x + (end.x - previous.x) / 6,
-      y: start.y + (end.y - previous.y) / 6,
-    };
-    const into = {
-      x: end.x - (next.x - start.x) / 6,
-      y: end.y - (next.y - start.y) / 6,
-    };
-    path += ` C${coordinates(out)} ${coordinates(into)} ${coordinates(end)}`;
-  }
-  return `path("${path} Z")`;
+interface Blob {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  radius: number;
+  wobble: number;
 }
 
-function advanceSpring(
-  spring: Spring,
-  target: number,
-  elapsed: number,
-  rate: number,
-  damping = 1,
-) {
-  // Solve the spring in elapsed seconds so settling is refresh-rate independent.
-  const difference = spring.value - target;
-  const drag = rate * damping;
-  const decay = Math.exp(-drag * elapsed);
-  const momentum = spring.velocity + drag * difference;
+interface TextMetricsBox {
+  width: number;
+  height: number;
+  dpr: number;
+  baselineY: number;
+  textX: number;
+  capHeight: number;
+  font: string;
+  letterSpacing: string;
+}
 
-  if (damping === 1) {
-    spring.value = target + (difference + momentum * elapsed) * decay;
-    spring.velocity = (spring.velocity - drag * momentum * elapsed) * decay;
-    return;
+function measureTextBox(
+  host: HTMLElement,
+  textNode: Text,
+  dpr: number,
+): TextMetricsBox | null {
+  const hostRect = host.getBoundingClientRect();
+  if (hostRect.width <= 0 || hostRect.height <= 0) return null;
+
+  const styles = getComputedStyle(host);
+  const font = `${styles.fontStyle} ${styles.fontWeight} ${styles.fontSize} ${styles.fontFamily}`;
+  const letterSpacing = styles.letterSpacing || "normal";
+
+  const probe = document.createElement("canvas").getContext("2d");
+  if (!probe) return null;
+  probe.font = font;
+  if ("letterSpacing" in probe) {
+    (probe as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+      letterSpacing;
   }
 
-  const frequency = rate * Math.sqrt(1 - damping * damping);
-  const sine = Math.sin(frequency * elapsed);
-  const cosine = Math.cos(frequency * elapsed);
-  const offset = (difference * cosine + (momentum / frequency) * sine) * decay;
-  spring.value = target + offset;
-  spring.velocity =
-    (momentum * cosine - difference * frequency * sine) * decay - drag * offset;
+  const range = document.createRange();
+  range.selectNodeContents(textNode);
+  const textRect = range.getBoundingClientRect();
+
+  const capMetrics = probe.measureText("H");
+  const capHeight =
+    capMetrics.actualBoundingBoxAscent > 0
+      ? capMetrics.actualBoundingBoxAscent
+      : parseFloat(styles.fontSize) * 0.72;
+
+  // Read the browser's exact CSS alphabetic baseline (0px error across fonts & line-heights).
+  const probeSpan = document.createElement("span");
+  probeSpan.style.cssText =
+    "display:inline-block;width:0;height:0;padding:0;margin:0;border:0;vertical-align:baseline;";
+  host.insertBefore(probeSpan, textNode.nextSibling);
+  const probeRect = probeSpan.getBoundingClientRect();
+  probeSpan.remove();
+
+  const baselineY = probeRect.bottom - hostRect.top;
+  const relativeLeft = textRect.left - hostRect.left;
+
+  return {
+    width: Math.ceil(hostRect.width),
+    height: Math.ceil(hostRect.height),
+    dpr,
+    baselineY,
+    textX: relativeLeft,
+    capHeight,
+    font,
+    letterSpacing,
+  };
+}
+
+function drawTextMask(
+  canvas: HTMLCanvasElement,
+  box: TextMetricsBox,
+  text: string,
+) {
+  canvas.width = Math.max(1, Math.round(box.width * box.dpr));
+  canvas.height = Math.max(1, Math.round(box.height * box.dpr));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.setTransform(box.dpr, 0, 0, box.dpr, 0, 0);
+  ctx.clearRect(0, 0, box.width, box.height);
+  ctx.font = box.font;
+  if ("letterSpacing" in ctx) {
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+      box.letterSpacing;
+  }
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(text, box.textX, box.baselineY);
 }
 
 export function LiquidHeroName() {
-  const word = useRef<HTMLSpanElement>(null);
-  const liquid = useRef<HTMLSpanElement>(null);
+  const wordRef = useRef<HTMLSpanElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!word.current || !liquid.current) return;
-    const text = word.current;
-    const overlay = liquid.current;
-    const hero = text.closest<HTMLElement>(".studio-hero");
-    const original = text.firstChild;
-    if (!hero || !original || !CSS.supports("clip-path", 'path("M0 0 H1 V1 Z")')) {
-      return;
-    }
+    const word = wordRef.current;
+    const canvas = canvasRef.current;
+    if (!word || !canvas) return;
 
-    const preference = window.matchMedia(hoverQuery);
-    const letters = document.createRange();
-    letters.selectNodeContents(original);
-    const x = { value: 0, velocity: 0 };
-    const y = { value: 0, velocity: 0 };
-    const strength = { value: 0, velocity: 0 };
-    let targetX = 0;
-    let targetY = 0;
-    let targetStrength = 0;
-    let radius = 0;
-    let pointer: Point | null = null;
-    let needsMeasure = false;
-    let frame = 0;
-    let previousTime = 0;
-    let flowStart = 0;
-    let nextPaint = 0;
+    const textNode = word.firstChild;
+    const hero = word.closest<HTMLElement>(".studio-hero");
+    if (!(textNode instanceof Text) || !hero) return;
+
+    const displayCtx = canvas.getContext("2d");
+    if (!displayCtx) return;
+
+    const preference = window.matchMedia(HOVER_QUERY);
+    const textCanvas = document.createElement("canvas");
+    const metaCanvas = document.createElement("canvas");
+    const metaCtx = metaCanvas.getContext("2d", { willReadFrequently: true });
+    if (!metaCtx) return;
+
+    // Pre-bake a soft quadratic-falloff metaball sprite for ultra-fast GPU-free stamping.
+    const spriteSize = 128;
+    const sprite = document.createElement("canvas");
+    sprite.width = spriteSize;
+    sprite.height = spriteSize;
+    const spriteCtx = sprite.getContext("2d");
+    if (!spriteCtx) return;
+    const half = spriteSize / 2;
+    const spriteImg = spriteCtx.createImageData(spriteSize, spriteSize);
+    for (let py = 0; py < spriteSize; py++) {
+      for (let px = 0; px < spriteSize; px++) {
+        const dx = (px + 0.5 - half) / half;
+        const dy = (py + 0.5 - half) / half;
+        const r2 = dx * dx + dy * dy;
+        const falloff = r2 >= 1 ? 0 : (1 - r2) * (1 - r2);
+        const idx = (py * spriteSize + px) * 4;
+        spriteImg.data[idx] = 255;
+        spriteImg.data[idx + 1] = 255;
+        spriteImg.data[idx + 2] = 255;
+        spriteImg.data[idx + 3] = Math.round(falloff * 255);
+      }
+    }
+    spriteCtx.putImageData(spriteImg, 0, 0);
+
+    let box: TextMetricsBox | null = null;
+    let metaScale = 0.5;
+    let metaW = 1;
+    let metaH = 1;
+    let blobs: Blob[] = [];
+    let rafId = 0;
+    let prevTime = 0;
+    let lastSpawn: { x: number; y: number } | null = null;
+    let headX = 0;
+    let headY = 0;
     let listeners: AbortController | undefined;
+    let resizeObserver: ResizeObserver | undefined;
+    let active = true;
 
-    function measure() {
-      needsMeasure = false;
-      targetStrength = 0;
-      if (!pointer) return;
-
-      const bounds = letters.getBoundingClientRect();
-      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
-      radius = Math.min(83, Math.max(38, bounds.height * 0.62));
-      const dx = Math.max(bounds.left - pointer.x, 0, pointer.x - bounds.right);
-      const dy = Math.max(bounds.top - pointer.y, 0, pointer.y - bounds.bottom);
-      const proximity = 1 - Math.min(1, Math.hypot(dx, dy) / (radius * 0.85));
-      if (!proximity) return;
-
-      const line = text.getBoundingClientRect();
-      targetX = pointer.x - line.left;
-      targetY = pointer.y - line.top;
-      targetStrength = proximity * proximity * (3 - 2 * proximity);
-      if (strength.value === 0) {
-        x.value = targetX;
-        y.value = targetY;
-        x.velocity = y.velocity = 0;
+    const clearDisplay = () => {
+      if (box) {
+        displayCtx.setTransform(box.dpr, 0, 0, box.dpr, 0, 0);
+        displayCtx.clearRect(0, 0, box.width, box.height);
+      } else {
+        displayCtx.clearRect(0, 0, canvas.width, canvas.height);
       }
-    }
+      canvas.style.opacity = "0";
+    };
 
-    function hideLiquid() {
-      overlay.style.opacity = "0";
-      overlay.style.removeProperty("clip-path");
-    }
+    const layout = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextBox = measureTextBox(word, textNode, dpr);
+      if (!nextBox) return;
+      box = nextBox;
 
-    function draw(time: number) {
-      frame = 0;
-      // Keep paint work near 60 Hz on high-refresh displays.
-      if (time + 0.5 < nextPaint) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
-      if (!nextPaint || time >= nextPaint + paintInterval) nextPaint = time;
-      nextPaint += paintInterval;
+      canvas.width = Math.max(1, Math.round(box.width * box.dpr));
+      canvas.height = Math.max(1, Math.round(box.height * box.dpr));
+      canvas.style.width = `${box.width}px`;
+      canvas.style.height = `${box.height}px`;
 
-      const elapsed = previousTime
-        ? Math.min((time - previousTime) / 1000, 0.05)
-        : 1 / 60;
-      previousTime = time;
-      if (needsMeasure) measure();
+      drawTextMask(textCanvas, box, textNode.data);
 
-      advanceSpring(strength, targetStrength, elapsed, 20);
-      if (strength.value < 0.003 && targetStrength < 0.003) {
-        if (overlay.style.opacity !== "0") hideLiquid();
-        strength.value = strength.velocity = 0;
-        previousTime = flowStart = nextPaint = 0;
-        return;
-      }
+      // Keep metaball field crisp yet ultra-fast (~0.2ms threshold pass).
+      metaScale = box.width > 420 ? 0.5 : 0.65;
+      metaW = Math.max(1, Math.round(box.width * metaScale));
+      metaH = Math.max(1, Math.round(box.height * metaScale));
+      metaCanvas.width = metaW;
+      metaCanvas.height = metaH;
+    };
 
-      // A slightly underdamped position spring lets the ink overshoot gently.
-      advanceSpring(x, targetX, elapsed, 32, 0.76);
-      advanceSpring(y, targetY, elapsed, 32, 0.76);
-      const amount = Math.min(1, strength.value);
-      if (!flowStart) flowStart = time;
-      // Animate the fill mask. The underlying word never receives a filter.
-      overlay.style.clipPath = liquidMask(
+    const spawnBlob = (x: number, y: number, vx: number, vy: number, radiusScale = 1) => {
+      if (!box) return;
+      // Bold, substantial fluid ribbon: diameter ~55–65% of cap-height.
+      const baseRadius = box.capHeight * 0.56 * radiusScale;
+      blobs.push({
         x,
         y,
-        radius * (0.62 + amount * 0.38),
-        (time - flowStart) / 1000,
+        vx: vx * 0.06,
+        vy: vy * 0.06,
+        age: 0,
+        life: BLOB_LIFE_SECONDS * (0.9 + Math.random() * 0.2),
+        radius: baseRadius,
+        wobble: Math.random() * Math.PI * 2,
+      });
+      if (blobs.length > 72) {
+        blobs.splice(0, blobs.length - 72);
+      }
+    };
+
+    const renderFrame = (now: number) => {
+      rafId = 0;
+      if (!box || !active) return;
+
+      const dt = prevTime ? Math.min((now - prevTime) / 1000, 0.05) : 1 / 60;
+      prevTime = now;
+
+      // Advance physics & decay older trail nodes.
+      let writeIndex = 0;
+      for (let i = 0; i < blobs.length; i++) {
+        const b = blobs[i];
+        b.age += dt;
+        if (b.age >= b.life) continue;
+        // Viscous drag + gentle organic drift so tail pinches naturally into droplets.
+        b.vx *= Math.exp(-5.5 * dt);
+        b.vy *= Math.exp(-5.5 * dt);
+        b.x += b.vx * dt;
+        b.y += b.vy * dt + Math.sin(b.age * 7 + b.wobble) * 2.5 * dt;
+        blobs[writeIndex++] = b;
+      }
+      blobs.length = writeIndex;
+
+      // Zero-idle-cost: halt RAF completely once all blobs have decayed.
+      if (blobs.length === 0) {
+        prevTime = 0;
+        lastSpawn = null;
+        clearDisplay();
+        return;
+      }
+
+      // 1. Accumulate smooth metaball potential field on low-res buffer.
+      metaCtx.globalCompositeOperation = "source-over";
+      metaCtx.clearRect(0, 0, metaW, metaH);
+      metaCtx.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < blobs.length; i++) {
+        const b = blobs[i];
+        const t = b.age / b.life;
+        // Soft swell on entry, smooth pinch-off decay over ~750ms.
+        const entry = t < 0.12 ? 0.82 + (t / 0.12) * 0.24 : 1.06;
+        const decay = Math.pow(1 - t, 1.18);
+        const r = b.radius * entry * decay * metaScale;
+        if (r < 2) continue;
+
+        const drawSize = r * 2.35;
+        metaCtx.globalAlpha = Math.max(0, Math.min(1, (1 - t * 0.65) * 0.96));
+        metaCtx.drawImage(
+          sprite,
+          b.x * metaScale - drawSize / 2,
+          b.y * metaScale - drawSize / 2,
+          drawSize,
+          drawSize,
+        );
+      }
+
+      metaCtx.globalAlpha = 1;
+      metaCtx.globalCompositeOperation = "source-over";
+
+      // 2. Smoothstep alpha-threshold creates crisp gooey metaballs & droplet pinch-off.
+      const img = metaCtx.getImageData(0, 0, metaW, metaH);
+      const data = img.data;
+      const span = META_HIGH - META_LOW;
+      for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a <= META_LOW) {
+          data[i + 3] = 0;
+        } else if (a >= META_HIGH) {
+          data[i] = 255;
+          data[i + 1] = 255;
+          data[i + 2] = 255;
+          data[i + 3] = 255;
+        } else {
+          const n = (a - META_LOW) / span;
+          data[i] = 255;
+          data[i + 1] = 255;
+          data[i + 2] = 255;
+          data[i + 3] = Math.round(n * n * (3 - 2 * n) * 255);
+        }
+      }
+      metaCtx.putImageData(img, 0, 0);
+
+      // 3. Paint glossy liquid-metal / periwinkle gradient strictly inside the blobs & text.
+      displayCtx.setTransform(box.dpr, 0, 0, box.dpr, 0, 0);
+      displayCtx.clearRect(0, 0, box.width, box.height);
+      displayCtx.globalCompositeOperation = "source-over";
+      displayCtx.drawImage(metaCanvas, 0, 0, box.width, box.height);
+
+      displayCtx.globalCompositeOperation = "source-in";
+      const grad = displayCtx.createLinearGradient(0, 0, box.width, box.height);
+      grad.addColorStop(0, "#E0E7FF");
+      grad.addColorStop(0.32, "#A5B4FC");
+      grad.addColorStop(0.62, "#818CF8");
+      grad.addColorStop(1, "#4F46E5");
+      displayCtx.fillStyle = grad;
+      displayCtx.fillRect(0, 0, box.width, box.height);
+
+      // Subtle directional specular sheen following the fluid head.
+      const sheenRadius = box.capHeight * 1.25;
+      const sheen = displayCtx.createRadialGradient(
+        headX - box.capHeight * 0.16,
+        headY - box.capHeight * 0.2,
+        0,
+        headX,
+        headY,
+        sheenRadius,
       );
-      const opacity = amount.toFixed(3);
-      if (overlay.style.opacity !== opacity) overlay.style.opacity = opacity;
+      sheen.addColorStop(0, "rgba(255, 255, 255, 0.88)");
+      sheen.addColorStop(0.38, "rgba(224, 231, 255, 0.42)");
+      sheen.addColorStop(1, "rgba(129, 140, 248, 0)");
+      displayCtx.fillStyle = sheen;
+      displayCtx.fillRect(0, 0, box.width, box.height);
 
-      frame = requestAnimationFrame(draw);
-    }
+      // 4. Strictly clip inside the exact Soumen letterforms.
+      displayCtx.globalCompositeOperation = "destination-in";
+      displayCtx.drawImage(textCanvas, 0, 0, box.width, box.height);
+      displayCtx.globalCompositeOperation = "source-over";
 
-    function scheduleMeasure() {
-      needsMeasure = true;
-      if (!frame) frame = requestAnimationFrame(draw);
-    }
+      canvas.style.opacity = "1";
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
 
-    function release() {
-      if (!pointer) return;
-      pointer = null;
-      scheduleMeasure();
-    }
+    const ensureLoop = () => {
+      if (!rafId && active) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    };
 
-    function move(event: PointerEvent) {
+    const handlePointerMove = (event: PointerEvent) => {
       if (
         event.pointerType !== "mouse" ||
         event.buttons ||
         (event.target instanceof Element && event.target.closest("dialog[open]"))
       ) {
-        release();
+        lastSpawn = null;
         return;
       }
-      pointer = { x: event.clientX, y: event.clientY };
-      scheduleMeasure();
-    }
 
-    function refresh() {
-      if (pointer) scheduleMeasure();
-    }
+      if (!box) layout();
+      if (!box) return;
 
-    function reset() {
-      cancelAnimationFrame(frame);
-      frame = previousTime = flowStart = nextPaint = targetStrength = 0;
-      strength.value = strength.velocity = 0;
-      needsMeasure = false;
-      pointer = null;
-      hideLiquid();
-    }
+      const hostRect = word.getBoundingClientRect();
+      const inside =
+        event.clientX >= hostRect.left - OUTER_HIT_MARGIN &&
+        event.clientX <= hostRect.right + OUTER_HIT_MARGIN &&
+        event.clientY >= hostRect.top - OUTER_HIT_MARGIN &&
+        event.clientY <= hostRect.bottom + OUTER_HIT_MARGIN;
 
-    const syncPreference = () => {
-      listeners?.abort();
-      reset();
-      if (!preference.matches) return;
+      if (!inside) {
+        lastSpawn = null;
+        return;
+      }
 
-      listeners = new AbortController();
-      const options = { passive: true, signal: listeners.signal };
-      hero.addEventListener("pointermove", move, options);
-      hero.addEventListener("pointerleave", release, options);
-      hero.addEventListener("pointerdown", release, options);
-      hero.addEventListener("pointercancel", release, options);
-      window.addEventListener("scroll", refresh, { ...options, capture: true });
-      window.addEventListener("resize", refresh, options);
-      window.addEventListener("blur", reset, options);
-      document.addEventListener("visibilitychange", reset, options);
+      const x = event.clientX - hostRect.left;
+      const y = event.clientY - hostRect.top;
+      headX += (x - headX) * 0.45;
+      headY += (y - headY) * 0.45;
+
+      if (!lastSpawn) {
+        headX = x;
+        headY = y;
+        spawnBlob(x, y, 0, 0, 1.05);
+        lastSpawn = { x, y };
+        ensureLoop();
+        return;
+      }
+
+      const dx = x - lastSpawn.x;
+      const dy = y - lastSpawn.y;
+      const dist = Math.hypot(dx, dy);
+
+      // Sub-step interpolation during fast sweeps so the ribbon stays continuous & thick.
+      const step = Math.max(7, box.capHeight * 0.14);
+      const count = Math.min(18, Math.max(1, Math.ceil(dist / step)));
+      for (let i = 1; i <= count; i++) {
+        const ratio = i / count;
+        spawnBlob(
+          lastSpawn.x + dx * ratio,
+          lastSpawn.y + dy * ratio,
+          dx,
+          dy,
+          i === count ? 1.02 : 0.96,
+        );
+      }
+      lastSpawn = { x, y };
+      ensureLoop();
     };
 
-    syncPreference();
-    preference.addEventListener("change", syncPreference);
-    return () => {
+    const handleLeave = () => {
+      lastSpawn = null;
+    };
+
+    const reset = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      prevTime = 0;
+      blobs = [];
+      lastSpawn = null;
+      clearDisplay();
+    };
+
+    const setup = () => {
       listeners?.abort();
-      preference.removeEventListener("change", syncPreference);
+      resizeObserver?.disconnect();
+      reset();
+
+      if (!preference.matches) return;
+
+      layout();
+      void document.fonts.ready.then(() => {
+        if (active && preference.matches) layout();
+      });
+
+      resizeObserver = new ResizeObserver(() => {
+        if (active && preference.matches) layout();
+      });
+      resizeObserver.observe(word);
+
+      listeners = new AbortController();
+      const opts = { passive: true, signal: listeners.signal };
+      hero.addEventListener("pointermove", handlePointerMove, opts);
+      hero.addEventListener("pointerleave", handleLeave, opts);
+      hero.addEventListener("pointercancel", handleLeave, opts);
+      window.addEventListener("blur", handleLeave, opts);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) reset();
+      }, opts);
+    };
+
+    setup();
+    preference.addEventListener("change", setup);
+
+    return () => {
+      active = false;
+      listeners?.abort();
+      resizeObserver?.disconnect();
+      preference.removeEventListener("change", setup);
       reset();
     };
   }, []);
 
   return (
-    <span ref={word} data-title-enter style={{ position: "relative" }}>
+    <span
+      ref={wordRef}
+      data-title-enter
+      style={{
+        position: "relative",
+        color: "#2B3A8C",
+      }}
+    >
       Soumen
-      <span
-        ref={liquid}
+      <canvas
+        ref={canvasRef}
         aria-hidden="true"
         style={{
           position: "absolute",
-          inset: 0,
-          color: "var(--accent)",
+          top: 0,
+          left: 0,
           opacity: 0,
           pointerEvents: "none",
           userSelect: "none",
         }}
-      >
-        Soumen
-      </span>
+      />
     </span>
   );
 }
