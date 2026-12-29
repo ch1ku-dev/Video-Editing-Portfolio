@@ -108,6 +108,9 @@ export function UnifiedAsciiBackground() {
   const isHireRef = useRef(isHireRoute);
   const kickRef = useRef<(() => void) | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const attractTargetsRef = useRef<
+    Array<{ x: number; y: number; createdAt: number }>
+  >([]);
 
   useEffect(() => {
     isHireRef.current = isHireRoute;
@@ -162,9 +165,10 @@ export function UnifiedAsciiBackground() {
     const activeRipples = new Map<number, number>(); // cellKey -> age (seconds)
     const ATTRACT_LIFETIME_MS = 3200;
     const ATTRACT_ORBIT_RADIUS = 45;
-    const MAX_ATTRACT_RADIUS = 280;
+    const MAX_ATTRACT_RADIUS = 320;
     const MAX_ATTRACT_TARGETS = 3;
-    const attractTargets: Array<{ x: number; y: number; createdAt: number }> = [];
+    const attractTargets = attractTargetsRef.current;
+    attractTargets.length = 0;
 
     const cellDensity = new Map<number, number>();
     const cellPalette = new Map<number, number>();
@@ -470,7 +474,7 @@ export function UnifiedAsciiBackground() {
           for (let i = 0; i < creatures.length; i++) {
             const c = creatures[i];
 
-            // Pick the nearest active ripple within MAX_ATTRACT_RADIUS for this specific fish.
+            // Pick the nearest active ripple within MAX_ATTRACT_RADIUS (CSS viewport px = creature coords).
             let nearestTarget: { x: number; y: number; createdAt: number } | null = null;
             let nearestDist = Infinity;
             let nearestDx = 0;
@@ -488,29 +492,26 @@ export function UnifiedAsciiBackground() {
               }
             }
 
-            let effectiveStrength = 0;
+            let proximity = 0;
+            let timeFade = 0;
             if (nearestTarget) {
-              const timeStrength = Math.pow(
-                Math.max(
-                  0,
-                  1 - (nowMs - nearestTarget.createdAt) / ATTRACT_LIFETIME_MS,
-                ),
-                1.8,
-              );
-              const proximityWeight = Math.pow(
-                1 - nearestDist / MAX_ATTRACT_RADIUS,
-                1.6,
-              );
-              effectiveStrength = timeStrength * proximityWeight;
+              const age = Math.max(0, nowMs - nearestTarget.createdAt);
+              const ageRatio = Math.min(1, age / ATTRACT_LIFETIME_MS);
+              // Hold attraction strong while fish curves in, then release smoothly near 3.2s.
+              timeFade = Math.max(0, 1 - Math.pow(ageRatio, 2.2));
+              proximity = Math.max(0, 1 - nearestDist / MAX_ATTRACT_RADIUS);
             }
 
+            // 1. Ambient wander first so ripple attraction overrides it cleanly without fighting.
             const wander =
               Math.sin(simTime * 0.28 + c.turnOffset) * 0.26 +
               Math.sin(simTime * 0.13 + c.turnOffset * 2.1) * 0.14;
-            c.angle += wander * dt * (1 - effectiveStrength * 0.45);
+            const wanderScale = nearestTarget ? Math.max(0.15, 1 - timeFade * 0.85) : 1;
+            c.angle += wander * dt * wanderScale;
 
+            // 2. Local ripple attraction steering (only for fishes within ~320px).
             let speedMult = 1;
-            if (nearestTarget && effectiveStrength > 0.005 && nearestDist > 0.5) {
+            if (nearestTarget && timeFade > 0.01 && nearestDist > 0.5) {
               const toAngle = Math.atan2(nearestDy, nearestDx);
               // Smoothly blend radial pull into gentle tangential orbit within ~45px to prevent jitter.
               const orbitDir = i % 2 === 0 ? 1 : -1;
@@ -519,25 +520,31 @@ export function UnifiedAsciiBackground() {
                 0,
                 Math.min(
                   1,
-                  1 - (nearestDist - ATTRACT_ORBIT_RADIUS * 0.55) / ATTRACT_ORBIT_RADIUS,
+                  1 - (nearestDist - ATTRACT_ORBIT_RADIUS * 0.4) / ATTRACT_ORBIT_RADIUS,
                 ),
               );
               const desiredAngle =
                 toAngle + normalizeAngle(tangentAngle - toAngle) * orbitBlend;
               const diff = normalizeAngle(desiredAngle - c.angle);
-              const maxTurn = 2.1 * dt;
+              const turnRate = 3.8 * (0.35 + 0.65 * proximity) * timeFade;
+              const maxTurn = (1.3 + 2.7 * proximity) * timeFade * dt;
               const turnStep = Math.max(
                 -maxTurn,
-                Math.min(maxTurn, diff * 1.9 * dt),
+                Math.min(maxTurn, diff * turnRate * dt),
               );
-              c.angle += turnStep * effectiveStrength;
+              c.angle = normalizeAngle(c.angle + turnStep);
 
-              const approachFactor = Math.min(1, nearestDist / 160);
+              const approachFactor = Math.min(1, nearestDist / 120);
               speedMult =
-                1 + 0.25 * effectiveStrength * (0.35 + 0.65 * approachFactor);
+                1 +
+                0.32 *
+                  timeFade *
+                  (0.25 + 0.75 * approachFactor) *
+                  (0.35 + 0.65 * proximity);
             }
 
-            if (pointer.active && effectiveStrength < 0.15) {
+            // 3. Only apply cursor avoidance to fishes not actively drawn to a click ripple.
+            if (pointer.active && !nearestTarget) {
               const dx = c.x - pointer.x;
               const dy = c.y - pointer.y;
               const dist = Math.hypot(dx, dy);
@@ -871,9 +878,10 @@ export function UnifiedAsciiBackground() {
       ) {
         return;
       }
+      const rect = canvas.getBoundingClientRect();
       attractTargets.push({
-        x: detail.x,
-        y: detail.y,
+        x: detail.x - rect.left,
+        y: detail.y - rect.top,
         createdAt:
           typeof detail.createdAt === "number"
             ? detail.createdAt
