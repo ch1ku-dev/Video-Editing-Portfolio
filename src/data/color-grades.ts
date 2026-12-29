@@ -83,4 +83,19 @@ export const colorGradeComparisons: ColorGradeComparison[] = [
     aspectRatio: "2 / 3",
     orientation: "portrait",
   },
+  {
+    id: "grade-04",
+    title: "Golden Nostalgia",
+    caption: "RAW Color Grade",
+    rawSrc: "/images/before-after/raw-04.jpg",
+    gradedSrc: "/images/before-after/graded-04.jpg",
+    rawAlt:
+      "Ungraded raw landscape frame of two children playing on a banyan tree root swing beside a tiled-roof village house in tall grass",
+    gradedAlt:
+      "Color-graded landscape frame of the same village scene with warm golden-hour sunlight, amber tall grass, and nostalgic cinematic contrast",
+    beforeLabel: "RAW / LAYERS",
+    afterLabel: "FINAL GRADE",
+    aspectRatio: "3 / 2",
+    orientation: "landscape",
+  },
 ];
