@@ -46,6 +46,7 @@ export function FlagshipVideoPlayer({
         <button
           type="button"
           className="flagship-play-overlay"
+          data-cursor="play"
           aria-label={`Play ${title} with sound`}
           onClick={handlePlayClick}
         >

@@ -65,6 +65,7 @@ export function HeroShowreelStage() {
         ref={stageRef}
         type="button"
         className="showreel-stage"
+        data-cursor="play"
         aria-label={`Play ${SHOWREEL_CONFIG.title} with sound`}
         aria-haspopup="dialog"
         onClick={() => setLightboxOpen(true)}

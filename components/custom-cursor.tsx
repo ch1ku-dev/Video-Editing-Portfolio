@@ -5,22 +5,46 @@ import "./custom-cursor.css";
 
 const POINTER_QUERY =
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
-const SUPPRESS_TARGETS =
+const NATIVE_TARGETS =
   "input,textarea,select,[contenteditable]:not([contenteditable='false']),video[controls],iframe,dialog[open]";
-const INTERACTIVE_TARGETS = "a,button,[role='button']";
+const ACTION_TARGETS = "a[href],button,[role='button'],[data-cursor]";
 
-const LERP_FACTOR = 0.2;
+const LERP_FACTOR = 0.16;
+
+const PILL_LABELS: Record<string, string> = {
+  PLAY: "PLAY",
+  SCRUB: "SCRUB",
+  DRAG: "↔ DRAG",
+  VIEW: "VIEW",
+  COPY: "COPY",
+  COPIED: "COPIED ✓",
+};
+
+function normalizeCursorState(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const upper = raw.toUpperCase();
+  return upper in PILL_LABELS ? upper : null;
+}
+
+function isPillState(state: string) {
+  return state in PILL_LABELS;
+}
 
 /**
- * Lightweight, non-snapping circular ring custom cursor.
- * Never locks onto, magnetizes, or discolors text underneath.
+ * Dual-layer precision dot + trailing outline ring custom cursor with
+ * contextual action labels (PLAY, SCRUB, DRAG, VIEW, COPY, COPIED).
+ * Zero magnetic pull, zero mix-blend-mode text discoloration.
  */
 export function CustomCursor() {
+  const dotRef = useRef<HTMLDivElement>(null);
   const followerRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    const dot = dotRef.current;
     const follower = followerRef.current;
-    if (!follower) return;
+    const label = labelRef.current;
+    if (!dot || !follower || !label) return;
 
     const root = document.documentElement;
     const preference = window.matchMedia(POINTER_QUERY);
@@ -29,26 +53,67 @@ export function CustomCursor() {
     let ty = -100;
     let fx = -100;
     let fy = -100;
+    let currentState = "default";
+
     let initialized = false;
     let visible = false;
-    let hovering = false;
     let rafId = 0;
     let prevTime = 0;
     let active = true;
     let listeners: AbortController | undefined;
 
-    const setHovering = (next: boolean) => {
-      if (hovering === next) return;
-      hovering = next;
-      follower.dataset.hover = next ? "true" : "false";
-    };
-
     const setVisible = (show: boolean) => {
       if (visible === show) return;
       visible = show;
       root.classList.toggle("custom-cursor-active", show);
-      follower.style.opacity = show ? "1" : "0";
-      if (!show) setHovering(false);
+    };
+
+    const applyState = (state: string) => {
+      if (currentState === state) return;
+      currentState = state;
+      dot.dataset.state = state;
+      follower.dataset.state = state;
+      if (isPillState(state)) {
+        label.textContent = PILL_LABELS[state];
+      }
+    };
+
+    const updateContextAtPoint = (x: number, y: number) => {
+      const target = document.elementFromPoint(x, y);
+      if (
+        !target ||
+        target.closest(NATIVE_TARGETS) ||
+        document.fullscreenElement
+      ) {
+        setVisible(false);
+        return;
+      }
+
+      if (target.closest("[data-custom-cursor-suppress]")) {
+        applyState("suppressed");
+        setVisible(true);
+        return;
+      }
+
+      const candidate = target.closest<HTMLElement>(ACTION_TARGETS);
+      const action = candidate?.matches(":disabled,[aria-disabled='true']")
+        ? null
+        : candidate;
+
+      const cursorAttr = normalizeCursorState(
+        target.closest<HTMLElement>("[data-cursor]")?.dataset.cursor ??
+          action?.dataset.cursor,
+      );
+
+      let nextState = "default";
+      if (cursorAttr) {
+        nextState = cursorAttr;
+      } else if (action) {
+        nextState = action.closest(".site-header") ? "nav" : "link";
+      }
+
+      applyState(nextState);
+      setVisible(true);
     };
 
     const tick = (now: number) => {
@@ -67,7 +132,7 @@ export function CustomCursor() {
 
       follower.style.transform = `translate3d(${fx.toFixed(2)}px, ${fy.toFixed(2)}px, 0) translate(-50%, -50%)`;
 
-      if (Math.hypot(tx - fx, ty - fy) < 0.25) {
+      if (Math.hypot(tx - fx, ty - fy) < 0.2) {
         fx = tx;
         fy = ty;
         follower.style.transform = `translate3d(${fx.toFixed(2)}px, ${fy.toFixed(2)}px, 0) translate(-50%, -50%)`;
@@ -100,43 +165,49 @@ export function CustomCursor() {
         return;
       }
 
-      const target = document.elementFromPoint(event.clientX, event.clientY);
-      if (!target || target.closest(SUPPRESS_TARGETS) || document.fullscreenElement) {
-        setVisible(false);
-        return;
-      }
-
       tx = event.clientX;
       ty = event.clientY;
+
+      // Exact 1:1 zero-lag precision inner dot.
+      dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
 
       if (!initialized) {
         fx = tx;
         fy = ty;
-        follower.style.transform = `translate3d(${fx.toFixed(2)}px, ${fy.toFixed(2)}px, 0) translate(-50%, -50%)`;
+        follower.style.transform = `translate3d(${fx}px, ${fy}px, 0) translate(-50%, -50%)`;
         initialized = true;
       }
 
-      setHovering(Boolean(target.closest(INTERACTIVE_TARGETS)));
-      setVisible(true);
+      updateContextAtPoint(tx, ty);
       ensureLoop();
+    };
+
+    const handleClickRefresh = () => {
+      if (!initialized || !visible) return;
+      // Re-evaluate context right after clicks (e.g., COPY -> COPIED ✓).
+      window.setTimeout(() => {
+        if (active && initialized) updateContextAtPoint(tx, ty);
+      }, 20);
+    };
+
+    const handleScroll = () => {
+      if (initialized && visible) {
+        updateContextAtPoint(tx, ty);
+      }
     };
 
     const handleMouseEnter = (event: MouseEvent) => {
       if (!preference.matches) return;
-      const target = document.elementFromPoint(event.clientX, event.clientY);
-      if (!target || target.closest(SUPPRESS_TARGETS) || document.fullscreenElement) {
-        return;
-      }
       tx = event.clientX;
       ty = event.clientY;
+      dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
       if (!initialized) {
         fx = tx;
         fy = ty;
-        follower.style.transform = `translate3d(${fx.toFixed(2)}px, ${fy.toFixed(2)}px, 0) translate(-50%, -50%)`;
+        follower.style.transform = `translate3d(${fx}px, ${fy}px, 0) translate(-50%, -50%)`;
         initialized = true;
       }
-      setHovering(Boolean(target.closest(INTERACTIVE_TARGETS)));
-      setVisible(true);
+      updateContextAtPoint(tx, ty);
       ensureLoop();
     };
 
@@ -144,6 +215,10 @@ export function CustomCursor() {
       if (!event.relatedTarget) {
         hideAll();
       }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") hideAll();
     };
 
     const setup = () => {
@@ -154,9 +229,17 @@ export function CustomCursor() {
       listeners = new AbortController();
       const opts = { passive: true, signal: listeners.signal };
       window.addEventListener("pointermove", handleMove, opts);
+      window.addEventListener("pointerover", handleMove, opts);
+      window.addEventListener("click", handleClickRefresh, opts);
+      window.addEventListener("scroll", handleScroll, {
+        ...opts,
+        capture: true,
+      });
+      window.addEventListener("resize", handleScroll, opts);
       document.addEventListener("mouseenter", handleMouseEnter, opts);
       document.addEventListener("mouseleave", handleMouseLeave, opts);
       window.addEventListener("blur", hideAll, opts);
+      document.addEventListener("keydown", handleKeyDown, opts);
       document.addEventListener(
         "visibilitychange",
         () => {
@@ -178,8 +261,15 @@ export function CustomCursor() {
   }, []);
 
   return (
-    <div className="cc-follower" ref={followerRef} aria-hidden="true">
-      <span className="cc-follower-ring" />
-    </div>
+    <>
+      <div className="cc-follower" ref={followerRef} aria-hidden="true">
+        <span className="cc-follower-shape">
+          <span className="cc-label" ref={labelRef} />
+        </span>
+      </div>
+      <div className="cc-dot" ref={dotRef} aria-hidden="true">
+        <span className="cc-dot-inner" />
+      </div>
+    </>
   );
 }
