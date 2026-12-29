@@ -32,44 +32,41 @@
     #4b5bb0 52%,
     #2b3782 100%
   );
-  /* Media overlay pills: true clear smoked-optical Liquid Glass (zero white stickers) */
+  /* Media overlay pills: clear optical glass with razor-thin hairline border */
   --glass-pill-bg: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(16, 18, 26, 0.24) 55%,
-    rgba(255, 255, 255, 0.1) 100%
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(16, 18, 26, 0.26) 100%
   );
-  --glass-pill-border: rgba(255, 255, 255, 0.34);
+  --glass-pill-border: rgba(255, 255, 255, 0.18);
   --glass-pill-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.65),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18);
+    0 2px 10px rgba(0, 0, 0, 0.18),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
   --glass-pill-text: #ffffff;
   --glass-pill-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   --glass-pill-accent: #c7d2fe;
 
-  /* Page-level UI pills on #F6F6FC canvas */
+  /* Page-level UI pills on #F6F6FC canvas: single crisp hairline */
   --glass-control-bg: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.62) 0%,
     rgba(236, 240, 255, 0.34) 100%
   );
-  --glass-control-border: rgba(255, 255, 255, 0.85);
+  --glass-control-border: rgba(26, 29, 43, 0.1);
   --glass-control-shadow:
-    0 4px 14px rgba(26, 29, 43, 0.06),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0.5px rgba(75, 91, 176, 0.14);
+    0 2px 8px rgba(26, 29, 43, 0.04),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
   --glass-control-text: #1a1d2b;
   --glass-control-accent: #4b5bb0;
   --glass-active-bg: linear-gradient(
     135deg,
-    rgba(123, 140, 230, 0.24) 0%,
-    rgba(75, 91, 176, 0.14) 100%
+    rgba(123, 140, 230, 0.22) 0%,
+    rgba(75, 91, 176, 0.12) 100%
   );
-  --glass-active-border: rgba(75, 91, 176, 0.42);
+  --glass-active-border: rgba(75, 91, 176, 0.34);
   --glass-active-shadow:
-    0 6px 18px rgba(75, 91, 176, 0.14),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.9);
+    0 2px 10px rgba(75, 91, 176, 0.08),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.72);
   --glass-active-text: #2d3a8c;
   --accent: #4b5bb0;
   --accent-hover: #2d3a8c;
@@ -144,44 +141,41 @@
     #c89765 52%,
     #9a6e42 100%
   );
-  /* Media overlay pills: clear smoked-optical Liquid Glass */
+  /* Media overlay pills: clear optical glass with razor-thin hairline border */
   --glass-pill-bg: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(16, 18, 26, 0.24) 55%,
-    rgba(255, 255, 255, 0.1) 100%
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(16, 18, 26, 0.26) 100%
   );
-  --glass-pill-border: rgba(255, 255, 255, 0.34);
+  --glass-pill-border: rgba(255, 255, 255, 0.18);
   --glass-pill-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.65),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18);
+    0 2px 10px rgba(0, 0, 0, 0.18),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
   --glass-pill-text: #ffffff;
   --glass-pill-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   --glass-pill-accent: #f3cfa8;
 
-  /* Page-level UI pills on #0E0D0C Espresso Onyx canvas */
+  /* Page-level UI pills on #0E0D0C Espresso Onyx canvas: single crisp hairline */
   --glass-control-bg: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.08) 0%,
     rgba(20, 18, 16, 0.42) 100%
   );
-  --glass-control-border: rgba(255, 255, 255, 0.16);
+  --glass-control-border: rgba(255, 255, 255, 0.1);
   --glass-control-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0.5px rgba(200, 151, 101, 0.14);
+    0 2px 8px rgba(0, 0, 0, 0.24),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
   --glass-control-text: #eae5dc;
   --glass-control-accent: #c89765;
   --glass-active-bg: linear-gradient(
     135deg,
-    rgba(230, 190, 148, 0.22) 0%,
-    rgba(200, 151, 101, 0.12) 100%
+    rgba(230, 190, 148, 0.2) 0%,
+    rgba(200, 151, 101, 0.11) 100%
   );
-  --glass-active-border: rgba(200, 151, 101, 0.45);
+  --glass-active-border: rgba(200, 151, 101, 0.36);
   --glass-active-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.28);
+    0 2px 10px rgba(0, 0, 0, 0.28),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
   --glass-active-text: #f2d3b0;
   --accent: #bd9368;
   --accent-hover: #d5b288;
@@ -1760,5 +1754,30 @@ html[data-theme="dark"] ::selection {
   }
   .work-page .work-section {
     padding-top: 80px;
+  }
+}
+
+/* Razor-thin subpixel hairline borders on Retina / high-DPI displays */
+@media (min-resolution: 2dppx) {
+  :is(
+    .motion-badge,
+    .motion-duration,
+    .motion-scrub-tc,
+    .ba-label,
+    .nle-stage-badge,
+    .showreel-lightbox-hint,
+    .flagship-badge,
+    .work-index,
+    .work-index-active-pill,
+    .grading-switch-btn,
+    .nle-seq-switcher,
+    .nle-timecode-pill,
+    .nle-marker-pill,
+    .hire-pill,
+    .info-tool,
+    .footer-craft-stamp,
+    .showreel-lightbox-spec
+  ) {
+    border-width: 0.5px;
   }
 }
