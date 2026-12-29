@@ -174,32 +174,32 @@
   }
 }
 
-/* Dark Mode (Neutral Graphite) Showreel Stage */
+/* Dark Mode (Espresso Onyx) Showreel Stage */
 [data-theme="dark"] .showreel-stage {
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.6);
+  border-color: rgba(200, 151, 101, 0.16);
+  box-shadow: 0 28px 64px -12px rgba(0, 0, 0, 0.64);
 }
 
 [data-theme="dark"] .showreel-stage:hover,
 [data-theme="dark"] .showreel-stage:focus-visible {
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 32px 72px -12px rgba(0, 0, 0, 0.7);
+  border-color: rgba(229, 195, 141, 0.34);
+  box-shadow: 0 32px 72px -12px rgba(0, 0, 0, 0.74);
 }
 
 [data-theme="dark"] .showreel-magnetic-pill-inner,
 [data-theme="dark"] .showreel-touch-pill {
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(20, 22, 26, 0.88);
-  color: #e8e9eb;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+  border-color: rgba(200, 151, 101, 0.24);
+  background: rgba(20, 18, 15, 0.88);
+  color: #e5e3db;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
 }
 
 [data-theme="dark"] .showreel-magnetic-label {
-  color: #e8e9eb;
+  color: #e5e3db;
 }
 
 [data-theme="dark"] .showreel-magnetic-badge,
 [data-theme="dark"] .showreel-touch-badge {
-  background: #3d49b5;
-  color: #e8e9eb;
+  background: #c89765;
+  color: #12100e;
 }

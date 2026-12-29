@@ -354,26 +354,26 @@ html:has(.showreel-lightbox[open]) {
   }
 }
 
-/* Dark Mode (Neutral Graphite) Lightbox */
+/* Dark Mode (Espresso Onyx) Lightbox */
 [data-theme="dark"] .showreel-lightbox::backdrop {
-  background: rgba(10, 11, 13, 0.86);
+  background: rgba(8, 7, 6, 0.88);
 }
 
 [data-theme="dark"] .showreel-lightbox-panel {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: #191c20;
+  border-color: rgba(200, 151, 101, 0.18);
+  background: #171613;
   box-shadow:
-    0 36px 96px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 36px 96px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(229, 195, 141, 0.06);
 }
 
 [data-theme="dark"] .showreel-lightbox-panel:fullscreen .showreel-lightbox-header,
 [data-theme="dark"] .showreel-lightbox-panel:fullscreen .showreel-lightbox-controls {
-  background: rgba(25, 28, 32, 0.96);
+  background: rgba(23, 22, 19, 0.96);
 }
 
 [data-theme="dark"] .showreel-lightbox-close:hover {
-  background: #3d49b5;
-  border-color: rgba(165, 173, 255, 0.28);
-  color: #e8e9eb;
+  background: #c89765;
+  border-color: rgba(229, 195, 141, 0.45);
+  color: #12100e;
 }

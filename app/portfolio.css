@@ -378,28 +378,28 @@
   }
 }
 
-/* Dark Mode (Neutral Graphite) Info & Portfolio Surfaces */
+/* Dark Mode (Espresso Onyx) Info & Portfolio Surfaces */
 [data-theme="dark"] .info-tool-icon-resolve {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(200, 151, 101, 0.22);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.38);
 }
 
 [data-theme="dark"] .identity-note {
-  border-color: rgba(255, 255, 255, 0.07);
-  background: rgba(25, 28, 32, 0.84);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+  border-color: rgba(200, 151, 101, 0.14);
+  background: rgba(23, 22, 19, 0.84);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44);
 }
 
 [data-theme="dark"] .info-availability {
-  background: #191c20;
-  border-color: rgba(255, 255, 255, 0.07);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.46);
+  background: rgba(23, 22, 19, 0.88);
+  border-color: rgba(200, 151, 101, 0.18);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme="dark"] .hire-body {
-  border-color: rgba(255, 255, 255, 0.07);
-  background: rgba(25, 28, 32, 0.84);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4);
+  border-color: rgba(200, 151, 101, 0.14);
+  background: rgba(23, 22, 19, 0.84);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44);
 }
 
 [data-theme="dark"] .hire-fields :is(input, select, textarea) {

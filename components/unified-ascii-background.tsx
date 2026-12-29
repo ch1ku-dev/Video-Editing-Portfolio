@@ -28,14 +28,14 @@ const LIGHT_PALETTES: readonly Palette[] = [
 ];
 
 const DARK_PALETTES: readonly Palette[] = [
-  // 0: Neutral graphite-silver koi
-  { tile: "rgba(146, 153, 163, ", glyph: "rgba(146, 153, 163, " },
-  // 1: Muted silver-lavender koi
-  { tile: "rgba(146, 153, 163, ", glyph: "rgba(165, 169, 255, " },
-  // 2: Quiet periwinkle-silver hammerhead
-  { tile: "rgba(146, 153, 163, ", glyph: "rgba(165, 169, 255, " },
-  // 3: Neutral graphite koi
-  { tile: "rgba(146, 153, 163, ", glyph: "rgba(146, 153, 163, " },
+  // 0: Warm muted bronze-gold koi
+  { tile: "rgba(200, 151, 101, ", glyph: "rgba(200, 151, 101, " },
+  // 1: Champagne-amber koi
+  { tile: "rgba(200, 151, 101, ", glyph: "rgba(229, 195, 141, " },
+  // 2: Muted gold hammerhead
+  { tile: "rgba(200, 151, 101, ", glyph: "rgba(229, 195, 141, " },
+  // 3: Soft warm bronze koi
+  { tile: "rgba(200, 151, 101, ", glyph: "rgba(200, 151, 101, " },
 ];
 
 interface Creature {
@@ -173,11 +173,11 @@ export function UnifiedAsciiBackground() {
       if (!dotCtx) return;
 
       dotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dotCtx.fillStyle = isDark ? "#111315" : "#F6F6FC";
+      dotCtx.fillStyle = isDark ? "#0E0D0C" : "#F6F6FC";
       dotCtx.fillRect(0, 0, width, height);
 
       dotCtx.fillStyle = isDark
-        ? "rgba(146, 153, 163, 0.065)"
+        ? "rgba(229, 227, 219, 0.045)"
         : "rgba(43, 58, 140, 0.085)";
       dotCtx.font =
         "500 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
@@ -557,7 +557,7 @@ export function UnifiedAsciiBackground() {
           const char =
             t < 0.32 ? "+" : t < 0.68 ? ":" : "·";
           ctx.fillStyle = isDark
-            ? `rgba(165, 169, 255, ${(0.2 * fade).toFixed(3)})`
+            ? `rgba(229, 195, 141, ${(0.22 * fade).toFixed(3)})`
             : `rgba(79, 70, 229, ${(0.22 * fade).toFixed(3)})`;
           ctx.fillText(char, gx * CELL + CELL / 2, gy * CELL + CELL / 2);
         });
@@ -608,10 +608,10 @@ export function UnifiedAsciiBackground() {
           const pal = palettes[cellPalette.get(key) ?? 0];
 
           const tileAlpha = isDark
-            ? Math.min(0.025, density * 0.025)
+            ? Math.min(0.032, density * 0.032)
             : Math.min(0.4, 0.12 + density * 0.28);
           const glyphAlpha = isDark
-            ? Math.min(0.22, 0.14 + density * 0.08)
+            ? Math.min(0.24, 0.15 + density * 0.09)
             : Math.min(0.92, 0.34 + density * 0.56);
           const charIdx = Math.min(
             DENSITY_CHARS.length - 1,
