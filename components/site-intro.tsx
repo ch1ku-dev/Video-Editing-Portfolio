@@ -36,15 +36,23 @@ export function SiteIntro() {
   return (
     <div className="site-intro" ref={panel} aria-hidden="true">
       <p className="site-intro-brand">Soumen Mandal</p>
-      <p className="site-intro-words">
-        <span>Imagine.</span>
-        <span>Create.</span>
-        <span>Motion.</span>
-      </p>
-      <span className="site-intro-count" />
-      <div className="site-intro-track">
-        <div data-intro-progress />
+      <div className="site-intro-center">
+        <p className="site-intro-words">
+          <span>
+            Imagine<i className="site-intro-dot">.</i>
+          </span>
+          <span>
+            Create<i className="site-intro-dot">.</i>
+          </span>
+          <span>
+            Motion<i className="site-intro-dot">.</i>
+          </span>
+        </p>
+        <div className="site-intro-track">
+          <div data-intro-progress />
+        </div>
       </div>
+      <span className="site-intro-count" />
     </div>
   );
 }
