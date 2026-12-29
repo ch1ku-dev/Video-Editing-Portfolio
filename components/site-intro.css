@@ -155,12 +155,6 @@
 }
 
 [data-theme="dark"] .site-intro {
-  background:
-    radial-gradient(
-      ellipse 65% 55% at 50% 42%,
-      rgba(59, 76, 202, 0.12),
-      transparent 72%
-    ),
-    #090a0d;
-  color: #f5f6fa;
+  background: #111315;
+  color: #e8e9eb;
 }

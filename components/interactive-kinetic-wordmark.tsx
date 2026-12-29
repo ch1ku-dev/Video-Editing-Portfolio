@@ -10,9 +10,9 @@ const LIGHT_BASE_RGB = [43, 58, 140] as const; // #2B3A8C
 const LIGHT_MID_RGB = [63, 70, 200] as const; // #3F46C8
 const LIGHT_PEAK_RGB = [82, 92, 235] as const; // #525CEB
 
-const DARK_BASE_RGB = [150, 168, 255] as const; // #96A8FF
-const DARK_MID_RGB = [194, 206, 255] as const; // #C2CEFF
-const DARK_PEAK_RGB = [245, 246, 250] as const; // #F5F6FA
+const DARK_BASE_RGB = [165, 169, 255] as const; // #A5A9FF
+const DARK_MID_RGB = [199, 203, 255] as const; // #C7CBFF
+const DARK_PEAK_RGB = [232, 233, 235] as const; // #E8E9EB
 const FALLOFF_RADIUS = 230;
 const DAMPING_LERP = 0.075;
 

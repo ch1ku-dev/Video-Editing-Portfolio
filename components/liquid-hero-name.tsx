@@ -332,10 +332,10 @@ export function LiquidHeroName() {
       const stops = grad.querySelectorAll("stop");
       if (stops.length < 4) return;
       if (dark) {
-        stops[0].setAttribute("stop-color", "#3B4CCA");
-        stops[1].setAttribute("stop-color", "#697BFF");
-        stops[2].setAttribute("stop-color", "#96A8FF");
-        stops[3].setAttribute("stop-color", "#F5F6FA");
+        stops[0].setAttribute("stop-color", "#3D49B5");
+        stops[1].setAttribute("stop-color", "#7C82DC");
+        stops[2].setAttribute("stop-color", "#A5A9FF");
+        stops[3].setAttribute("stop-color", "#E8E9EB");
       } else {
         stops[0].setAttribute("stop-color", "#172554");
         stops[1].setAttribute("stop-color", "#4338CA");

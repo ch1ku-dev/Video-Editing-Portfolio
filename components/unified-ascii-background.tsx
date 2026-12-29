@@ -28,14 +28,14 @@ const LIGHT_PALETTES: readonly Palette[] = [
 ];
 
 const DARK_PALETTES: readonly Palette[] = [
-  // 0: Engraved platinum-slate koi
-  { tile: "rgba(255, 255, 255, ", glyph: "rgba(255, 255, 255, " },
-  // 1: Muted platinum-periwinkle koi
-  { tile: "rgba(150, 168, 255, ", glyph: "rgba(150, 168, 255, " },
-  // 2: Cool telemetry hammerhead
-  { tile: "rgba(150, 168, 255, ", glyph: "rgba(150, 168, 255, " },
-  // 3: Subtle neutral platinum koi
-  { tile: "rgba(255, 255, 255, ", glyph: "rgba(218, 224, 240, " },
+  // 0: Neutral graphite-silver koi
+  { tile: "rgba(146, 153, 163, ", glyph: "rgba(146, 153, 163, " },
+  // 1: Muted silver-lavender koi
+  { tile: "rgba(146, 153, 163, ", glyph: "rgba(165, 169, 255, " },
+  // 2: Quiet periwinkle-silver hammerhead
+  { tile: "rgba(146, 153, 163, ", glyph: "rgba(165, 169, 255, " },
+  // 3: Neutral graphite koi
+  { tile: "rgba(146, 153, 163, ", glyph: "rgba(146, 153, 163, " },
 ];
 
 interface Creature {
@@ -173,11 +173,11 @@ export function UnifiedAsciiBackground() {
       if (!dotCtx) return;
 
       dotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dotCtx.fillStyle = isDark ? "#090A0D" : "#F6F6FC";
+      dotCtx.fillStyle = isDark ? "#111315" : "#F6F6FC";
       dotCtx.fillRect(0, 0, width, height);
 
       dotCtx.fillStyle = isDark
-        ? "rgba(255, 255, 255, 0.048)"
+        ? "rgba(146, 153, 163, 0.065)"
         : "rgba(43, 58, 140, 0.085)";
       dotCtx.font =
         "500 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
@@ -557,7 +557,7 @@ export function UnifiedAsciiBackground() {
           const char =
             t < 0.32 ? "+" : t < 0.68 ? ":" : "·";
           ctx.fillStyle = isDark
-            ? `rgba(150, 168, 255, ${(0.22 * fade).toFixed(3)})`
+            ? `rgba(165, 169, 255, ${(0.2 * fade).toFixed(3)})`
             : `rgba(79, 70, 229, ${(0.22 * fade).toFixed(3)})`;
           ctx.fillText(char, gx * CELL + CELL / 2, gy * CELL + CELL / 2);
         });
@@ -608,10 +608,10 @@ export function UnifiedAsciiBackground() {
           const pal = palettes[cellPalette.get(key) ?? 0];
 
           const tileAlpha = isDark
-            ? Math.min(0.036, density * 0.036)
+            ? Math.min(0.025, density * 0.025)
             : Math.min(0.4, 0.12 + density * 0.28);
           const glyphAlpha = isDark
-            ? Math.min(0.22, 0.08 + density * 0.14)
+            ? Math.min(0.22, 0.14 + density * 0.08)
             : Math.min(0.92, 0.34 + density * 0.56);
           const charIdx = Math.min(
             DENSITY_CHARS.length - 1,

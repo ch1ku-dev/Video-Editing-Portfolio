@@ -210,13 +210,13 @@
 }
 
 [data-theme="dark"] .grading-frame {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: rgba(17, 19, 25, 0.82);
-  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.58);
+  border-color: rgba(255, 255, 255, 0.07);
+  background: rgba(25, 28, 32, 0.84);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme="dark"] .grading-switch-btn[aria-pressed="true"] {
-  background: rgba(59, 76, 202, 0.22);
-  border-color: rgba(165, 180, 252, 0.36);
-  color: #f5f6fa;
+  background: #24282e;
+  border-color: rgba(165, 173, 255, 0.28);
+  color: #e8e9eb;
 }
