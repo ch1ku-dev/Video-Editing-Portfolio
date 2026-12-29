@@ -53,8 +53,8 @@ export const projects: readonly Project[] = [
     software: [],
     description:
       "A talking-head edit focused on clear communication, readable captions, pacing, and storytelling.",
-    order: 1,
-    homeFeaturedOrder: 2,
+    order: 3,
+    homeFeaturedOrder: 4,
   },
   {
     id: "short-02",
@@ -85,8 +85,8 @@ export const projects: readonly Project[] = [
     software: [],
     description:
       "A high-contrast studio talking-head edit built around a strong opening hook, bold captions, and punchy short-form pacing.",
-    order: 3,
-    homeFeaturedOrder: 4,
+    order: 1,
+    homeFeaturedOrder: 2,
   },
 ];
 
