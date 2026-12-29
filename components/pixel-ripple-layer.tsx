@@ -5,11 +5,10 @@ import { readDomTheme, subscribeToTheme } from "./theme";
 
 const CELL = 10;
 const BLOCK_SIZE = CELL - 2; // 8px crisp square pixels with 2px gap
-const MAX_RADIUS_CELLS = 15; // ~150px organic radial reach
-const FADE_IN_MS = 110;
-const MIN_SPLASH_CELLS = 65;
-const MAX_SPLASH_CELLS = 90;
-const MAX_ACTIVE_CELLS = 540;
+const RIPPLE_DURATION_MS = 1150;
+const MAX_RADIUS_CELLS = 18; // ~180px radial reach so the thicker band clears the center cleanly
+const RING_HALF_WIDTH = 3.65; // ~6.5 cells (~65px) visible active ring band thickness
+const PEAK_ALPHA = 0.36;
 
 const INTERACTIVE_SELECTOR = [
   "a",
@@ -34,15 +33,11 @@ const INTERACTIVE_SELECTOR = [
   ".grade-slider",
 ].join(",");
 
-interface StippleCell {
-  col: number;
-  row: number;
+interface PixelRipple {
+  originCol: number;
+  originRow: number;
   startTime: number;
-  igniteAt: number;
-  fadeInDuration: number;
-  dissolveDuration: number;
-  peakAlpha: number;
-  useAccent: boolean;
+  seed: number;
 }
 
 /** Deterministic integer coordinate hash in [0, 1). */
@@ -60,91 +55,15 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-/**
- * Generates an organic, irregular stipple splash of ~65-90 scattered grid cells
- * with warped radial distance, dithered radial density, and independent lifecycles.
- */
-function spawnStippleSplash(
-  originCol: number,
-  originRow: number,
-  startTime: number,
-  seed: number,
-  viewW: number,
-  viewH: number,
-): StippleCell[] {
-  const candidates: Array<StippleCell & { order: number }> = [];
-
-  for (let dy = -MAX_RADIUS_CELLS; dy <= MAX_RADIUS_CELLS; dy++) {
-    const row = originRow + dy;
-    const py = row * CELL + 1;
-    if (py + BLOCK_SIZE < 0 || py > viewH) continue;
-
-    for (let dx = -MAX_RADIUS_CELLS; dx <= MAX_RADIUS_CELLS; dx++) {
-      const dist = Math.hypot(dx, dy);
-      if (dist > MAX_RADIUS_CELLS) continue;
-
-      const col = originCol + dx;
-      const px = col * CELL + 1;
-      if (px + BLOCK_SIZE < 0 || px > viewW) continue;
-
-      const angle = Math.atan2(dy, dx);
-      const noise = hashCell(col, row, seed);
-      const warpedDist =
-        dist + (noise - 0.5) * 4.5 + Math.sin(angle * 3 + seed) * 1.4;
-      if (warpedDist > MAX_RADIUS_CELLS) continue;
-
-      const safeWarped = Math.max(0, warpedDist);
-
-      // Higher probability near the click (~60% within 4 cells), tapering smoothly to ~12% at 10-15 cells out.
-      let probability: number;
-      if (safeWarped <= 4) {
-        probability = 0.6;
-      } else {
-        const taper = Math.min(1, (safeWarped - 4) / (MAX_RADIUS_CELLS - 4));
-        probability = 0.12 + 0.48 * Math.pow(1 - taper, 1.85);
-      }
-
-      if (hashCell(col, row, seed + 5) > probability) continue;
-
-      const igniteAt = safeWarped * 26 + hashCell(col, row, seed + 1) * 95;
-      const dissolveDuration = 420 + hashCell(col, row, seed + 2) * 520;
-      const radialFade = Math.max(0.12, 1 - safeWarped / 18);
-      const peakAlpha =
-        (0.22 + hashCell(col, row, seed + 3) * 0.24) * radialFade;
-
-      candidates.push({
-        col,
-        row,
-        startTime,
-        igniteAt,
-        fadeInDuration: FADE_IN_MS,
-        dissolveDuration,
-        peakAlpha,
-        useAccent: hashCell(col, row, seed + 4) > 0.62,
-        order: hashCell(col, row, seed + 6),
-      });
-    }
-  }
-
-  const targetCount =
-    MIN_SPLASH_CELLS +
-    Math.floor(
-      hashCell(originCol, originRow, seed + 7) *
-        (MAX_SPLASH_CELLS - MIN_SPLASH_CELLS + 1),
-    );
-
-  // Uniform deterministic thinning preserves the inner-dense / outer-sparse ratio while staying in ~65-90 cells.
-  if (candidates.length > targetCount) {
-    candidates.sort((a, b) => a.order - b.order);
-    candidates.length = targetCount;
-  }
-
-  return candidates;
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
 }
 
 /**
- * Organic wave-triggered pixel stipple dissolve on non-clickable blank areas.
- * Dispatches 'koi:ripple-attract' so nearby ASCII koi swim smoothly toward the click.
+ * Hollow grid-aligned pixel ripple ring with a fuller ~6.5-cell dithered band
+ * on non-clickable blank areas. Dispatches 'koi:ripple-attract' so nearby ASCII
+ * koi swim smoothly toward the ripple.
  */
 export function PixelRippleLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -160,7 +79,7 @@ export function PixelRippleLayer() {
     let dpr = 1;
     let viewW = 0;
     let viewH = 0;
-    let cells: StippleCell[] = [];
+    let ripples: PixelRipple[] = [];
     let rafId = 0;
     let seedCounter = 1;
     let active = true;
@@ -181,44 +100,77 @@ export function PixelRippleLayer() {
       ctx.clearRect(0, 0, viewW, viewH);
 
       if (reducedMotion.matches) {
-        cells = [];
+        ripples = [];
         return;
       }
 
-      const alive: StippleCell[] = [];
+      const alive: PixelRipple[] = [];
       const primaryRgb = isDark ? "200, 151, 101" : "75, 91, 176";
       const accentRgb = isDark ? "230, 190, 148" : "123, 140, 230";
 
-      for (let i = 0; i < cells.length; i++) {
-        const cell = cells[i];
-        const lifeElapsed = now - cell.startTime - cell.igniteAt;
-        const totalLife = cell.fadeInDuration + cell.dissolveDuration;
+      for (let i = 0; i < ripples.length; i++) {
+        const ripple = ripples[i];
+        const elapsed = now - ripple.startTime;
+        const progress = elapsed / RIPPLE_DURATION_MS;
+        if (progress >= 1) continue;
+        alive.push(ripple);
 
-        if (lifeElapsed >= totalLife) continue;
-        alive.push(cell);
+        const eased = easeOutCubic(Math.max(0, progress));
+        const front = eased * MAX_RADIUS_CELLS;
+        const envelope = Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
+        const bound = Math.ceil(front + RING_HALF_WIDTH + 1);
 
-        if (lifeElapsed <= 0) continue;
+        for (let dy = -bound; dy <= bound; dy++) {
+          const row = ripple.originRow + dy;
+          const py = row * CELL + 1;
+          if (py + BLOCK_SIZE < 0 || py > viewH) continue;
 
-        let alpha: number;
-        if (lifeElapsed < cell.fadeInDuration) {
-          const t = lifeElapsed / cell.fadeInDuration;
-          alpha = cell.peakAlpha * easeOutCubic(t);
-        } else {
-          const t = (lifeElapsed - cell.fadeInDuration) / cell.dissolveDuration;
-          const remain = 1 - t;
-          alpha = cell.peakAlpha * remain * remain;
+          for (let dx = -bound; dx <= bound; dx++) {
+            const dist = Math.hypot(dx, dy);
+            const col = ripple.originCol + dx;
+            const px = col * CELL + 1;
+            if (px + BLOCK_SIZE < 0 || px > viewW) continue;
+
+            // Light organic radial jitter breaks up geometric circle edges on both leading and trailing fronts.
+            const edgeNoise = hashCell(col, row, ripple.seed + 1) - 0.5;
+            const warpedDist = dist + edgeNoise * 1.1;
+            const band = Math.abs(warpedDist - front);
+            if (band > RING_HALF_WIDTH) continue;
+
+            const noise = hashCell(col, row, ripple.seed);
+            const edgeFactor = band / RING_HALF_WIDTH;
+
+            // Fuller core band with dithered stipple falloff along both inner and outer edges.
+            const ringFalloff = Math.pow(1 - edgeFactor, 1.1);
+            const dissolveEdge = 0.14 + progress * 0.44 + edgeFactor * 0.42;
+            const dissolve = smoothstep(
+              dissolveEdge - 0.18,
+              dissolveEdge + 0.2,
+              noise + 0.14,
+            );
+
+            // Preserve a clean hollow center as soon as the wave begins clearing outward.
+            const innerClear = smoothstep(
+              0,
+              1.35,
+              dist - Math.max(0, front - RING_HALF_WIDTH),
+            );
+
+            const alpha = Math.min(
+              PEAK_ALPHA,
+              ringFalloff * envelope * dissolve * innerClear * PEAK_ALPHA * 1.38,
+            );
+            if (alpha < 0.015) continue;
+
+            const useAccent = (col * 3 + row * 7 + ripple.seed) % 3 === 0;
+            ctx.fillStyle = `rgba(${useAccent ? accentRgb : primaryRgb}, ${alpha.toFixed(3)})`;
+            ctx.fillRect(px, py, BLOCK_SIZE, BLOCK_SIZE);
+          }
         }
-
-        if (alpha < 0.01) continue;
-
-        const px = cell.col * CELL + 1;
-        const py = cell.row * CELL + 1;
-        ctx.fillStyle = `rgba(${cell.useAccent ? accentRgb : primaryRgb}, ${alpha.toFixed(3)})`;
-        ctx.fillRect(px, py, BLOCK_SIZE, BLOCK_SIZE);
       }
 
-      cells = alive;
-      if (cells.length > 0) {
+      ripples = alive;
+      if (ripples.length > 0) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
@@ -244,18 +196,13 @@ export function PixelRippleLayer() {
       const originRow = Math.round(event.clientY / CELL);
       const createdAt = performance.now();
 
-      const splash = spawnStippleSplash(
+      ripples.push({
         originCol,
         originRow,
-        createdAt,
-        seedCounter++,
-        viewW,
-        viewH,
-      );
-      cells.push(...splash);
-      if (cells.length > MAX_ACTIVE_CELLS) {
-        cells.splice(0, cells.length - MAX_ACTIVE_CELLS);
-      }
+        startTime: createdAt,
+        seed: seedCounter++,
+      });
+      if (ripples.length > 6) ripples.shift();
 
       window.dispatchEvent(
         new CustomEvent("koi:ripple-attract", {
@@ -271,7 +218,7 @@ export function PixelRippleLayer() {
 
     const onMotionChange = () => {
       if (reducedMotion.matches) {
-        cells = [];
+        ripples = [];
         if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
