@@ -18,7 +18,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  border-top: 1px solid rgba(22, 24, 36, 0.1);
+  border-top: 1px solid rgba(26, 29, 43, 0.1);
   align-items: start;
 }
 
@@ -27,7 +27,7 @@
   top: -2.5px;
   width: 4px;
   height: 4px;
-  background: #3848ad;
+  background: #4b5bb0;
   pointer-events: none;
 }
 
@@ -50,7 +50,7 @@
 
 .hire-col-left {
   padding: 46px 52px 48px 0;
-  border-right: 1px solid rgba(22, 24, 36, 0.1);
+  border-right: 1px solid rgba(26, 29, 43, 0.1);
   display: flex;
   flex-direction: column;
 }
@@ -84,14 +84,14 @@
 
 .hire-display-title {
   margin: 28px 0 0;
-  color: #161824;
+  color: #1a1d2b;
   font: 700 clamp(42px, 5vw, 66px)/0.96 var(--display);
   letter-spacing: -0.028em;
 }
 
 .hire-display-title em {
   display: inline-block;
-  color: #3848ad;
+  color: #4b5bb0;
   font-family: var(--serif);
   font-weight: 400;
   font-size: 1.08em;
@@ -100,7 +100,7 @@
 
 .hire-lead {
   margin: 24px 0 0;
-  color: #4b5162;
+  color: #4e5468;
   font-size: 15.5px;
   line-height: 1.66;
   max-width: 38ch;
@@ -110,13 +110,13 @@
 .hire-direct-block {
   margin-top: 44px;
   padding-top: 24px;
-  border-top: 1px solid rgba(22, 24, 36, 0.1);
+  border-top: 1px solid rgba(26, 29, 43, 0.1);
   display: grid;
   gap: 10px;
 }
 
 .hire-direct-label {
-  color: #767d91;
+  color: #7b8299;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 10px;
   font-weight: 600;
@@ -132,7 +132,7 @@
 }
 
 .hire-email-link {
-  color: #161824;
+  color: #1a1d2b;
   font-size: clamp(19px, 2vw, 24px);
   font-weight: 600;
   letter-spacing: -0.018em;
@@ -144,8 +144,8 @@
 }
 
 .hire-email-link:hover {
-  color: #3443a6;
-  border-bottom-color: #3443a6;
+  color: #3b499e;
+  border-bottom-color: #4b5bb0;
 }
 
 .hire-email-copy-btn {
@@ -154,10 +154,10 @@
   gap: 5px;
   min-height: 30px;
   padding: 0 9px;
-  border: 1px solid rgba(22, 24, 36, 0.12);
+  border: 1px solid rgba(26, 29, 43, 0.12);
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.6);
-  color: #4b5162;
+  background: rgba(255, 255, 255, 0.55);
+  color: #5a6075;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -168,8 +168,8 @@
 }
 
 .hire-email-copy-btn:hover {
-  color: #3443a6;
-  border-color: rgba(36, 48, 128, 0.28);
+  color: #354396;
+  border-color: rgba(75, 91, 176, 0.34);
   background: #ffffff;
 }
 
@@ -196,7 +196,7 @@
 
 .hire-field-label {
   padding: 0;
-  color: #767d91;
+  color: #7b8299;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 10px;
   font-weight: 700;
@@ -214,10 +214,10 @@
   display: inline-flex;
   align-items: center;
   padding: 8px 13px;
-  border: 1px solid rgba(22, 24, 36, 0.12);
+  border: 1px solid rgba(26, 29, 43, 0.12);
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.58);
-  color: #161824;
+  background: rgba(255, 255, 255, 0.5);
+  color: #5a6075;
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.2;
@@ -230,19 +230,20 @@
 }
 
 .hire-pill:hover {
-  border-color: rgba(36, 48, 128, 0.28);
-  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(75, 91, 176, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1a1d2b;
 }
 
 .hire-pill[data-active="true"] {
-  border-color: rgba(36, 48, 128, 0.22);
-  background: #3443a6;
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  border-color: rgba(75, 91, 176, 0.34);
+  background: rgba(75, 91, 176, 0.13);
+  color: #354396;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .hire-pill:focus-visible {
-  outline: 2px solid #3848ad;
+  outline: 2px solid #4b5bb0;
   outline-offset: 2px;
 }
 
@@ -261,7 +262,7 @@
 .hire-input-wrap {
   position: relative;
   display: block;
-  border-bottom: 1px solid rgba(22, 24, 36, 0.14);
+  border-bottom: 1px solid rgba(26, 29, 43, 0.14);
 }
 
 .hire-input-wrap::after {
@@ -271,7 +272,7 @@
   right: 0;
   bottom: -1px;
   height: 1.5px;
-  background: #3443a6;
+  background: #4b5bb0;
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -289,7 +290,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #161824;
+  color: #1a1d2b;
   color-scheme: light;
   font-size: 15px;
   line-height: 1.55;
@@ -323,10 +324,16 @@
   gap: 8px;
   min-height: 46px;
   padding: 0 26px;
-  border: 1px solid rgba(36, 48, 128, 0.22);
+  border: 1px solid rgba(75, 91, 176, 0.3);
   border-radius: 9999px;
-  background: #3443a6;
-  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    rgba(235, 239, 255, 0.94) 0%,
+    rgba(220, 227, 255, 0.88) 100%
+  );
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #3b499e;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -334,21 +341,27 @@
   white-space: nowrap;
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 6px 16px rgba(36, 48, 128, 0.16);
+    0 4px 14px rgba(75, 91, 176, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition:
-    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 200ms ease;
 }
 
 .hire-btn-primary:hover:not(:disabled) {
-  border-color: rgba(36, 48, 128, 0.32);
-  background: #2b3892;
+  border-color: rgba(75, 91, 176, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(227, 233, 255, 0.98) 0%,
+    rgba(209, 219, 255, 0.94) 100%
+  );
+  color: #2d3a8c;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 20px rgba(36, 48, 128, 0.22);
+    0 6px 18px rgba(75, 91, 176, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .hire-btn-primary:disabled {
@@ -393,7 +406,7 @@
   .hire-col-left {
     padding: 36px 0 36px;
     border-right: 0;
-    border-bottom: 1px solid rgba(22, 24, 36, 0.1);
+    border-bottom: 1px solid rgba(26, 29, 43, 0.1);
   }
 
   .hire-col-right {

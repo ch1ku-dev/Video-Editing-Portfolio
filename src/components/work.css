@@ -385,7 +385,7 @@
 .flagship-play-overlay:hover .flagship-play-circle,
 .flagship-play-overlay:focus-visible .flagship-play-circle {
   transform: scale(1.07);
-  background: rgba(52, 67, 166, 0.88);
+  background: rgba(75, 91, 176, 0.88);
   border-color: rgba(245, 246, 252, 0.64);
 }
 

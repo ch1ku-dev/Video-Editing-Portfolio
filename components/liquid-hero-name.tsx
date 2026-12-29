@@ -337,10 +337,10 @@ export function LiquidHeroName() {
         stops[2].setAttribute("stop-color", "#BD9368");
         stops[3].setAttribute("stop-color", "#DDD9CF");
       } else {
-        stops[0].setAttribute("stop-color", "#161824");
-        stops[1].setAttribute("stop-color", "#161824");
-        stops[2].setAttribute("stop-color", "#3443A6");
-        stops[3].setAttribute("stop-color", "#3848AD");
+        stops[0].setAttribute("stop-color", "#1A1D2B");
+        stops[1].setAttribute("stop-color", "#1A1D2B");
+        stops[2].setAttribute("stop-color", "#3B499E");
+        stops[3].setAttribute("stop-color", "#4B5BB0");
       }
     };
 
@@ -368,7 +368,7 @@ export function LiquidHeroName() {
       data-title-enter
       style={{
         position: "relative",
-        color: "var(--hero-name-color, #161824)",
+        color: "var(--hero-name-color, #1A1D2B)",
       }}
     >
       Soumen

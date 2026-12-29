@@ -1,6 +1,6 @@
 .site-footer {
-  --grid-line: rgba(22, 24, 36, 0.1);
-  --grid-tick: #3443a6;
+  --grid-line: rgba(26, 29, 43, 0.1);
+  --grid-tick: #4b5bb0;
   position: relative;
   z-index: 1;
   padding-block: clamp(32px, 5vw, 72px) clamp(28px, 3.6vw, 48px);
@@ -74,7 +74,7 @@
   font-family: var(--serif);
   font-size: 1.12em;
   font-weight: 400;
-  color: #3848ad;
+  color: #4b5bb0;
 }
 
 .footer-arrow-cell {
@@ -90,12 +90,12 @@
   width: clamp(68px, 7.6vw, 108px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(36, 48, 128, 0.24);
+  border: 1px solid rgba(75, 91, 176, 0.28);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
-  color: #3443a6;
+  background: rgba(255, 255, 255, 0.65);
+  color: #3b499e;
   transition:
-    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
     color 320ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -103,12 +103,16 @@
 
 .footer-cta-orb:hover,
 .footer-cta-orb:focus-visible {
-  background: #3443a6;
-  border-color: rgba(36, 48, 128, 0.32);
-  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    rgba(227, 233, 255, 0.98) 0%,
+    rgba(209, 219, 255, 0.94) 100%
+  );
+  border-color: rgba(75, 91, 176, 0.45);
+  color: #2d3a8c;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 12px 30px rgba(36, 48, 128, 0.22);
+    0 6px 18px rgba(75, 91, 176, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .footer-cta-orb svg {
@@ -139,7 +143,7 @@
 
 .footer-brand-name {
   margin: 0;
-  color: #161824;
+  color: #1a1d2b;
   font: italic 400 clamp(32px, 3.6vw, 48px)/0.95 var(--serif);
 }
 
@@ -187,7 +191,7 @@
 
 .footer-email-btn:hover,
 .footer-email-btn:focus-visible {
-  color: #3443a6;
+  color: #3b499e;
 }
 
 .footer-email-icon {
@@ -197,16 +201,17 @@
 }
 
 .footer-email-btn:hover .footer-email-icon {
-  color: #3443a6;
+  color: #3b499e;
 }
 
 .footer-copied-badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
+  border: 1px solid rgba(75, 91, 176, 0.34);
   border-radius: 999px;
-  background: #3443a6;
-  color: #ffffff;
+  background: rgba(75, 91, 176, 0.13);
+  color: #354396;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -255,9 +260,9 @@
 }
 
 .footer-socials a.footer-socialIcon:is(:hover, :focus-visible) {
-  border-color: #3443a6;
-  background: var(--surface);
-  color: #3443a6;
+  border-color: rgba(75, 91, 176, 0.34);
+  background: rgba(75, 91, 176, 0.08);
+  color: #3b499e;
 }
 
 .footer-colophon {
@@ -273,10 +278,10 @@
   max-width: 100%;
   margin: 12px 0 14px;
   padding: 6px 12px;
-  border: 1px solid rgba(74, 86, 126, 0.22);
+  border: 1px solid rgba(75, 91, 176, 0.24);
   border-radius: 999px;
-  background: rgba(74, 86, 126, 0.08);
-  color: #3a456b;
+  background: rgba(75, 91, 176, 0.1);
+  color: #3b499e;
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -285,7 +290,7 @@
 
 .footer-craft-icon {
   flex: 0 0 auto;
-  color: #4a567e;
+  color: #4b5bb0;
   font-size: 11px;
   line-height: 1;
 }
@@ -314,7 +319,7 @@
   font-size: clamp(3.3rem, 15.8vw, 14.5rem);
   line-height: 0.88;
   letter-spacing: -0.03em;
-  color: #161824;
+  color: #1a1d2b;
   cursor: default;
   user-select: none;
   padding-top: 16px;
@@ -324,7 +329,7 @@
   display: inline-block;
   transform-origin: bottom center;
   will-change: transform;
-  color: #161824;
+  color: #1a1d2b;
 }
 
 @media (min-width: 640px) {
