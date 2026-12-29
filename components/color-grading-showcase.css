@@ -47,24 +47,7 @@
   font-family: var(--serif);
   font-size: 1.16em;
   font-weight: 400;
-}
-
-@media screen and (not (forced-colors: active)) {
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    .grading-title em {
-      margin-inline: -0.08em;
-      padding-inline: 0.08em;
-      background-image: linear-gradient(
-        to right,
-        var(--heading-gradient-start) 18%,
-        66%,
-        var(--heading-gradient-end)
-      );
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-  }
+  color: var(--heading-gradient-end);
 }
 
 .grading-description {

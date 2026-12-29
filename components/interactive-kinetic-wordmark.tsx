@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { readDomTheme, subscribeToTheme } from "./theme";
 
 const INTERACTIVE_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-const LIGHT_BASE_RGB = [26, 29, 43] as const; // #1A1D2B
-const LIGHT_MID_RGB = [75, 91, 176] as const; // #4B5BB0
-const LIGHT_PEAK_RGB = [59, 73, 158] as const; // #3B499E
-
-const DARK_BASE_RGB = [189, 147, 104] as const; // #BD9368
-const DARK_MID_RGB = [213, 178, 136] as const; // #D5B288
-const DARK_PEAK_RGB = [221, 217, 207] as const; // #DDD9CF
 const FALLOFF_RADIUS = 230;
 const DAMPING_LERP = 0.075;
 
@@ -34,12 +26,6 @@ export function InteractiveKineticWordmark({
     if (!container) return;
 
     const preference = window.matchMedia(INTERACTIVE_QUERY);
-
-    let isDark = readDomTheme() === "dark";
-    const unsubscribeTheme = subscribeToTheme((nextTheme) => {
-      isDark = nextTheme === "dark";
-      clearStyles();
-    });
 
     let centers: number[] = [];
     let letterInfluences: number[] = [];
@@ -78,7 +64,6 @@ export function InteractiveKineticWordmark({
         const el = charRefs.current[i];
         if (!el) continue;
         el.style.transform = "";
-        el.style.color = "";
       }
     };
 
@@ -115,7 +100,6 @@ export function InteractiveKineticWordmark({
         if (current < 0.001 && desired < 0.001) {
           letterInfluences[i] = 0;
           if (el.style.transform !== "") el.style.transform = "";
-          if (el.style.color !== "") el.style.color = "";
           continue;
         }
 
@@ -124,26 +108,6 @@ export function InteractiveKineticWordmark({
         const liftY = -12 * current;
         const scaleY = 1 + 0.045 * current;
         el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scaleY(${scaleY.toFixed(4)})`;
-
-        // Rich, cohesive tonal shift matching light or dark theme.
-        const base = isDark ? DARK_BASE_RGB : LIGHT_BASE_RGB;
-        const mid = isDark ? DARK_MID_RGB : LIGHT_MID_RGB;
-        const peak = isDark ? DARK_PEAK_RGB : LIGHT_PEAK_RGB;
-        let r: number;
-        let g: number;
-        let b: number;
-        if (current < 0.5) {
-          const t = current * 2;
-          r = Math.round(base[0] + (mid[0] - base[0]) * t);
-          g = Math.round(base[1] + (mid[1] - base[1]) * t);
-          b = Math.round(base[2] + (mid[2] - base[2]) * t);
-        } else {
-          const t = (current - 0.5) * 2;
-          r = Math.round(mid[0] + (peak[0] - mid[0]) * t);
-          g = Math.round(mid[1] + (peak[1] - mid[1]) * t);
-          b = Math.round(mid[2] + (peak[2] - mid[2]) * t);
-        }
-        el.style.color = `rgb(${r}, ${g}, ${b})`;
       }
 
       if (!anyActive && targetStrength === 0 && strength < 0.001) {
@@ -229,7 +193,6 @@ export function InteractiveKineticWordmark({
 
     return () => {
       active = false;
-      unsubscribeTheme();
       listeners?.abort();
       resizeObserver?.disconnect();
       preference.removeEventListener("change", setup);

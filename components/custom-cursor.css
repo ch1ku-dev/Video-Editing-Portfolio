@@ -13,11 +13,11 @@
 
 .cc-follower-ring {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 6px;
+  height: 6px;
   border-radius: 9999px;
-  border: 1.25px solid rgba(75, 91, 176, 0.36);
-  background: transparent;
+  border: 0;
+  background: rgba(75, 91, 176, 0.52);
   pointer-events: none;
 }
 
@@ -31,7 +31,7 @@
   }
 }
 
-/* Dark Mode (Espresso Onyx) subtle warm lerp ring */
+/* Dark Mode (Espresso Onyx) subtle warm lerp dot */
 [data-theme="dark"] .cc-follower-ring {
-  border-color: rgba(189, 147, 104, 0.4);
+  background: rgba(200, 151, 101, 0.55);
 }

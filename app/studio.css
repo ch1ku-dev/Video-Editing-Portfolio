@@ -1082,54 +1082,34 @@ html[data-theme="dark"] ::selection {
   color: var(--heading-gradient-start);
 }
 
-@media screen and (not (forced-colors: active)) {
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    :is(
-      .studio-hero-title,
-      .featured-title,
-      .work-title,
-      .editorial-title,
-      .studio-footer-call h2
-    ) em {
-      /* Give the italic glyphs room to overhang without changing text spacing. */
-      margin-inline: -0.08em;
-      padding-inline: 0.08em;
-      background-image: linear-gradient(
-        to right,
-        var(--heading-gradient-start) 18%,
-        66%,
-        var(--heading-gradient-end)
-      );
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .editorial-title em {
-      /* Fit the gradient to the word while keeping the existing line break. */
-      inline-size: fit-content;
-    }
-  }
+:is(
+  .studio-hero-title,
+  .featured-title,
+  .work-title,
+  .editorial-title,
+  .studio-footer-call h2
+) em {
+  /* Give the italic glyphs room to overhang without changing text spacing. */
+  margin-inline: -0.08em;
+  padding-inline: 0.08em;
+  color: var(--heading-gradient-end);
 }
 
-@media screen and (not (forced-colors: active)) {
-  @supports (background-clip: text) or (-webkit-background-clip: text) {
-    [data-theme="dark"]
-      :is(
-        .studio-hero-title,
-        .featured-title,
-        .work-title,
-        .editorial-title,
-        .studio-footer-call h2,
-        .grading-title
-      )
-      em {
-      background-image: linear-gradient(120deg, #bd9368 10%, #d5b288 88%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-  }
+.editorial-title em {
+  inline-size: fit-content;
+}
+
+[data-theme="dark"]
+  :is(
+    .studio-hero-title,
+    .featured-title,
+    .work-title,
+    .editorial-title,
+    .studio-footer-call h2,
+    .grading-title
+  )
+  em {
+  color: #bd9368;
 }
 
 .work-index-scroll {
