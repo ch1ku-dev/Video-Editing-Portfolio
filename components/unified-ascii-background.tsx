@@ -162,6 +162,7 @@ export function UnifiedAsciiBackground() {
     const activeRipples = new Map<number, number>(); // cellKey -> age (seconds)
     const ATTRACT_LIFETIME_MS = 3200;
     const ATTRACT_ORBIT_RADIUS = 45;
+    const MAX_ATTRACT_RADIUS = 280;
     const MAX_ATTRACT_TARGETS = 3;
     const attractTargets: Array<{ x: number; y: number; createdAt: number }> = [];
 
@@ -465,58 +466,78 @@ export function UnifiedAsciiBackground() {
             attractTargets.shift();
           }
 
-          const activeTarget =
-            attractTargets.length > 0
-              ? attractTargets[attractTargets.length - 1]
-              : null;
-          const targetStrength = activeTarget
-            ? Math.pow(
-                Math.max(
-                  0,
-                  1 - (nowMs - activeTarget.createdAt) / ATTRACT_LIFETIME_MS,
-                ),
-                1.8,
-              )
-            : 0;
-
           const pad = 160;
           for (let i = 0; i < creatures.length; i++) {
             const c = creatures[i];
-            const wander =
-              Math.sin(simTime * 0.28 + c.turnOffset) * 0.26 +
-              Math.sin(simTime * 0.13 + c.turnOffset * 2.1) * 0.14;
-            c.angle += wander * dt * (1 - targetStrength * 0.45);
 
-            let speedMult = 1;
-            if (activeTarget && targetStrength > 0.005) {
-              const rx = activeTarget.x - c.x;
-              const ry = activeTarget.y - c.y;
+            // Pick the nearest active ripple within MAX_ATTRACT_RADIUS for this specific fish.
+            let nearestTarget: { x: number; y: number; createdAt: number } | null = null;
+            let nearestDist = Infinity;
+            let nearestDx = 0;
+            let nearestDy = 0;
+            for (let tIdx = 0; tIdx < attractTargets.length; tIdx++) {
+              const candidate = attractTargets[tIdx];
+              const rx = candidate.x - c.x;
+              const ry = candidate.y - c.y;
               const rDist = Math.hypot(rx, ry);
-              if (rDist > 0.5) {
-                const toAngle = Math.atan2(ry, rx);
-                // Smoothly blend radial pull into gentle tangential orbit within ~45px to prevent jitter.
-                const orbitDir = i % 2 === 0 ? 1 : -1;
-                const tangentAngle = toAngle + (Math.PI / 2) * orbitDir;
-                const orbitBlend = Math.max(
-                  0,
-                  Math.min(1, 1 - (rDist - ATTRACT_ORBIT_RADIUS * 0.55) / ATTRACT_ORBIT_RADIUS),
-                );
-                const desiredAngle =
-                  toAngle + normalizeAngle(tangentAngle - toAngle) * orbitBlend;
-                const diff = normalizeAngle(desiredAngle - c.angle);
-                const maxTurn = 2.1 * dt;
-                const turnStep = Math.max(
-                  -maxTurn,
-                  Math.min(maxTurn, diff * 1.9 * dt),
-                );
-                c.angle += turnStep * targetStrength;
-
-                const approachFactor = Math.min(1, rDist / 160);
-                speedMult = 1 + 0.25 * targetStrength * (0.35 + 0.65 * approachFactor);
+              if (rDist <= MAX_ATTRACT_RADIUS && rDist < nearestDist) {
+                nearestTarget = candidate;
+                nearestDist = rDist;
+                nearestDx = rx;
+                nearestDy = ry;
               }
             }
 
-            if (pointer.active && targetStrength < 0.15) {
+            let effectiveStrength = 0;
+            if (nearestTarget) {
+              const timeStrength = Math.pow(
+                Math.max(
+                  0,
+                  1 - (nowMs - nearestTarget.createdAt) / ATTRACT_LIFETIME_MS,
+                ),
+                1.8,
+              );
+              const proximityWeight = Math.pow(
+                1 - nearestDist / MAX_ATTRACT_RADIUS,
+                1.6,
+              );
+              effectiveStrength = timeStrength * proximityWeight;
+            }
+
+            const wander =
+              Math.sin(simTime * 0.28 + c.turnOffset) * 0.26 +
+              Math.sin(simTime * 0.13 + c.turnOffset * 2.1) * 0.14;
+            c.angle += wander * dt * (1 - effectiveStrength * 0.45);
+
+            let speedMult = 1;
+            if (nearestTarget && effectiveStrength > 0.005 && nearestDist > 0.5) {
+              const toAngle = Math.atan2(nearestDy, nearestDx);
+              // Smoothly blend radial pull into gentle tangential orbit within ~45px to prevent jitter.
+              const orbitDir = i % 2 === 0 ? 1 : -1;
+              const tangentAngle = toAngle + (Math.PI / 2) * orbitDir;
+              const orbitBlend = Math.max(
+                0,
+                Math.min(
+                  1,
+                  1 - (nearestDist - ATTRACT_ORBIT_RADIUS * 0.55) / ATTRACT_ORBIT_RADIUS,
+                ),
+              );
+              const desiredAngle =
+                toAngle + normalizeAngle(tangentAngle - toAngle) * orbitBlend;
+              const diff = normalizeAngle(desiredAngle - c.angle);
+              const maxTurn = 2.1 * dt;
+              const turnStep = Math.max(
+                -maxTurn,
+                Math.min(maxTurn, diff * 1.9 * dt),
+              );
+              c.angle += turnStep * effectiveStrength;
+
+              const approachFactor = Math.min(1, nearestDist / 160);
+              speedMult =
+                1 + 0.25 * effectiveStrength * (0.35 + 0.65 * approachFactor);
+            }
+
+            if (pointer.active && effectiveStrength < 0.15) {
               const dx = c.x - pointer.x;
               const dy = c.y - pointer.y;
               const dist = Math.hypot(dx, dy);
