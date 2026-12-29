@@ -54,7 +54,7 @@ export const projects: readonly Project[] = [
     description:
       "A talking-head edit focused on clear communication, readable captions, pacing, and storytelling.",
     order: 1,
-    homeFeaturedOrder: 3,
+    homeFeaturedOrder: 2,
   },
   {
     id: "short-02",
@@ -70,7 +70,7 @@ export const projects: readonly Project[] = [
     description:
       "A talking-head edit focused on growth mindset and problem solving, with kinetic captions, visual callouts, and clean pacing.",
     order: 2,
-    homeFeaturedOrder: 4,
+    homeFeaturedOrder: 3,
   },
   {
     id: "short-03",
@@ -86,23 +86,7 @@ export const projects: readonly Project[] = [
     description:
       "A high-contrast studio talking-head edit built around a strong opening hook, bold captions, and punchy short-form pacing.",
     order: 3,
-    homeFeaturedOrder: 5,
-  },
-  {
-    id: "motion-01",
-    title: "FLOW — SaaS Motion Design",
-    category: "Motion Graphics",
-    videoSrc: "/videos/motion-01.mp4",
-    posterSrc: "/images/motion-01.webp",
-    posterAlt: "A dark purple FLOW dashboard with a circular time tracker.",
-    type: "Personal Concept Project",
-    role: "Motion Design · Brand Animation",
-    // Add software only after confirming it was used on this project.
-    software: [],
-    description:
-      "A fictional SaaS brand exploring typography, fluid transitions, and product-focused motion.",
-    order: 2,
-    homeFeaturedOrder: 2,
+    homeFeaturedOrder: 4,
   },
 ];
 

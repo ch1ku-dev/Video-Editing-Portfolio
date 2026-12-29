@@ -24,6 +24,11 @@ export function FeaturedProjects() {
 
   if (!featured.length && !comparisons.length) return null;
 
+  const flagship = featured.find((item) => item.featured);
+  const rest = flagship
+    ? featured.filter((item) => item.id !== flagship.id)
+    : featured;
+
   return (
     <section
       id="featured-projects"
@@ -56,7 +61,20 @@ export function FeaturedProjects() {
                 </Link>
               </div>
             </header>
-            <MotionGallery projects={featured} />
+            {flagship ? (
+              <div className="featured-showcase-stack">
+                <div className="featured-lead">
+                  <MotionGallery projects={[flagship]} />
+                </div>
+                {rest.length > 0 && (
+                  <div className="featured-trio">
+                    <MotionGallery projects={rest} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <MotionGallery projects={featured} />
+            )}
           </>
         )}
 
