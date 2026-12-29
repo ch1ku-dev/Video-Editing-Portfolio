@@ -38,7 +38,10 @@ export function SiteFooter() {
             </div>
             <div className="footer-colophon">
               <p className="footer-craft-stamp">
-                100% human-edited &amp; animated frame-by-frame — zero AI slop.
+                <span className="footer-craft-icon" aria-hidden="true">
+                  ✦
+                </span>
+                <span>100% Human-Edited &amp; Animated — Zero AI Slop</span>
               </p>
               <p className="footer-copyright">
                 © 2026 Soumen Mandal. All rights reserved.

@@ -260,16 +260,32 @@
 
 .footer-colophon {
   display: grid;
-  gap: 6px;
+  justify-items: start;
+  gap: 0;
 }
 
 .footer-craft-stamp {
-  margin: 0;
-  color: var(--secondary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin: 12px 0 14px;
+  padding: 6px 12px;
+  border: 1px solid rgba(74, 86, 126, 0.22);
+  border-radius: 999px;
+  background: rgba(74, 86, 126, 0.08);
+  color: #3a456b;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.footer-craft-icon {
+  flex: 0 0 auto;
+  color: #4a567e;
+  font-size: 11px;
+  line-height: 1;
 }
 
 .footer-copyright {
@@ -400,6 +416,16 @@
 
 [data-theme="dark"] .footer-brand-name {
   color: #ddd9cf;
+}
+
+[data-theme="dark"] .footer-craft-stamp {
+  border-color: rgba(181, 138, 92, 0.26);
+  background: rgba(181, 138, 92, 0.1);
+  color: #ddd9cf;
+}
+
+[data-theme="dark"] .footer-craft-icon {
+  color: #c89765;
 }
 
 [data-theme="dark"] .footer-email-btn:hover,

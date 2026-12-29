@@ -862,40 +862,53 @@ html[data-theme="dark"] ::selection {
 .hero-craft-stamp {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: #5e6578;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 11px;
+  border: 1px solid rgba(74, 86, 126, 0.22);
+  border-radius: 999px;
+  background: rgba(74, 86, 126, 0.08);
+  color: #3a456b;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .hero-craft-stamp::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #5c678e;
+  background: #4a567e;
   flex-shrink: 0;
 }
 
 [data-theme="dark"] .hero-craft-stamp {
-  color: #a39c90;
+  border-color: rgba(181, 138, 92, 0.26);
+  background: rgba(181, 138, 92, 0.1);
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .hero-craft-stamp::before {
-  background: #bd9368;
+  background: #c89765;
 }
 
 .work-craft-note {
   margin-top: 14px;
   max-width: 58ch;
-  color: var(--muted);
-  font-size: clamp(13px, 1.1vw, 15px);
-  line-height: 1.5;
+  color: #3a456b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.55;
   text-wrap: pretty;
+}
+
+[data-theme="dark"] .work-craft-note {
+  color: #ddd9cf;
 }
 
 .studio-hero-meta a {
@@ -1470,10 +1483,10 @@ html[data-theme="dark"] ::selection {
   }
   .hero-craft-stamp {
     order: 3;
-    flex-basis: 100%;
+    max-width: 100%;
     white-space: normal;
-    font-size: 9.5px;
-    letter-spacing: 0.1em;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
   }
 }
 
