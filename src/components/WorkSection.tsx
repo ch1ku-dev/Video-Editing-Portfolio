@@ -69,6 +69,9 @@ export function WorkSection() {
             <h1 id="work-title" className="work-title">
               Work in <em>motion.</em>
             </h1>
+            <p className="work-craft-note">
+              Every cut, keyframe, and sound pass built by hand — zero AI slop.
+            </p>
           </div>
           <WorkCategoryBar items={categoryItems} />
         </header>

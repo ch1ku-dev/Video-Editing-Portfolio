@@ -71,6 +71,9 @@ export function Hero() {
           <span className="availability">
             <span aria-hidden="true" /> Available for projects
           </span>
+          <span className="hero-craft-stamp">
+            100% Human-Crafted · Zero AI Slop
+          </span>
           <NleScrollTimecode />
         </div>
       </PageMotion>

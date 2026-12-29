@@ -258,6 +258,20 @@
   color: #2b3a8c;
 }
 
+.footer-colophon {
+  display: grid;
+  gap: 6px;
+}
+
+.footer-craft-stamp {
+  margin: 0;
+  color: var(--secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
 .footer-copyright {
   margin: 0;
   color: var(--text-muted);

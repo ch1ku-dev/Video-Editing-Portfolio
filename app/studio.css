@@ -818,10 +818,11 @@ html[data-theme="dark"] ::selection {
 
 .studio-hero-meta {
   position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 10px 22px;
   padding-top: 16px;
   margin-top: clamp(32px, 7.5svh, 75px);
   border-top: 1px solid var(--stroke-subtle);
@@ -829,6 +830,45 @@ html[data-theme="dark"] ::selection {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.13em;
+}
+
+.hero-craft-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-craft-stamp::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #2b3a8c;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .hero-craft-stamp {
+  color: #a39c90;
+}
+
+[data-theme="dark"] .hero-craft-stamp::before {
+  background: #c89765;
+}
+
+.work-craft-note {
+  margin-top: 14px;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: clamp(13px, 1.1vw, 15px);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .studio-hero-meta a {
@@ -1377,12 +1417,19 @@ html[data-theme="dark"] ::selection {
     aspect-ratio: 1.58 / 1;
   }
   .studio-hero-meta {
-    grid-template-columns: 1fr auto;
     margin-top: 24px;
+    gap: 8px 14px;
     letter-spacing: 0.085em;
   }
   .studio-hero-meta .availability {
     display: none;
+  }
+  .hero-craft-stamp {
+    order: 3;
+    flex-basis: 100%;
+    white-space: normal;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
   }
 }
 

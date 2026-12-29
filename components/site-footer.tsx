@@ -36,9 +36,14 @@ export function SiteFooter() {
               <p className="footer-brand-name">Soumen.</p>
               <p className="footer-brand-role">Video Editor · Motion Designer</p>
             </div>
-            <p className="footer-copyright">
-              © 2026 Soumen Mandal. All rights reserved.
-            </p>
+            <div className="footer-colophon">
+              <p className="footer-craft-stamp">
+                100% human-edited &amp; animated frame-by-frame — zero AI slop.
+              </p>
+              <p className="footer-copyright">
+                © 2026 Soumen Mandal. All rights reserved.
+              </p>
+            </div>
           </div>
 
           <div className="footer-meta-cell">
