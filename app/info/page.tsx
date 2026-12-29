@@ -82,7 +82,11 @@ export default function InfoPage() {
             {software.map(({ icon, name }) => (
               <li key={name} className="info-tool">
                 <Image
-                  className="info-tool-icon"
+                  className={
+                    name === "DaVinci Resolve"
+                      ? "info-tool-icon info-tool-icon-resolve"
+                      : "info-tool-icon"
+                  }
                   src={icon}
                   alt=""
                   width={36}

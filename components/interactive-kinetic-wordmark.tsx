@@ -1,13 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readDomTheme, subscribeToTheme } from "./theme";
 
 const INTERACTIVE_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-const BASE_RGB = [43, 58, 140] as const; // #2B3A8C
-const MID_RGB = [63, 70, 200] as const; // #3F46C8
-const PEAK_RGB = [82, 92, 235] as const; // #525CEB
+const LIGHT_BASE_RGB = [43, 58, 140] as const; // #2B3A8C
+const LIGHT_MID_RGB = [63, 70, 200] as const; // #3F46C8
+const LIGHT_PEAK_RGB = [82, 92, 235] as const; // #525CEB
+
+const DARK_BASE_RGB = [124, 140, 255] as const; // #7C8CFF
+const DARK_MID_RGB = [155, 168, 255] as const; // #9BA8FF
+const DARK_PEAK_RGB = [238, 241, 250] as const; // #EEF1FA
 const FALLOFF_RADIUS = 230;
 const DAMPING_LERP = 0.075;
 
@@ -29,6 +34,12 @@ export function InteractiveKineticWordmark({
     if (!container) return;
 
     const preference = window.matchMedia(INTERACTIVE_QUERY);
+
+    let isDark = readDomTheme() === "dark";
+    const unsubscribeTheme = subscribeToTheme((nextTheme) => {
+      isDark = nextTheme === "dark";
+      clearStyles();
+    });
 
     let centers: number[] = [];
     let letterInfluences: number[] = [];
@@ -114,20 +125,23 @@ export function InteractiveKineticWordmark({
         const scaleY = 1 + 0.045 * current;
         el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scaleY(${scaleY.toFixed(4)})`;
 
-        // Rich, cohesive tonal shift: #2B3A8C -> #3F46C8 -> #525CEB (no harsh white slice).
+        // Rich, cohesive tonal shift matching light or dark theme.
+        const base = isDark ? DARK_BASE_RGB : LIGHT_BASE_RGB;
+        const mid = isDark ? DARK_MID_RGB : LIGHT_MID_RGB;
+        const peak = isDark ? DARK_PEAK_RGB : LIGHT_PEAK_RGB;
         let r: number;
         let g: number;
         let b: number;
         if (current < 0.5) {
           const t = current * 2;
-          r = Math.round(BASE_RGB[0] + (MID_RGB[0] - BASE_RGB[0]) * t);
-          g = Math.round(BASE_RGB[1] + (MID_RGB[1] - BASE_RGB[1]) * t);
-          b = Math.round(BASE_RGB[2] + (MID_RGB[2] - BASE_RGB[2]) * t);
+          r = Math.round(base[0] + (mid[0] - base[0]) * t);
+          g = Math.round(base[1] + (mid[1] - base[1]) * t);
+          b = Math.round(base[2] + (mid[2] - base[2]) * t);
         } else {
           const t = (current - 0.5) * 2;
-          r = Math.round(MID_RGB[0] + (PEAK_RGB[0] - MID_RGB[0]) * t);
-          g = Math.round(MID_RGB[1] + (PEAK_RGB[1] - MID_RGB[1]) * t);
-          b = Math.round(MID_RGB[2] + (PEAK_RGB[2] - MID_RGB[2]) * t);
+          r = Math.round(mid[0] + (peak[0] - mid[0]) * t);
+          g = Math.round(mid[1] + (peak[1] - mid[1]) * t);
+          b = Math.round(mid[2] + (peak[2] - mid[2]) * t);
         }
         el.style.color = `rgb(${r}, ${g}, ${b})`;
       }
@@ -215,6 +229,7 @@ export function InteractiveKineticWordmark({
 
     return () => {
       active = false;
+      unsubscribeTheme();
       listeners?.abort();
       resizeObserver?.disconnect();
       preference.removeEventListener("change", setup);

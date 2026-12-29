@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { NoiseOverlay } from "@/components/noise-overlay";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteIntro } from "@/components/site-intro";
+import { THEME_INIT_SCRIPT } from "@/components/theme-config";
 import { UnifiedAsciiBackground } from "@/components/unified-ascii-background";
 import "./globals.css";
 import "./portfolio.css";
@@ -44,7 +45,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script
+          id="sm-theme-init"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
+      </head>
       <body
         className={`min-h-full flex flex-col ${clashDisplay.variable} ${instrumentSerif.variable} ${generalSans.variable}`}
       >

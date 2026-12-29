@@ -408,3 +408,134 @@
     width: 100%;
   }
 }
+
+/* Dark Mode (Obsidian-Indigo) /hire Page */
+[data-theme="dark"] .hire-arch-grid {
+  border-top-color: rgba(139, 156, 255, 0.14);
+}
+
+[data-theme="dark"] .hire-reg-tick {
+  background: #7c8cff;
+}
+
+[data-theme="dark"] .hire-col-left {
+  border-right-color: rgba(139, 156, 255, 0.14);
+}
+
+[data-theme="dark"] .hire-status-line {
+  color: #9ba4c0;
+}
+
+[data-theme="dark"] .hire-display-title {
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .hire-display-title em {
+  color: #7c8cff;
+}
+
+[data-theme="dark"] .hire-lead {
+  color: #9ba4c0;
+}
+
+[data-theme="dark"] .hire-direct-block {
+  border-top-color: rgba(139, 156, 255, 0.14);
+}
+
+[data-theme="dark"] .hire-direct-label,
+[data-theme="dark"] .hire-field-label {
+  color: #646e8c;
+}
+
+[data-theme="dark"] .hire-email-link {
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .hire-email-link:hover {
+  color: #7c8cff;
+  border-bottom-color: #7c8cff;
+}
+
+[data-theme="dark"] .hire-email-copy-btn {
+  border-color: rgba(139, 156, 255, 0.18);
+  background: rgba(18, 22, 36, 0.78);
+  color: #9ba4c0;
+}
+
+[data-theme="dark"] .hire-email-copy-btn:hover {
+  border-color: rgba(139, 156, 255, 0.42);
+  background: rgba(30, 36, 58, 0.92);
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .hire-email-copy-btn[data-copied="true"] {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: rgba(6, 78, 59, 0.42);
+  color: #34d399;
+}
+
+[data-theme="dark"] .hire-pill {
+  border-color: rgba(139, 156, 255, 0.18);
+  background: rgba(18, 22, 36, 0.78);
+  color: #9ba4c0;
+}
+
+[data-theme="dark"] .hire-pill:hover {
+  border-color: rgba(139, 156, 255, 0.4);
+  background: rgba(30, 36, 58, 0.92);
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .hire-pill[data-active="true"] {
+  border-color: #7c8cff;
+  background: rgba(91, 110, 245, 0.24);
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .hire-pill:focus-visible {
+  outline-color: #7c8cff;
+}
+
+[data-theme="dark"] .hire-input-wrap {
+  border-bottom-color: rgba(139, 156, 255, 0.2);
+}
+
+[data-theme="dark"] .hire-input-wrap::after {
+  background: #7c8cff;
+}
+
+[data-theme="dark"] .hire-underline-field :is(input, textarea) {
+  color: #eef1fa;
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .hire-underline-field input::placeholder,
+[data-theme="dark"] .hire-underline-field textarea::placeholder {
+  color: #646e8c;
+}
+
+[data-theme="dark"] .hire-btn-primary {
+  background: #5b6ef5;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(91, 110, 245, 0.34);
+}
+
+[data-theme="dark"] .hire-btn-primary:hover:not(:disabled) {
+  background: #6e7fff;
+  box-shadow: 0 10px 26px rgba(91, 110, 245, 0.46);
+}
+
+[data-theme="dark"] .hire-status-sent {
+  color: #34d399;
+}
+
+[data-theme="dark"] .hire-status-error {
+  color: #f87171;
+}
+
+@media (max-width: 860px) {
+  [data-theme="dark"] .hire-col-left {
+    border-right: 0;
+    border-bottom-color: rgba(139, 156, 255, 0.14);
+  }
+}

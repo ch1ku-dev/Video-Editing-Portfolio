@@ -9,12 +9,14 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import gsap from "gsap";
+import { Moon, Sun } from "lucide-react";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { playEntrance, useServerRenderedMount } from "./entrance-motion";
 import { LiquidGlassNavFilter } from "./liquid-glass-nav-filter";
 import { getPendingIntroExit } from "./site-intro";
+import { toggleDomTheme } from "./theme";
 
 const satoshi = localFont({
   src: "../public/fonts/Satoshi-Bold.woff2",
@@ -282,6 +284,19 @@ export function Navbar() {
               </Link>
             ))}
           </div>
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label="Toggle color theme"
+            onClick={() => toggleDomTheme()}
+          >
+            <span className="theme-toggle-icon theme-toggle-sun" aria-hidden="true">
+              <Sun size={15} strokeWidth={1.85} />
+            </span>
+            <span className="theme-toggle-icon theme-toggle-moon" aria-hidden="true">
+              <Moon size={15} strokeWidth={1.85} />
+            </span>
+          </button>
           <Link
             href={hireLink.href}
             className="nav-cta desktop-cta"
@@ -326,6 +341,22 @@ export function Navbar() {
             {link.label}
           </Link>
         ))}
+        <button
+          type="button"
+          className="mobile-theme-toggle"
+          aria-label="Toggle color theme"
+          onClick={() => toggleDomTheme()}
+        >
+          <span>Theme</span>
+          <span className="mobile-theme-glyph" aria-hidden="true">
+            <span className="theme-toggle-icon theme-toggle-sun">
+              <Sun size={15} strokeWidth={1.85} />
+            </span>
+            <span className="theme-toggle-icon theme-toggle-moon">
+              <Moon size={15} strokeWidth={1.85} />
+            </span>
+          </span>
+        </button>
       </nav>
     </header>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readDomTheme, subscribeToTheme } from "./theme";
 
 const HOVER_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
@@ -327,11 +328,33 @@ export function LiquidHeroName() {
       );
     };
 
+    const applyGradPalette = (dark: boolean) => {
+      const stops = grad.querySelectorAll("stop");
+      if (stops.length < 4) return;
+      if (dark) {
+        stops[0].setAttribute("stop-color", "#4F5FE8");
+        stops[1].setAttribute("stop-color", "#7C8CFF");
+        stops[2].setAttribute("stop-color", "#A5B4FC");
+        stops[3].setAttribute("stop-color", "#EEF1FA");
+      } else {
+        stops[0].setAttribute("stop-color", "#172554");
+        stops[1].setAttribute("stop-color", "#4338CA");
+        stops[2].setAttribute("stop-color", "#6366F1");
+        stops[3].setAttribute("stop-color", "#E0E7FF");
+      }
+    };
+
+    applyGradPalette(readDomTheme() === "dark");
+    const unsubscribeTheme = subscribeToTheme((nextTheme) => {
+      applyGradPalette(nextTheme === "dark");
+    });
+
     setup();
     preference.addEventListener("change", setup);
 
     return () => {
       active = false;
+      unsubscribeTheme();
       listeners?.abort();
       resizeObserver?.disconnect();
       preference.removeEventListener("change", setup);
@@ -345,7 +368,7 @@ export function LiquidHeroName() {
       data-title-enter
       style={{
         position: "relative",
-        color: "#2B3A8C",
+        color: "var(--hero-name-color, #2B3A8C)",
       }}
     >
       Soumen

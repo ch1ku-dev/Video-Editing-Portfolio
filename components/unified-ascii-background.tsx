@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { readDomTheme, subscribeToTheme } from "./theme";
 
 const CELL = 10;
 const RIPPLE_LIFE = 0.28; // ~280ms smooth decay back to quiet matrix dots.
@@ -15,7 +16,7 @@ type Palette = {
   glyph: string;
 };
 
-const PALETTES: readonly Palette[] = [
+const LIGHT_PALETTES: readonly Palette[] = [
   // 0: Deep indigo koi
   { tile: "rgba(43, 58, 140, ", glyph: "rgba(28, 39, 108, " },
   // 1: Muted bronze / taupe-ochre koi (warm contrast)
@@ -24,6 +25,17 @@ const PALETTES: readonly Palette[] = [
   { tile: "rgba(91, 107, 192, ", glyph: "rgba(56, 70, 148, " },
   // 3: Soft cool slate koi
   { tile: "rgba(124, 141, 181, ", glyph: "rgba(74, 94, 142, " },
+];
+
+const DARK_PALETTES: readonly Palette[] = [
+  // 0: Luminous periwinkle koi
+  { tile: "rgba(124, 140, 255, ", glyph: "rgba(139, 156, 255, " },
+  // 1: Soft slate-indigo koi
+  { tile: "rgba(139, 156, 255, ", glyph: "rgba(124, 140, 255, " },
+  // 2: Luminous lavender-indigo hammerhead
+  { tile: "rgba(112, 130, 235, ", glyph: "rgba(155, 168, 255, " },
+  // 3: Quiet periwinkle-slate koi
+  { tile: "rgba(100, 116, 180, ", glyph: "rgba(139, 156, 255, " },
 ];
 
 interface Creature {
@@ -133,9 +145,16 @@ export function UnifiedAsciiBackground() {
     let tabVisible = !document.hidden;
 
     // Smooth opacity multiplier: 1.0 on /hire, 0.42 subtle watermark elsewhere.
+    let isDark = readDomTheme() === "dark";
     const isCalmStatic = () => reducedMotion.matches || !finePointer.matches;
     const getTargetKoiAlpha = () =>
-      isCalmStatic() ? 0 : isHireRef.current ? 1 : WATERMARK_KOI_ALPHA;
+      isCalmStatic()
+        ? 0
+        : isHireRef.current
+          ? 1
+          : isDark
+            ? 0.72
+            : WATERMARK_KOI_ALPHA;
     let koiAlpha = getTargetKoiAlpha();
 
     let creatures: Creature[] = [];
@@ -154,10 +173,12 @@ export function UnifiedAsciiBackground() {
       if (!dotCtx) return;
 
       dotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dotCtx.fillStyle = "#F6F6FC";
+      dotCtx.fillStyle = isDark ? "#0B0D14" : "#F6F6FC";
       dotCtx.fillRect(0, 0, width, height);
 
-      dotCtx.fillStyle = "rgba(43, 58, 140, 0.085)";
+      dotCtx.fillStyle = isDark
+        ? "rgba(139, 156, 255, 0.095)"
+        : "rgba(43, 58, 140, 0.085)";
       dotCtx.font =
         "500 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
       dotCtx.textAlign = "center";
@@ -535,7 +556,9 @@ export function UnifiedAsciiBackground() {
           const gy = Math.floor(key / cols);
           const char =
             t < 0.32 ? "+" : t < 0.68 ? ":" : "·";
-          ctx.fillStyle = `rgba(79, 70, 229, ${(0.22 * fade).toFixed(3)})`;
+          ctx.fillStyle = isDark
+            ? `rgba(124, 140, 255, ${(0.28 * fade).toFixed(3)})`
+            : `rgba(79, 70, 229, ${(0.22 * fade).toFixed(3)})`;
           ctx.fillText(char, gx * CELL + CELL / 2, gy * CELL + CELL / 2);
         });
       }
@@ -557,6 +580,8 @@ export function UnifiedAsciiBackground() {
         creatureCtx.textAlign = "center";
         creatureCtx.textBaseline = "middle";
 
+        const palettes = isDark ? DARK_PALETTES : LIGHT_PALETTES;
+
         // Wake trail particles
         for (let i = 0; i < wakeParticles.length; i++) {
           const wp = wakeParticles[i];
@@ -564,8 +589,9 @@ export function UnifiedAsciiBackground() {
           const gx = Math.floor(wp.x / CELL);
           const gy = Math.floor(wp.y / CELL);
           if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) continue;
-          const pal = PALETTES[wp.paletteIndex];
-          creatureCtx.fillStyle = `${pal.glyph}${(fade * 0.42).toFixed(3)})`;
+          const pal = palettes[wp.paletteIndex];
+          const wakeScale = isDark ? 0.24 : 0.42;
+          creatureCtx.fillStyle = `${pal.glyph}${(fade * wakeScale).toFixed(3)})`;
           creatureCtx.fillText(
             RIPPLE_CHARS[wp.charIndex],
             gx * CELL + CELL / 2,
@@ -579,10 +605,14 @@ export function UnifiedAsciiBackground() {
           const gy = Math.floor(key / cols);
           const px = gx * CELL;
           const py = gy * CELL;
-          const pal = PALETTES[cellPalette.get(key) ?? 0];
+          const pal = palettes[cellPalette.get(key) ?? 0];
 
-          const tileAlpha = Math.min(0.4, 0.12 + density * 0.28);
-          const glyphAlpha = Math.min(0.92, 0.34 + density * 0.56);
+          const tileAlpha = isDark
+            ? Math.min(0.14, 0.03 + density * 0.1)
+            : Math.min(0.4, 0.12 + density * 0.28);
+          const glyphAlpha = isDark
+            ? Math.min(0.34, 0.18 + density * 0.16)
+            : Math.min(0.92, 0.34 + density * 0.56);
           const charIdx = Math.min(
             DENSITY_CHARS.length - 1,
             Math.max(0, Math.floor(density * DENSITY_CHARS.length)),
@@ -742,6 +772,14 @@ export function UnifiedAsciiBackground() {
       }
     };
 
+    const unsubscribeTheme = subscribeToTheme((nextTheme) => {
+      isDark = nextTheme === "dark";
+      koiAlpha = getTargetKoiAlpha();
+      bakeDotGrid();
+      drawScene(0);
+      if (!isCalmStatic()) ensureLoop();
+    });
+
     resize();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -757,6 +795,7 @@ export function UnifiedAsciiBackground() {
     return () => {
       active = false;
       kickRef.current = null;
+      unsubscribeTheme();
       stopLoop();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);

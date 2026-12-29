@@ -185,3 +185,43 @@
     cursor: auto !important;
   }
 }
+
+/* Dark Mode (Obsidian-Indigo) sharp luminous cursor */
+[data-theme="dark"] .cc-dot-inner {
+  background: #eef1fa;
+  box-shadow: 0 0 0 1.5px rgba(11, 13, 20, 0.9), 0 0 8px rgba(139, 156, 255, 0.55);
+}
+
+[data-theme="dark"] .cc-follower-shape {
+  border-color: rgba(139, 156, 255, 0.62);
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .cc-follower[data-state="link"] .cc-follower-shape {
+  background: rgba(124, 140, 255, 0.14);
+  border-color: #8b9cff;
+}
+
+[data-theme="dark"] .cc-follower[data-state="nav"] .cc-follower-shape {
+  background: rgba(139, 156, 255, 0.08);
+  border-color: rgba(139, 156, 255, 0.36);
+}
+
+[data-theme="dark"]
+  .cc-follower:is(
+    [data-state="SCRUB"],
+    [data-state="DRAG"],
+    [data-state="COPY"],
+    [data-state="COPIED"]
+  )
+  .cc-follower-shape {
+  background: rgba(18, 22, 36, 0.92);
+  border-color: rgba(139, 156, 255, 0.32);
+  color: #eef1fa;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+}
+
+[data-theme="dark"] .cc-follower[data-state="COPIED"] .cc-follower-shape {
+  border-color: rgba(52, 211, 153, 0.52);
+  color: #34d399;
+}

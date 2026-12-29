@@ -153,3 +153,14 @@
     transform: scaleX(1);
   }
 }
+
+[data-theme="dark"] .site-intro {
+  background:
+    radial-gradient(
+      ellipse 65% 55% at 50% 42%,
+      rgba(91, 110, 245, 0.16),
+      transparent 72%
+    ),
+    #0b0d14;
+  color: #eef1fa;
+}

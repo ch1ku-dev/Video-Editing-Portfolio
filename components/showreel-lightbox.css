@@ -353,3 +353,27 @@ html:has(.showreel-lightbox[open]) {
     animation: none;
   }
 }
+
+/* Dark Mode (Obsidian-Indigo) Lightbox */
+[data-theme="dark"] .showreel-lightbox::backdrop {
+  background: rgba(6, 8, 14, 0.84);
+}
+
+[data-theme="dark"] .showreel-lightbox-panel {
+  border-color: rgba(139, 156, 255, 0.22);
+  background: rgba(14, 18, 30, 0.96);
+  box-shadow:
+    0 36px 96px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(238, 241, 250, 0.08);
+}
+
+[data-theme="dark"] .showreel-lightbox-panel:fullscreen .showreel-lightbox-header,
+[data-theme="dark"] .showreel-lightbox-panel:fullscreen .showreel-lightbox-controls {
+  background: rgba(14, 18, 30, 0.94);
+}
+
+[data-theme="dark"] .showreel-lightbox-close:hover {
+  background: #5b6ef5;
+  border-color: #5b6ef5;
+  color: #ffffff;
+}

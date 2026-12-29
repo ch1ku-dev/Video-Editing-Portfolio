@@ -377,3 +377,35 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Dark Mode (Obsidian-Indigo) Info & Portfolio Surfaces */
+[data-theme="dark"] .info-tool-icon-resolve {
+  border: 1px solid rgba(139, 156, 255, 0.18);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="dark"] .identity-note {
+  border-color: rgba(139, 156, 255, 0.14);
+  background: rgba(18, 22, 36, 0.78);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+}
+
+[data-theme="dark"] .info-availability {
+  background: linear-gradient(
+    135deg,
+    rgba(24, 30, 52, 0.84),
+    rgba(16, 20, 34, 0.88)
+  );
+  border-color: rgba(139, 156, 255, 0.18);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="dark"] .hire-body {
+  border-color: rgba(139, 156, 255, 0.14);
+  background: rgba(18, 22, 36, 0.78);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+}
+
+[data-theme="dark"] .hire-fields :is(input, select, textarea) {
+  color-scheme: dark;
+}

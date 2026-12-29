@@ -352,3 +352,66 @@
     transition: none;
   }
 }
+
+/* Dark Mode (Obsidian-Indigo) Architectural Footer */
+[data-theme="dark"] .site-footer {
+  --grid-line: rgba(139, 156, 255, 0.14);
+  --grid-tick: #7c8cff;
+}
+
+[data-theme="dark"] .footer-arch-frame {
+  background: rgba(18, 22, 36, 0.46);
+}
+
+[data-theme="dark"] .footer-cta-heading {
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .footer-cta-heading em {
+  color: #7c8cff;
+}
+
+[data-theme="dark"] .footer-cta-orb {
+  border-color: rgba(139, 156, 255, 0.34);
+  background: rgba(24, 30, 48, 0.72);
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .footer-cta-orb:hover,
+[data-theme="dark"] .footer-cta-orb:focus-visible {
+  background: #5b6ef5;
+  border-color: #5b6ef5;
+  color: #ffffff;
+  box-shadow: 0 12px 32px rgba(91, 110, 245, 0.36);
+}
+
+[data-theme="dark"] .footer-brand-name {
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .footer-email-btn:hover,
+[data-theme="dark"] .footer-email-btn:focus-visible,
+[data-theme="dark"] .footer-email-btn:hover .footer-email-icon {
+  color: #7c8cff;
+}
+
+[data-theme="dark"] .footer-copied-badge {
+  background: #5b6ef5;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .footer-socials .footer-socialIcon {
+  background: rgba(24, 30, 48, 0.56);
+  color: #9ba4c0;
+}
+
+[data-theme="dark"] .footer-socials a.footer-socialIcon:is(:hover, :focus-visible) {
+  border-color: #7c8cff;
+  background: rgba(124, 140, 255, 0.16);
+  color: #eef1fa;
+}
+
+[data-theme="dark"] .kinetic-wordmark,
+[data-theme="dark"] .kinetic-wordmark-char {
+  color: #7c8cff;
+}
