@@ -149,7 +149,7 @@ export function UnifiedAsciiBackground() {
 
     // Smooth opacity multiplier: 1.0 on /hire, 0.42 subtle watermark elsewhere.
     let isDark = readDomTheme() === "dark";
-    const isCalmStatic = () => reducedMotion.matches || !finePointer.matches;
+    const isCalmStatic = () => reducedMotion.matches;
     const getTargetKoiAlpha = () =>
       isCalmStatic()
         ? 0
@@ -165,7 +165,7 @@ export function UnifiedAsciiBackground() {
     const activeRipples = new Map<number, number>(); // cellKey -> age (seconds)
     const ATTRACT_LIFETIME_MS = 3200;
     const ATTRACT_ORBIT_RADIUS = 45;
-    const MAX_ATTRACT_RADIUS = 320;
+    const getMaxAttractRadius = () => Math.min(320, width * 0.65);
     const MAX_ATTRACT_TARGETS = 3;
     const attractTargets = attractTargetsRef.current;
     attractTargets.length = 0;
@@ -202,10 +202,51 @@ export function UnifiedAsciiBackground() {
     };
 
     const seedCreatures = () => {
-      const compact = width < 700;
-      const baseScale = compact
-        ? 0.85
-        : Math.min(1.4, Math.max(1.1, width / 1080));
+      const compact = width < 768;
+      if (compact) {
+        const mobileScale = Math.min(0.92, Math.max(0.76, width / 460));
+        creatures = [
+          createCreature(
+            "koi",
+            0,
+            width * 0.72,
+            height * 0.2,
+            2.35,
+            34,
+            mobileScale * 1.05,
+            0.2,
+            2.45,
+            20,
+          ),
+          createCreature(
+            "koi",
+            1,
+            width * 0.22,
+            height * 0.56,
+            -0.65,
+            32,
+            mobileScale * 0.98,
+            2.2,
+            2.35,
+            19,
+          ),
+          createCreature(
+            "hammerhead",
+            2,
+            width * 0.78,
+            height * 0.78,
+            -2.4,
+            36,
+            mobileScale * 1.0,
+            1.3,
+            2.05,
+            22,
+          ),
+        ];
+        return;
+      }
+
+      const baseScale = Math.min(1.4, Math.max(1.1, width / 1080));
 
       creatures = [
         createCreature(
@@ -471,10 +512,11 @@ export function UnifiedAsciiBackground() {
           }
 
           const pad = 160;
+          const maxAttractRadius = getMaxAttractRadius();
           for (let i = 0; i < creatures.length; i++) {
             const c = creatures[i];
 
-            // Pick the nearest active ripple within MAX_ATTRACT_RADIUS (CSS viewport px = creature coords).
+            // Pick the nearest active ripple within maxAttractRadius (CSS viewport px = creature coords).
             let nearestTarget: { x: number; y: number; createdAt: number } | null = null;
             let nearestDist = Infinity;
             let nearestDx = 0;
@@ -484,7 +526,7 @@ export function UnifiedAsciiBackground() {
               const rx = candidate.x - c.x;
               const ry = candidate.y - c.y;
               const rDist = Math.hypot(rx, ry);
-              if (rDist <= MAX_ATTRACT_RADIUS && rDist < nearestDist) {
+              if (rDist <= maxAttractRadius && rDist < nearestDist) {
                 nearestTarget = candidate;
                 nearestDist = rDist;
                 nearestDx = rx;
@@ -499,7 +541,7 @@ export function UnifiedAsciiBackground() {
               const ageRatio = Math.min(1, age / ATTRACT_LIFETIME_MS);
               // Hold attraction strong while fish curves in, then release smoothly near 3.2s.
               timeFade = Math.max(0, 1 - Math.pow(ageRatio, 2.2));
-              proximity = Math.max(0, 1 - nearestDist / MAX_ATTRACT_RADIUS);
+              proximity = Math.max(0, 1 - nearestDist / maxAttractRadius);
             }
 
             // 1. Ambient wander first so ripple attraction overrides it cleanly without fighting.
@@ -597,7 +639,9 @@ export function UnifiedAsciiBackground() {
             }
 
             c.wakeTimer += dt;
-            if (c.wakeTimer > 0.14) {
+            const wakeInterval = width < 768 ? 0.22 : 0.14;
+            const maxWakeParticles = width < 768 ? 42 : 90;
+            if (c.wakeTimer > wakeInterval) {
               c.wakeTimer = 0;
               const tEnd = c.history[c.history.length - 1];
               wakeParticles.push({
@@ -608,7 +652,7 @@ export function UnifiedAsciiBackground() {
                 charIndex: Math.floor(Math.random() * RIPPLE_CHARS.length),
                 paletteIndex: c.paletteIndex,
               });
-              if (wakeParticles.length > 90) wakeParticles.shift();
+              if (wakeParticles.length > maxWakeParticles) wakeParticles.shift();
             }
           }
 

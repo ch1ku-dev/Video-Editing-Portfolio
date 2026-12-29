@@ -113,6 +113,8 @@ function MotionCard({
   onScrubStart,
   onScrubMove,
   onScrubEnd,
+  onTouchScrubDown,
+  onTouchScrubEnd,
   onOpen,
   onError,
 }: {
@@ -125,6 +127,8 @@ function MotionCard({
   onScrubStart: (event: PointerEvent<HTMLButtonElement>, src: string) => void;
   onScrubMove: (event: PointerEvent<HTMLButtonElement>) => void;
   onScrubEnd: (button?: HTMLButtonElement) => void;
+  onTouchScrubDown: (event: PointerEvent<HTMLButtonElement>, src: string) => void;
+  onTouchScrubEnd: (event: PointerEvent<HTMLButtonElement>) => void;
   onOpen: (button: HTMLButtonElement, item: GalleryItem) => void;
   onError: (video: HTMLVideoElement) => void;
 }) {
@@ -301,12 +305,23 @@ function MotionCard({
         onPointerEnter={
           previewSrc ? (event) => onScrubStart(event, previewSrc) : undefined
         }
+        onPointerDown={
+          previewSrc
+            ? (event) => onTouchScrubDown(event, previewSrc)
+            : undefined
+        }
         onPointerMove={previewSrc ? onScrubMove : undefined}
+        onPointerUp={previewSrc ? onTouchScrubEnd : undefined}
         onPointerLeave={
           previewSrc ? (event) => onScrubEnd(event.currentTarget) : undefined
         }
         onPointerCancel={
-          previewSrc ? (event) => onScrubEnd(event.currentTarget) : undefined
+          previewSrc
+            ? (event) => {
+                onTouchScrubEnd(event);
+                onScrubEnd(event.currentTarget);
+              }
+            : undefined
         }
         onClick={(event) => onOpen(event.currentTarget, item)}
       >
@@ -320,6 +335,16 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
   const [selected, setSelected] = useState<PlayableGalleryItem | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const modalOpen = useRef(false);
+  const touchTrack = useRef<{
+    id: number;
+    button: HTMLButtonElement;
+    src: string;
+    startX: number;
+    startY: number;
+    scrubbing: boolean;
+    cancelled: boolean;
+  } | null>(null);
+  const suppressNextClick = useRef(false);
   const activeScrub = useRef<{
     button: HTMLButtonElement;
     video: HTMLVideoElement;
@@ -398,23 +423,15 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
     };
   }, [stopScrub]);
 
-  const startScrub = useCallback(
-    (event: PointerEvent<HTMLButtonElement>, src: string) => {
-      if (
-        modalOpen.current ||
-        event.pointerType !== "mouse" ||
-        !window.matchMedia(hoverQuery).matches
-      ) {
-        return;
-      }
-      const button = event.currentTarget;
+  const beginScrubOnButton = useCallback(
+    (button: HTMLButtonElement, src: string, clientX: number) => {
       const video = button.querySelector<HTMLVideoElement>("video");
-      if (!video) return;
+      if (!video) return false;
 
       if (activeScrub.current?.button !== button) {
         stopScrub();
       } else {
-        return;
+        return true;
       }
 
       const tc = button.querySelector<HTMLElement>("[data-scrub-tc]");
@@ -422,7 +439,7 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
       const rect = button.getBoundingClientRect();
       const initialRatio = Math.max(
         0,
-        Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)),
+        Math.min(1, (clientX - rect.left) / Math.max(rect.width, 1)),
       );
 
       button.setAttribute("data-scrubbing", "");
@@ -466,12 +483,99 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
       };
       setGalleryPlaying(true);
       applyScrubFrame();
+      return true;
     },
     [applyScrubFrame, stopScrub],
   );
 
+  const startScrub = useCallback(
+    (event: PointerEvent<HTMLButtonElement>, src: string) => {
+      if (
+        modalOpen.current ||
+        event.pointerType !== "mouse" ||
+        !window.matchMedia(hoverQuery).matches
+      ) {
+        return;
+      }
+      beginScrubOnButton(event.currentTarget, src, event.clientX);
+    },
+    [beginScrubOnButton],
+  );
+
+  const handleTouchScrubDown = useCallback(
+    (event: PointerEvent<HTMLButtonElement>, src: string) => {
+      if (event.pointerType !== "touch" || modalOpen.current) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      suppressNextClick.current = false;
+      touchTrack.current = {
+        id: event.pointerId,
+        button: event.currentTarget,
+        src,
+        startX: event.clientX,
+        startY: event.clientY,
+        scrubbing: false,
+        cancelled: false,
+      };
+    },
+    [],
+  );
+
+  const handleTouchScrubEnd = useCallback(
+    (event: PointerEvent<HTMLButtonElement>) => {
+      if (event.pointerType !== "touch") return;
+      const track = touchTrack.current;
+      if (!track || track.id !== event.pointerId) return;
+      touchTrack.current = null;
+      if (track.scrubbing) {
+        stopScrub(track.button);
+      }
+    },
+    [stopScrub],
+  );
+
   const moveScrub = useCallback(
     (event: PointerEvent<HTMLButtonElement>) => {
+      if (event.pointerType === "touch") {
+        const track = touchTrack.current;
+        if (
+          !track ||
+          track.cancelled ||
+          track.id !== event.pointerId ||
+          track.button !== event.currentTarget
+        ) {
+          return;
+        }
+        const dx = Math.abs(event.clientX - track.startX);
+        const dy = Math.abs(event.clientY - track.startY);
+        if (!track.scrubbing) {
+          if (dy > 12 && dy > dx) {
+            track.cancelled = true;
+            return;
+          }
+          if (dx > 8 && dx > dy) {
+            track.scrubbing = true;
+            suppressNextClick.current = true;
+            if (!beginScrubOnButton(track.button, track.src, event.clientX)) {
+              track.cancelled = true;
+              return;
+            }
+          } else {
+            return;
+          }
+        }
+        const scrub = activeScrub.current;
+        if (!scrub || scrub.button !== track.button) return;
+        const rect = scrub.button.getBoundingClientRect();
+        scrub.ratio = Math.max(
+          0,
+          Math.min(1, (event.clientX - rect.left) / Math.max(rect.width, 1)),
+        );
+        if (!scrub.rafId) {
+          scrub.rafId = window.requestAnimationFrame(applyScrubFrame);
+        }
+        return;
+      }
+
       const scrub = activeScrub.current;
       if (!scrub || scrub.button !== event.currentTarget) return;
       if (event.pointerType !== "mouse") return;
@@ -484,14 +588,20 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
         scrub.rafId = window.requestAnimationFrame(applyScrubFrame);
       }
     },
-    [applyScrubFrame],
+    [applyScrubFrame, beginScrubOnButton],
   );
 
   const cardHandlers = {
     onScrubStart: startScrub,
     onScrubMove: moveScrub,
     onScrubEnd: stopScrub,
+    onTouchScrubDown: handleTouchScrubDown,
+    onTouchScrubEnd: handleTouchScrubEnd,
     onOpen: (button: HTMLButtonElement, item: GalleryItem) => {
+      if (suppressNextClick.current) {
+        suppressNextClick.current = false;
+        return;
+      }
       const { videoSrc } = item;
       if (!item.videoAvailable || !videoSrc) return;
       opener.current = button;

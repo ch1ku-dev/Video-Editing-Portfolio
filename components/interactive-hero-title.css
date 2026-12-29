@@ -9,6 +9,7 @@
 
 .hero-title-first {
   color: var(--hero-name-color, #1a1d2b);
+  touch-action: pan-y;
 }
 
 /* Single steady italic serif word with continuous right-to-left gradient */

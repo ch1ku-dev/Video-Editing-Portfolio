@@ -181,19 +181,14 @@ export function PixelRippleLayer() {
       }
     };
 
-    const onPointerDown = (event: PointerEvent) => {
-      if (reducedMotion.matches || event.button !== 0) return;
+    const touchStarts = new Map<
+      number,
+      { startX: number; startY: number }
+    >();
 
-      const selection = window.getSelection();
-      if (selection && selection.toString().trim().length > 0) return;
-
-      const target = event.target;
-      if (target instanceof Element && target.closest(INTERACTIVE_SELECTOR)) {
-        return;
-      }
-
-      const originCol = Math.round(event.clientX / CELL);
-      const originRow = Math.round(event.clientY / CELL);
+    const spawnRippleAt = (clientX: number, clientY: number) => {
+      const originCol = Math.round(clientX / CELL);
+      const originRow = Math.round(clientY / CELL);
       const createdAt = performance.now();
 
       ripples.push({
@@ -206,10 +201,56 @@ export function PixelRippleLayer() {
 
       window.dispatchEvent(
         new CustomEvent("koi:ripple-attract", {
-          detail: { x: event.clientX, y: event.clientY, createdAt },
+          detail: { x: clientX, y: clientY, createdAt },
         }),
       );
       ensureLoop();
+    };
+
+    const isEligibleTarget = (target: EventTarget | null) => {
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim().length > 0) return false;
+      if (target instanceof Element && target.closest(INTERACTIVE_SELECTOR)) {
+        return false;
+      }
+      return true;
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (reducedMotion.matches) return;
+
+      if (event.pointerType === "touch") {
+        if (!isEligibleTarget(event.target)) return;
+        touchStarts.set(event.pointerId, {
+          startX: event.clientX,
+          startY: event.clientY,
+        });
+        return;
+      }
+
+      if (event.button !== 0 || !isEligibleTarget(event.target)) return;
+      spawnRippleAt(event.clientX, event.clientY);
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+      const start = touchStarts.get(event.pointerId);
+      touchStarts.delete(event.pointerId);
+      if (!start || reducedMotion.matches) return;
+
+      const moved = Math.hypot(
+        event.clientX - start.startX,
+        event.clientY - start.startY,
+      );
+      if (moved >= 10 || !isEligibleTarget(event.target)) return;
+
+      spawnRippleAt(event.clientX, event.clientY);
+    };
+
+    const onPointerCancel = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        touchStarts.delete(event.pointerId);
+      }
     };
 
     const unsubscribeTheme = subscribeToTheme((next) => {
@@ -219,6 +260,7 @@ export function PixelRippleLayer() {
     const onMotionChange = () => {
       if (reducedMotion.matches) {
         ripples = [];
+        touchStarts.clear();
         if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
@@ -232,6 +274,8 @@ export function PixelRippleLayer() {
     resizeObserver.observe(document.documentElement);
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerCancel, { passive: true });
     reducedMotion.addEventListener("change", onMotionChange);
 
     return () => {
@@ -241,6 +285,8 @@ export function PixelRippleLayer() {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
       reducedMotion.removeEventListener("change", onMotionChange);
     };
   }, []);
