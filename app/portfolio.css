@@ -378,32 +378,32 @@
   }
 }
 
-/* Dark Mode (Obsidian-Indigo) Info & Portfolio Surfaces */
+/* Dark Mode (Carbon-Obsidian) Info & Portfolio Surfaces */
 [data-theme="dark"] .info-tool-icon-resolve {
-  border: 1px solid rgba(139, 156, 255, 0.18);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
 }
 
 [data-theme="dark"] .identity-note {
-  border-color: rgba(139, 156, 255, 0.14);
-  background: rgba(18, 22, 36, 0.78);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(17, 19, 25, 0.82);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
 }
 
 [data-theme="dark"] .info-availability {
   background: linear-gradient(
     135deg,
-    rgba(24, 30, 52, 0.84),
-    rgba(16, 20, 34, 0.88)
+    rgba(17, 19, 25, 0.92),
+    rgba(12, 13, 18, 0.96)
   );
-  border-color: rgba(139, 156, 255, 0.18);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
 }
 
 [data-theme="dark"] .hire-body {
-  border-color: rgba(139, 156, 255, 0.14);
-  background: rgba(18, 22, 36, 0.78);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(17, 19, 25, 0.82);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.46);
 }
 
 [data-theme="dark"] .hire-fields :is(input, select, textarea) {

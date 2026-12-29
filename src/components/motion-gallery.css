@@ -449,15 +449,15 @@ html:has(.motion-dialog[open]) {
 }
 
 [data-theme="dark"] .motion-dialog::backdrop {
-  background: rgba(6, 8, 14, 0.8);
+  background: rgba(4, 5, 8, 0.84);
 }
 
 [data-theme="dark"] .motion-dialog-panel {
-  border-color: rgba(139, 156, 255, 0.18);
-  background: rgba(14, 18, 30, 0.96);
-  box-shadow: 0 32px 88px rgba(0, 0, 0, 0.68);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #111319;
+  box-shadow: 0 32px 88px rgba(0, 0, 0, 0.74);
 }
 
 [data-theme="dark"] .motion-dialog-panel .work-expanded {
-  background: rgba(14, 18, 30, 0.96);
+  background: #111319;
 }

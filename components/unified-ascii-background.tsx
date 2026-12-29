@@ -28,14 +28,14 @@ const LIGHT_PALETTES: readonly Palette[] = [
 ];
 
 const DARK_PALETTES: readonly Palette[] = [
-  // 0: Luminous periwinkle koi
-  { tile: "rgba(124, 140, 255, ", glyph: "rgba(139, 156, 255, " },
-  // 1: Soft slate-indigo koi
-  { tile: "rgba(139, 156, 255, ", glyph: "rgba(124, 140, 255, " },
-  // 2: Luminous lavender-indigo hammerhead
-  { tile: "rgba(112, 130, 235, ", glyph: "rgba(155, 168, 255, " },
-  // 3: Quiet periwinkle-slate koi
-  { tile: "rgba(100, 116, 180, ", glyph: "rgba(139, 156, 255, " },
+  // 0: Engraved platinum-slate koi
+  { tile: "rgba(255, 255, 255, ", glyph: "rgba(255, 255, 255, " },
+  // 1: Muted platinum-periwinkle koi
+  { tile: "rgba(150, 168, 255, ", glyph: "rgba(150, 168, 255, " },
+  // 2: Cool telemetry hammerhead
+  { tile: "rgba(150, 168, 255, ", glyph: "rgba(150, 168, 255, " },
+  // 3: Subtle neutral platinum koi
+  { tile: "rgba(255, 255, 255, ", glyph: "rgba(218, 224, 240, " },
 ];
 
 interface Creature {
@@ -153,7 +153,7 @@ export function UnifiedAsciiBackground() {
         : isHireRef.current
           ? 1
           : isDark
-            ? 0.72
+            ? 0.85
             : WATERMARK_KOI_ALPHA;
     let koiAlpha = getTargetKoiAlpha();
 
@@ -173,11 +173,11 @@ export function UnifiedAsciiBackground() {
       if (!dotCtx) return;
 
       dotCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dotCtx.fillStyle = isDark ? "#0B0D14" : "#F6F6FC";
+      dotCtx.fillStyle = isDark ? "#090A0D" : "#F6F6FC";
       dotCtx.fillRect(0, 0, width, height);
 
       dotCtx.fillStyle = isDark
-        ? "rgba(139, 156, 255, 0.095)"
+        ? "rgba(255, 255, 255, 0.048)"
         : "rgba(43, 58, 140, 0.085)";
       dotCtx.font =
         "500 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
@@ -557,7 +557,7 @@ export function UnifiedAsciiBackground() {
           const char =
             t < 0.32 ? "+" : t < 0.68 ? ":" : "·";
           ctx.fillStyle = isDark
-            ? `rgba(124, 140, 255, ${(0.28 * fade).toFixed(3)})`
+            ? `rgba(150, 168, 255, ${(0.22 * fade).toFixed(3)})`
             : `rgba(79, 70, 229, ${(0.22 * fade).toFixed(3)})`;
           ctx.fillText(char, gx * CELL + CELL / 2, gy * CELL + CELL / 2);
         });
@@ -590,7 +590,7 @@ export function UnifiedAsciiBackground() {
           const gy = Math.floor(wp.y / CELL);
           if (gx < 0 || gy < 0 || gx >= cols || gy >= rows) continue;
           const pal = palettes[wp.paletteIndex];
-          const wakeScale = isDark ? 0.24 : 0.42;
+          const wakeScale = isDark ? 0.14 : 0.42;
           creatureCtx.fillStyle = `${pal.glyph}${(fade * wakeScale).toFixed(3)})`;
           creatureCtx.fillText(
             RIPPLE_CHARS[wp.charIndex],
@@ -608,10 +608,10 @@ export function UnifiedAsciiBackground() {
           const pal = palettes[cellPalette.get(key) ?? 0];
 
           const tileAlpha = isDark
-            ? Math.min(0.14, 0.03 + density * 0.1)
+            ? Math.min(0.036, density * 0.036)
             : Math.min(0.4, 0.12 + density * 0.28);
           const glyphAlpha = isDark
-            ? Math.min(0.34, 0.18 + density * 0.16)
+            ? Math.min(0.22, 0.08 + density * 0.14)
             : Math.min(0.92, 0.34 + density * 0.56);
           const charIdx = Math.min(
             DENSITY_CHARS.length - 1,

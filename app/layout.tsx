@@ -35,12 +35,28 @@ const generalSans = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://soumen-mandal.vercel.app"),
   title: {
     default: "Soumen Mandal — Video Editor & Motion Designer",
     template: "%s | Soumen Mandal",
   },
   description:
     "Video Editor & Motion Designer based in Kolkata, India. Crafting compelling visuals, seamless edits, and motion experiences that bring ideas to life.",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "Soumen Mandal",
+    title: "Soumen Mandal — Video Editor & Motion Designer",
+    description:
+      "Video Editor & Motion Designer based in Kolkata, India. High-retention edits, 2.5D documentary storytelling, and crisp UI motion.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Soumen Mandal — Video Editor & Motion Designer",
+    description:
+      "Video Editor & Motion Designer based in Kolkata, India. High-retention edits, 2.5D documentary storytelling, and crisp UI motion.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

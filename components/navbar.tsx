@@ -306,24 +306,39 @@ export function Navbar() {
             <span className="nav-cta-arrow" aria-hidden="true">↗</span>
           </Link>
         </div>
-        <button
-          ref={toggle}
-          type="button"
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="mobile-navigation"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen(!open)}
-        >
-          <span>{open ? "Close" : "Menu"}</span>
-          <span
-            className={`menu-icon ${open ? "is-open" : ""}`}
-            aria-hidden="true"
+        <div className="mobile-controls">
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label="Toggle color theme"
+            onClick={() => toggleDomTheme()}
           >
-            <i />
-            <i />
-          </span>
-        </button>
+            <span className="theme-toggle-icon theme-toggle-sun" aria-hidden="true">
+              <Sun size={15} strokeWidth={1.85} />
+            </span>
+            <span className="theme-toggle-icon theme-toggle-moon" aria-hidden="true">
+              <Moon size={15} strokeWidth={1.85} />
+            </span>
+          </button>
+          <button
+            ref={toggle}
+            type="button"
+            className="menu-toggle"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen(!open)}
+          >
+            <span>{open ? "Close" : "Menu"}</span>
+            <span
+              className={`menu-icon ${open ? "is-open" : ""}`}
+              aria-hidden="true"
+            >
+              <i />
+              <i />
+            </span>
+          </button>
+        </div>
       </nav>
       <nav
         id="mobile-navigation"
@@ -341,22 +356,6 @@ export function Navbar() {
             {link.label}
           </Link>
         ))}
-        <button
-          type="button"
-          className="mobile-theme-toggle"
-          aria-label="Toggle color theme"
-          onClick={() => toggleDomTheme()}
-        >
-          <span>Theme</span>
-          <span className="mobile-theme-glyph" aria-hidden="true">
-            <span className="theme-toggle-icon theme-toggle-sun">
-              <Sun size={15} strokeWidth={1.85} />
-            </span>
-            <span className="theme-toggle-icon theme-toggle-moon">
-              <Moon size={15} strokeWidth={1.85} />
-            </span>
-          </span>
-        </button>
       </nav>
     </header>
   );
