@@ -26,6 +26,12 @@
   --indigo-hover: #2d3a8c;
   --heading-gradient-start: #1a1d2b;
   --heading-gradient-end: #4b5bb0;
+  --serif-accent-gradient: linear-gradient(
+    270deg,
+    #7b8ce6 0%,
+    #4b5bb0 52%,
+    #2b3782 100%
+  );
   --accent: #4b5bb0;
   --accent-hover: #2d3a8c;
   --accent-foreground: #ffffff;
@@ -93,6 +99,12 @@
   --brand-ink: #ddd9cf;
   --heading-gradient-start: #ddd9cf;
   --heading-gradient-end: #bd9368;
+  --serif-accent-gradient: linear-gradient(
+    270deg,
+    #e6be94 0%,
+    #c89765 52%,
+    #9a6e42 100%
+  );
   --accent: #bd9368;
   --accent-hover: #d5b288;
   --accent-foreground: #141210;
@@ -1083,16 +1095,27 @@ html[data-theme="dark"] ::selection {
 }
 
 :is(
-  .studio-hero-title,
   .featured-title,
   .work-title,
   .editorial-title,
-  .studio-footer-call h2
+  .studio-footer-call h2,
+  .footer-cta-heading,
+  .grading-title,
+  .grading-subtitle,
+  .nle-title,
+  .hire-display-title
 ) em {
-  /* Give the italic glyphs room to overhang without changing text spacing. */
-  margin-inline: -0.08em;
-  padding-inline: 0.08em;
-  color: var(--heading-gradient-end);
+  display: inline-block;
+  /* Prevent italic serif swashes, ascenders, and trailing periods from clipping. */
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+  padding-left: 0.04em;
+  margin-left: -0.04em;
+  background-image: var(--serif-accent-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .editorial-title em {
@@ -1101,15 +1124,22 @@ html[data-theme="dark"] ::selection {
 
 [data-theme="dark"]
   :is(
-    .studio-hero-title,
     .featured-title,
     .work-title,
     .editorial-title,
     .studio-footer-call h2,
-    .grading-title
+    .footer-cta-heading,
+    .grading-title,
+    .grading-subtitle,
+    .nle-title,
+    .hire-display-title
   )
   em {
-  color: #bd9368;
+  background-image: var(--serif-accent-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .work-index-scroll {

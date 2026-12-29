@@ -5,7 +5,7 @@ import { HeroBackground } from "./hero-background";
 import { HeroCraftCopy } from "./hero-craft-copy";
 import { HeroParallax } from "./hero-parallax";
 import { HeroShowreelStage } from "./hero-showreel-stage";
-import { LiquidHeroName } from "./liquid-hero-name";
+import { InteractiveHeroTitle } from "./interactive-hero-title";
 import { NlePlayheadMarker, NleScrollTimecode } from "./nle-scroll-timecode";
 import { PageMotion } from "./page-motion";
 
@@ -24,21 +24,7 @@ export function Hero() {
             <p className="studio-kicker" data-page-enter>
               <span aria-hidden="true" /> Video Editor &amp; Motion Designer
             </p>
-            <h1
-              id="hero-title"
-              className="studio-hero-title"
-              aria-label="Soumen Mandal"
-            >
-              <span className="studio-name-mask">
-                <LiquidHeroName />
-              </span>
-              <span className="studio-name-mask">
-                <span data-title-enter>
-                  <em>Mandal</em>
-                  <i aria-hidden="true">.</i>
-                </span>
-              </span>
-            </h1>
+            <InteractiveHeroTitle />
             <HeroCraftCopy />
             <div className="studio-actions" data-page-enter>
               <Link
