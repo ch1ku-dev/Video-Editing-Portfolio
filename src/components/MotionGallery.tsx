@@ -135,7 +135,6 @@ function MotionCard({
   const cardProps = {
     className: "motion-card",
     "data-no-poster": !item.posterAvailable || undefined,
-    "data-depth": shortForm && !showcase ? undefined : "",
   };
   const content = (
     <>

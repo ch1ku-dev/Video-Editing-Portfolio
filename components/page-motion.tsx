@@ -24,7 +24,7 @@ export function PageMotion({
     if (!scope) return;
 
     const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", (context) => {
+    media.add("(prefers-reduced-motion: no-preference)", () => {
       const introExit = getPendingIntroExit();
       const alreadyVisible = serverRendered.current && !introExit;
       const entering = scope.querySelectorAll(
@@ -35,36 +35,39 @@ export function PageMotion({
           ? playEntrance(entering, introExit, entranceStagger)
           : undefined;
 
-      let sections = Array.from(scope.querySelectorAll("[data-scroll-reveal]"));
-      if (alreadyVisible) {
-        sections = sections.filter((section) => {
-          const { top, bottom } = section.getBoundingClientRect();
-          return bottom <= 0 || top >= window.innerHeight;
-        });
-      }
+      const allSections = Array.from(
+        scope.querySelectorAll<HTMLElement>("[data-scroll-reveal]"),
+      );
+      const sections = alreadyVisible
+        ? allSections.filter((section) => {
+            const { top, bottom } = section.getBoundingClientRect();
+            return bottom <= 0 || top >= window.innerHeight;
+          })
+        : allSections;
+
       if (!sections.length || !("IntersectionObserver" in window)) {
         return cancelEntrance;
       }
-      gsap.set(sections, { opacity: 0, y: 20 });
+
+      // Exact CSS transition: opacity 0->1 + translateY(14px)->0 over 550ms cubic-bezier(0.22, 1, 0.36, 1)
+      sections.forEach((section) => {
+        section.setAttribute("data-reveal-ready", "true");
+        section.removeAttribute("data-revealed");
+      });
+
+      const reveal = (element: Element) => {
+        element.setAttribute("data-revealed", "true");
+      };
+
       const observer = new IntersectionObserver(
         (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .map((entry) => entry.target);
-          if (!visible.length) return;
-          visible.forEach((element) => observer.unobserve(element));
-          context.add(() => {
-            gsap.to(visible, {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              stagger: 0.065,
-              ease: "power3.out",
-              clearProps: "opacity,transform",
-            });
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            reveal(entry.target);
           });
         },
-        { threshold: 0.1 },
+        { threshold: 0.08 },
       );
 
       let active = true;
@@ -82,10 +85,10 @@ export function PageMotion({
         const section = event.target.closest("[data-scroll-reveal]");
         if (!section || !scope?.contains(section)) return;
         observer.unobserve(section);
-        gsap.killTweensOf(section);
-        gsap.set(section, { clearProps: "opacity,transform" });
+        reveal(section);
       }
       scope.addEventListener("focusin", revealFocused);
+
       return () => {
         active = false;
         cancelEntrance?.();

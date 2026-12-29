@@ -9,6 +9,7 @@ import {
 } from "@/src/data/public-assets";
 import { readMp4Duration } from "@/src/data/mp4-duration";
 import { NleTimelineBreakdown } from "@/components/nle-timeline-breakdown";
+import { WorkCategoryBar, type WorkCategoryItem } from "@/components/work-category-bar";
 import Link from "next/link";
 import { FlagshipVideoPlayer } from "./FlagshipVideoPlayer";
 import { MotionGallery } from "./MotionGallery";
@@ -44,6 +45,21 @@ export function WorkSection() {
     ? motionProjects.filter((project) => project.id !== flagshipProject.id)
     : motionProjects;
 
+  const categoryItems: WorkCategoryItem[] = [
+    ...(motionProjects.length > 0
+      ? [{ id: "category-1", href: "#category-1", label: "Motion & Documentary" }]
+      : []),
+    { id: "showreel", href: "#showreel", label: "Showreel" },
+    ...(shortFormProjects.length > 0
+      ? [{ id: "category-0", href: "#category-0", label: shortFormCategory }]
+      : []),
+    {
+      id: "timeline-breakdown",
+      href: "#timeline-breakdown",
+      label: "Timeline Breakdown",
+    },
+  ];
+
   return (
     <section id="work" aria-labelledby="work-title" className="work-section">
       <div className="work-container">
@@ -54,28 +70,7 @@ export function WorkSection() {
               Work in <em>motion.</em>
             </h1>
           </div>
-          <nav
-            className="work-index"
-            aria-label="Jump to work category"
-            data-page-enter
-          >
-            {motionProjects.length > 0 && (
-              <Link href="#category-1" data-magnetic="">
-                Motion &amp; Documentary <span aria-hidden="true">↓</span>
-              </Link>
-            )}
-            <Link href="#showreel" data-magnetic="">
-              Showreel <span aria-hidden="true">↓</span>
-            </Link>
-            {shortFormProjects.length > 0 && (
-              <Link href="#category-0" data-magnetic="">
-                {shortFormCategory} <span aria-hidden="true">↓</span>
-              </Link>
-            )}
-            <Link href="#timeline-breakdown" data-magnetic="">
-              Timeline Breakdown <span aria-hidden="true">↓</span>
-            </Link>
-          </nav>
+          <WorkCategoryBar items={categoryItems} />
         </header>
         <div className="work-categories">
           {motionProjects.length > 0 && (
@@ -139,9 +134,11 @@ export function WorkSection() {
                       <Link
                         href="#timeline-breakdown"
                         className="flagship-timeline-link"
-                        data-magnetic=""
                       >
-                        Inspect Timeline Layers <span aria-hidden="true">↓</span>
+                        <span>Inspect Timeline Layers</span>
+                        <span className="flagship-timeline-arrow" aria-hidden="true">
+                          ↓
+                        </span>
                       </Link>
                     </div>
                   </div>

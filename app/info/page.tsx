@@ -145,7 +145,6 @@ export default function InfoPage() {
         <Link
           href="/hire"
           className="studio-button studio-button-primary"
-          data-magnetic=""
         >
           Let&apos;s Talk <span aria-hidden="true">↗</span>
         </Link>

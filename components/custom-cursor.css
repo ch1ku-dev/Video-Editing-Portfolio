@@ -1,227 +1,37 @@
-.cc-dot,
 .cc-follower {
   display: none;
   position: fixed;
   top: 0;
   left: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-.cc-dot {
-  z-index: 102;
-  width: 5px;
-  height: 5px;
-  opacity: 0;
-  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
-}
-
-.cc-dot-inner {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: #2b3a8c;
-  box-shadow: 0 0 0 1.5px rgba(248, 249, 255, 0.95);
-  transform: scale(1);
-  transition:
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease;
-}
-
-.cc-follower {
   z-index: 101;
   opacity: 0;
+  pointer-events: none;
   transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
-  transition: opacity 180ms ease;
+  will-change: transform, opacity;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cc-follower-rot {
-  display: grid;
-  place-items: center;
-  transform-origin: center;
-  will-change: transform;
-}
-
-.cc-follower-shape {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
+.cc-follower-ring {
+  display: block;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(43, 58, 140, 0.42);
+  border: 1.25px solid rgba(43, 58, 140, 0.34);
   background: transparent;
-  color: #1a2456;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: scale(1);
-  transition:
-    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease;
-}
-
-.cc-label {
-  display: inline-block;
-  opacity: 0;
-  transform: scale(0.86);
-  transition:
-    opacity 140ms ease,
-    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Interactive links & buttons -> 38px periwinkle-indigo halo */
-.cc-follower[data-state="link"] .cc-follower-shape {
-  width: 38px;
-  height: 38px;
-  background: rgba(79, 70, 229, 0.1);
-  border-color: rgba(43, 58, 140, 0.45);
-}
-
-/* Navbar links -> calm, low-opacity glide with zero snap */
-.cc-follower[data-state="nav"] .cc-follower-shape {
-  width: 28px;
-  height: 28px;
-  background: rgba(43, 58, 140, 0.04);
-  border-color: rgba(43, 58, 140, 0.24);
-}
-
-/* Contextual frosted porcelain pills (no heavy backdrop-filter lag) */
-.cc-follower:is(
-    [data-state="SCRUB"],
-    [data-state="DRAG"],
-    [data-state="COPY"],
-    [data-state="COPIED"]
-  )
-  .cc-follower-shape {
-  width: auto;
-  height: 32px;
-  padding: 0 13px;
-  background: rgba(248, 249, 255, 0.94);
-  border: 1px solid rgba(43, 58, 140, 0.18);
-  box-shadow: 0 8px 22px rgba(28, 39, 94, 0.16);
-}
-
-.cc-follower:is(
-    [data-state="SCRUB"],
-    [data-state="DRAG"],
-    [data-state="COPY"],
-    [data-state="COPIED"]
-  )
-  .cc-label {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.cc-follower[data-state="COPIED"] .cc-follower-shape {
-  border-color: rgba(43, 58, 140, 0.4);
-  color: #2b3a8c;
-}
-
-/* Hide core dot inside contextual pills for crisp label legibility */
-.cc-dot:is(
-    [data-state="SCRUB"],
-    [data-state="DRAG"],
-    [data-state="COPY"],
-    [data-state="COPIED"]
-  )
-  .cc-dot-inner {
-  opacity: 0;
-  transform: scale(0.35);
-}
-
-/* Smoothly collapse/fade out over HeroShowreelStage so it never collides */
-.cc-dot[data-state="suppressed"] .cc-dot-inner,
-.cc-follower[data-state="suppressed"] .cc-follower-shape {
-  opacity: 0;
-  transform: scale(0.4);
+  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cc-dot,
   .cc-follower {
     display: block;
   }
 
-  html.custom-cursor-active:not(:has(dialog[open], :fullscreen)) .cc-dot,
-  html.custom-cursor-active:not(:has(dialog[open], :fullscreen)) .cc-follower {
-    opacity: 1;
-  }
-
-  html.custom-cursor-active:not(:has(dialog[open], :fullscreen))
-    .cc-dot[data-state="suppressed"],
-  html.custom-cursor-active:not(:has(dialog[open], :fullscreen))
-    .cc-follower[data-state="suppressed"] {
-    opacity: 0;
-  }
-
-  html.custom-cursor-active:not(:has(dialog[open], :fullscreen)),
-  html.custom-cursor-active:not(:has(dialog[open], :fullscreen)) * {
-    cursor: none !important;
-  }
-
-  /* Restore native cursor on text inputs, controls, and open dialogs */
-  html.custom-cursor-active
-    :is(
-      input,
-      textarea,
-      select,
-      [contenteditable]:not([contenteditable="false"]),
-      video[controls],
-      iframe,
-      dialog[open],
-      dialog[open] *
-    ) {
-    cursor: auto !important;
+  html.custom-cursor-active:has(dialog[open], :fullscreen) .cc-follower {
+    opacity: 0 !important;
   }
 }
 
-/* Dark Mode (Espresso Onyx) crisp warm cursor */
-[data-theme="dark"] .cc-dot-inner {
-  background: #c89765;
-  box-shadow: 0 0 0 1.5px rgba(14, 13, 12, 0.9), 0 0 8px rgba(200, 151, 101, 0.42);
-}
-
-[data-theme="dark"] .cc-follower-shape {
-  border-color: rgba(200, 151, 101, 0.52);
-  color: #e5e3db;
-}
-
-[data-theme="dark"] .cc-follower[data-state="link"] .cc-follower-shape {
-  background: rgba(200, 151, 101, 0.12);
-  border-color: #c89765;
-}
-
-[data-theme="dark"] .cc-follower[data-state="nav"] .cc-follower-shape {
-  background: rgba(229, 227, 219, 0.05);
-  border-color: rgba(200, 151, 101, 0.28);
-}
-
-[data-theme="dark"]
-  .cc-follower:is(
-    [data-state="SCRUB"],
-    [data-state="DRAG"],
-    [data-state="COPY"],
-    [data-state="COPIED"]
-  )
-  .cc-follower-shape {
-  background: rgba(23, 22, 19, 0.94);
-  border-color: rgba(200, 151, 101, 0.26);
-  color: #e5e3db;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54);
-}
-
-[data-theme="dark"] .cc-follower[data-state="COPIED"] .cc-follower-shape {
-  border-color: rgba(229, 195, 141, 0.48);
-  color: #e5c38d;
+/* Dark Mode (Espresso Onyx) subtle warm lerp ring */
+[data-theme="dark"] .cc-follower-ring {
+  border-color: rgba(200, 151, 101, 0.42);
 }

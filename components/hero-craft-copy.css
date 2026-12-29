@@ -18,20 +18,12 @@
   outline-offset: 3px;
 }
 
-/* 1. hooks — quick, snappy magnetic pull/nudge */
+/* 1. hooks — calm color emphasis without magnetic nudge */
 .craft-hooks {
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition:
-    transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1),
-    color 200ms ease;
+  transition: color 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.craft-hooks:focus-visible {
-  transform: translate3d(3px, -2px, 0);
-}
-
-/* 2. pacing — smooth elastic GPU per-letter expansion (zero layout shift) */
+/* 2. pacing — gentle GPU per-letter breathing (zero layout shift) */
 .craft-pacing {
   display: inline-flex;
   align-items: baseline;
@@ -41,8 +33,7 @@
 .craft-pacing-char {
   display: inline-block;
   transform: translate3d(0, 0, 0);
-  will-change: transform;
-  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .craft-pacing:hover .craft-pacing-char,

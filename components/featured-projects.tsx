@@ -56,7 +56,7 @@ export function FeaturedProjects() {
                 </p>
               </div>
               <div data-scroll-reveal>
-                <Link className="featured-all" href="/work" data-magnetic="">
+                <Link className="featured-all" href="/work">
                   View all work <span aria-hidden="true">→</span>
                 </Link>
               </div>

@@ -44,14 +44,12 @@ export function Hero() {
               <Link
                 href="#featured-projects"
                 className="studio-button studio-button-primary"
-                data-magnetic=""
               >
                 Explore work <ArrowDown size={16} aria-hidden="true" />
               </Link>
               <Link
                 href="/hire"
                 className="studio-button studio-button-text"
-                data-magnetic=""
               >
                 Get in touch <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
