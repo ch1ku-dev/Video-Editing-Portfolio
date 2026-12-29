@@ -417,8 +417,8 @@
 }
 
 .nle-grade-cues span {
-  padding: 3px 7px;
-  border-radius: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
   background: rgba(25, 31, 54, 0.78);
   border: 1px solid rgba(112, 145, 230, 0.55);
   color: #e0e7ff;
@@ -887,8 +887,8 @@
 
 .nle-transition-mark span {
   margin-left: 5px;
-  padding: 2px 7px;
-  border-radius: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
   background: #fffbeb;
   border: 1px solid rgba(180, 83, 9, 0.45);
   color: #78350f;

@@ -1781,3 +1781,91 @@ html[data-theme="dark"] ::selection {
     border-width: 0.5px;
   }
 }
+
+/* Enforce full capsule rounding across every pill, badge, and tag */
+:is(
+  .motion-badge,
+  .motion-duration,
+  .motion-scrub-tc,
+  .ba-label,
+  .nle-stage-badge,
+  .nle-grade-cues span,
+  .nle-transition-mark span,
+  .showreel-lightbox-hint,
+  .showreel-lightbox-spec,
+  .showreel-stage-pill-inner,
+  .flagship-badge,
+  .work-index,
+  .work-index-active-pill,
+  .work-index-pill,
+  .grading-switch-btn,
+  .nle-seq-switcher,
+  .nle-seq-btn,
+  .nle-reset-btn,
+  .nle-timecode-pill,
+  .nle-marker-pill,
+  .hire-pill,
+  .hire-email-copy-btn,
+  .info-tool,
+  .footer-craft-stamp,
+  .footer-copied-badge
+) {
+  border-radius: 9999px !important;
+}
+
+:is(
+  .motion-badge,
+  .motion-duration,
+  .motion-scrub-tc,
+  .ba-label,
+  .nle-stage-badge,
+  .nle-grade-cues span,
+  .nle-transition-mark span,
+  .showreel-lightbox-hint,
+  .showreel-lightbox-spec,
+  .showreel-stage-pill-inner,
+  .flagship-badge,
+  .work-index,
+  .work-index-active-pill,
+  .work-index-pill,
+  .grading-switch-btn,
+  .nle-seq-switcher,
+  .nle-seq-btn,
+  .nle-reset-btn,
+  .nle-timecode-pill,
+  .nle-marker-pill,
+  .hire-pill,
+  .hire-email-copy-btn,
+  .info-tool,
+  .footer-craft-stamp,
+  .footer-copied-badge
+)::before,
+:is(
+  .motion-badge,
+  .motion-duration,
+  .motion-scrub-tc,
+  .ba-label,
+  .nle-stage-badge,
+  .nle-grade-cues span,
+  .nle-transition-mark span,
+  .showreel-lightbox-hint,
+  .showreel-lightbox-spec,
+  .showreel-stage-pill-inner,
+  .flagship-badge,
+  .work-index,
+  .work-index-active-pill,
+  .work-index-pill,
+  .grading-switch-btn,
+  .nle-seq-switcher,
+  .nle-seq-btn,
+  .nle-reset-btn,
+  .nle-timecode-pill,
+  .nle-marker-pill,
+  .hire-pill,
+  .hire-email-copy-btn,
+  .info-tool,
+  .footer-craft-stamp,
+  .footer-copied-badge
+)::after {
+  border-radius: inherit;
+}

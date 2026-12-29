@@ -121,7 +121,7 @@
   gap: clamp(8px, 1.1vw, 12px);
   padding: clamp(10px, 1.2vw, 14px) clamp(12px, 1.4vw, 16px);
   border: 1px solid var(--glass-control-border);
-  border-radius: 14px;
+  border-radius: 9999px;
   background: var(--glass-control-bg);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   backdrop-filter: blur(14px) saturate(180%);
