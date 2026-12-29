@@ -10,8 +10,8 @@ import {
 import { readMp4Duration } from "@/src/data/mp4-duration";
 import { NleTimelineBreakdown } from "@/components/nle-timeline-breakdown";
 import Link from "next/link";
+import { FlagshipVideoPlayer } from "./FlagshipVideoPlayer";
 import { MotionGallery } from "./MotionGallery";
-import { VideoPlayer } from "./VideoPlayer";
 import { formatTime } from "./work-media";
 import "./work.css";
 
@@ -98,20 +98,14 @@ export function WorkSection() {
                   data-scroll-reveal
                 >
                   <div className="flagship-media aspect-video">
-                    <VideoPlayer
+                    <FlagshipVideoPlayer
                       title={flagshipProject.title}
-                      videoSrc={
-                        flagshipProject.posterAvailable
-                          ? flagshipProject.videoSrc
-                          : `${flagshipProject.videoSrc}#t=0.5`
-                      }
+                      src={flagshipProject.videoSrc}
                       posterSrc={
                         flagshipProject.posterAvailable
                           ? flagshipProject.posterSrc
                           : undefined
                       }
-                      videoAvailable={flagshipProject.videoAvailable}
-                      autoPlay={false}
                     />
                   </div>
                   <div className="flagship-meta">

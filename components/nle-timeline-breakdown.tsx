@@ -65,7 +65,7 @@ const SEQUENCES: Record<SequenceId, TimelineSequence> = {
     titlePrefix: "Parle-G — ",
     titleAccent: "Not Just a Biscuit",
     aspect: "landscape",
-    finalSrc: "/videos/parle-g.mp4#t=0.5",
+    finalSrc: "/videos/parle-g.mp4",
     fps: 24,
     defaultDuration: 28.76,
     rulerTicks: [0, 5, 10, 15, 20, 25, 28],

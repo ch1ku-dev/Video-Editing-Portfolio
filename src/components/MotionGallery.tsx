@@ -93,7 +93,7 @@ function MotionDialog({
         </header>
         <VideoPlayer
           title={item.title}
-          videoSrc={item.posterAvailable ? item.videoSrc : `${item.videoSrc}#t=0.5`}
+          videoSrc={item.videoSrc}
           posterSrc={item.posterAvailable ? item.posterSrc : undefined}
           videoAvailable={item.videoAvailable}
           fullscreenTarget={panel}
