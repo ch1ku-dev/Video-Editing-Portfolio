@@ -4,13 +4,11 @@ import { useEffect, useRef } from "react";
 import { readDomTheme, subscribeToTheme } from "./theme";
 
 const CELL = 10;
-const BASE_BLOCK = CELL - 2; // 8px square max inside 10px ASCII koi grid
-const RIPPLE_DURATION_MS = 1650;
-const MAX_CELL_DELAY_MS = 140;
-const MAX_RADIUS_CELLS = 26; // ~260px radial reach
-const RING_WIDTH_CELLS = 7.5;
-const GAUSSIAN_SIGMA = 4.2;
-const PEAK_ALPHA = 0.38;
+const BLOCK_SIZE = CELL - 2; // 8px crisp square pixels with 2px gap
+const RIPPLE_DURATION_MS = 1050;
+const MAX_RADIUS_CELLS = 15; // ~150px compact radial reach
+const RING_THICKNESS = 2.5; // Crisp hollow ring — center stays cleanly open
+const PEAK_ALPHA = 0.36;
 
 const INTERACTIVE_SELECTOR = [
   "a",
@@ -53,8 +51,8 @@ function hashCell(col: number, row: number, seed: number): number {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-function easeOutQuart(t: number): number {
-  return 1 - Math.pow(1 - t, 4);
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -63,8 +61,8 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Fluid grid-aligned pixel ripple dissolve triggered by clicking non-clickable blank areas.
- * Broadcasts 'koi:ripple-attract' so nearby ASCII koi smoothly swim toward the ripple.
+ * Compact hollow grid-aligned pixel ripple ring on non-clickable blank areas.
+ * Dispatches 'koi:ripple-attract' so nearby ASCII koi swim smoothly toward the ripple.
  */
 export function PixelRippleLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -108,73 +106,46 @@ export function PixelRippleLayer() {
       const alive: PixelRipple[] = [];
       const primaryRgb = isDark ? "200, 151, 101" : "75, 91, 176";
       const accentRgb = isDark ? "230, 190, 148" : "123, 140, 230";
-      const totalLifetime = RIPPLE_DURATION_MS + MAX_CELL_DELAY_MS;
-      const twoSigmaSq = 2 * GAUSSIAN_SIGMA * GAUSSIAN_SIGMA;
 
       for (let i = 0; i < ripples.length; i++) {
         const ripple = ripples[i];
-        const rawElapsed = now - ripple.startTime;
-        if (rawElapsed >= totalLifetime) continue;
+        const elapsed = now - ripple.startTime;
+        const progress = elapsed / RIPPLE_DURATION_MS;
+        if (progress >= 1) continue;
         alive.push(ripple);
 
-        const globalProgress = Math.max(0, Math.min(1, rawElapsed / RIPPLE_DURATION_MS));
-        const maxBound = Math.min(
-          MAX_RADIUS_CELLS,
-          Math.ceil(easeOutQuart(globalProgress) * MAX_RADIUS_CELLS + RING_WIDTH_CELLS),
-        );
+        const eased = easeOutCubic(Math.max(0, progress));
+        const front = eased * MAX_RADIUS_CELLS;
+        const envelope = Math.sin(Math.max(0, Math.min(1, progress)) * Math.PI);
+        const bound = Math.ceil(front + RING_THICKNESS);
 
-        for (let dy = -maxBound; dy <= maxBound; dy++) {
+        for (let dy = -bound; dy <= bound; dy++) {
           const row = ripple.originRow + dy;
-          const cellTop = row * CELL;
-          if (cellTop + CELL < 0 || cellTop > viewH) continue;
+          const py = row * CELL + 1;
+          if (py + BLOCK_SIZE < 0 || py > viewH) continue;
 
-          for (let dx = -maxBound; dx <= maxBound; dx++) {
+          for (let dx = -bound; dx <= bound; dx++) {
             const dist = Math.hypot(dx, dy);
-            if (dist >= MAX_RADIUS_CELLS) continue;
+            const band = Math.abs(dist - front);
+            if (band > RING_THICKNESS) continue;
 
             const col = ripple.originCol + dx;
-            const cellLeft = col * CELL;
-            if (cellLeft + CELL < 0 || cellLeft > viewW) continue;
+            const px = col * CELL + 1;
+            if (px + BLOCK_SIZE < 0 || px > viewW) continue;
 
             const noise = hashCell(col, row, ripple.seed);
-            const cellDelay = noise * MAX_CELL_DELAY_MS;
-            const localElapsed = rawElapsed - cellDelay;
-            if (localElapsed <= 0 || localElapsed >= RIPPLE_DURATION_MS) continue;
+            const edgeFactor = band / RING_THICKNESS;
+            // Smooth ring falloff + subtle deterministic dissolve without abrupt binary popping.
+            const ringFalloff = Math.pow(1 - edgeFactor, 1.45);
+            const dissolveEdge = 0.08 + progress * 0.56 + edgeFactor * 0.2;
+            const dissolve = smoothstep(dissolveEdge - 0.22, dissolveEdge + 0.24, noise + 0.18);
 
-            const localProgress = localElapsed / RIPPLE_DURATION_MS;
-            const currentRadius = easeOutQuart(localProgress) * MAX_RADIUS_CELLS;
-
-            // Smooth Gaussian wavefront so each cell fades in & out fluidly.
-            const delta = dist - currentRadius;
-            if (Math.abs(delta) > RING_WIDTH_CELLS * 1.45) continue;
-            const wave = Math.exp(-(delta * delta) / twoSigmaSq);
-
-            // Soft radial feather so outer perimeter evaporates to zero with no hard ring.
-            const radialFeather = Math.pow(
-              Math.max(0, 1 - dist / MAX_RADIUS_CELLS),
-              1.65,
-            );
-
-            // Smooth continuous dissolve instead of abrupt binary hash cutoff.
-            const dissolveEdge = 0.06 + localProgress * 0.68;
-            const dissolve = smoothstep(dissolveEdge - 0.24, dissolveEdge + 0.28, noise + 0.22);
-
-            // Smooth global temporal fade-in & lingering decay.
-            const temporalFade =
-              smoothstep(0, 0.1, localProgress) * Math.pow(1 - localProgress, 1.35);
-
-            const intensity = wave * radialFeather * dissolve * temporalFade;
-            const alpha = Math.min(PEAK_ALPHA, intensity * PEAK_ALPHA * 1.55);
-            if (alpha < 0.01) continue;
-
-            // Gentle droplet scale bloom centered within each grid cell.
-            const normIntensity = Math.min(1, intensity * 1.5);
-            const size = BASE_BLOCK * (0.45 + 0.55 * normIntensity);
-            const offset = (CELL - size) * 0.5;
+            const alpha = Math.min(PEAK_ALPHA, ringFalloff * envelope * dissolve * PEAK_ALPHA * 1.45);
+            if (alpha < 0.015) continue;
 
             const useAccent = (col * 3 + row * 7 + ripple.seed) % 3 === 0;
             ctx.fillStyle = `rgba(${useAccent ? accentRgb : primaryRgb}, ${alpha.toFixed(3)})`;
-            ctx.fillRect(cellLeft + offset, cellTop + offset, size, size);
+            ctx.fillRect(px, py, BLOCK_SIZE, BLOCK_SIZE);
           }
         }
       }
