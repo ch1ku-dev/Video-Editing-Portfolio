@@ -6,9 +6,9 @@ import { readDomTheme, subscribeToTheme } from "./theme";
 const INTERACTIVE_QUERY =
   "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-const LIGHT_BASE_RGB = [74, 86, 126] as const; // #4A567E
-const LIGHT_MID_RGB = [92, 103, 142] as const; // #5C678E
-const LIGHT_PEAK_RGB = [120, 130, 168] as const; // #7882A8
+const LIGHT_BASE_RGB = [22, 24, 36] as const; // #161824
+const LIGHT_MID_RGB = [56, 72, 173] as const; // #3848AD
+const LIGHT_PEAK_RGB = [52, 67, 166] as const; // #3443A6
 
 const DARK_BASE_RGB = [189, 147, 104] as const; // #BD9368
 const DARK_MID_RGB = [213, 178, 136] as const; // #D5B288

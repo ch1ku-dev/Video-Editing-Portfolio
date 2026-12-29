@@ -1,6 +1,6 @@
 .site-footer {
-  --grid-line: rgba(74, 86, 126, 0.13);
-  --grid-tick: #4a567e;
+  --grid-line: rgba(22, 24, 36, 0.1);
+  --grid-tick: #3443a6;
   position: relative;
   z-index: 1;
   padding-block: clamp(32px, 5vw, 72px) clamp(28px, 3.6vw, 48px);
@@ -74,7 +74,7 @@
   font-family: var(--serif);
   font-size: 1.12em;
   font-weight: 400;
-  color: #5c678e;
+  color: #3848ad;
 }
 
 .footer-arrow-cell {
@@ -90,10 +90,10 @@
   width: clamp(68px, 7.6vw, 108px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(74, 86, 126, 0.24);
+  border: 1px solid rgba(36, 48, 128, 0.24);
   border-radius: 50%;
   background: color-mix(in srgb, var(--surface) 76%, transparent);
-  color: #4a567e;
+  color: #3443a6;
   transition:
     background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -103,10 +103,12 @@
 
 .footer-cta-orb:hover,
 .footer-cta-orb:focus-visible {
-  background: #4a567e;
-  border-color: #4a567e;
-  color: #f5f6fc;
-  box-shadow: 0 12px 30px rgba(74, 86, 126, 0.18);
+  background: #3443a6;
+  border-color: rgba(36, 48, 128, 0.32);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 30px rgba(36, 48, 128, 0.22);
 }
 
 .footer-cta-orb svg {
@@ -137,7 +139,7 @@
 
 .footer-brand-name {
   margin: 0;
-  color: #4a567e;
+  color: #161824;
   font: italic 400 clamp(32px, 3.6vw, 48px)/0.95 var(--serif);
 }
 
@@ -185,7 +187,7 @@
 
 .footer-email-btn:hover,
 .footer-email-btn:focus-visible {
-  color: #4a567e;
+  color: #3443a6;
 }
 
 .footer-email-icon {
@@ -195,7 +197,7 @@
 }
 
 .footer-email-btn:hover .footer-email-icon {
-  color: #4a567e;
+  color: #3443a6;
 }
 
 .footer-copied-badge {
@@ -203,8 +205,8 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #4a567e;
-  color: #f5f6fc;
+  background: #3443a6;
+  color: #ffffff;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -253,9 +255,9 @@
 }
 
 .footer-socials a.footer-socialIcon:is(:hover, :focus-visible) {
-  border-color: #4a567e;
+  border-color: #3443a6;
   background: var(--surface);
-  color: #4a567e;
+  color: #3443a6;
 }
 
 .footer-colophon {
@@ -312,7 +314,7 @@
   font-size: clamp(3.3rem, 15.8vw, 14.5rem);
   line-height: 0.88;
   letter-spacing: -0.03em;
-  color: #4a567e;
+  color: #161824;
   cursor: default;
   user-select: none;
   padding-top: 16px;
@@ -322,7 +324,7 @@
   display: inline-block;
   transform-origin: bottom center;
   will-change: transform;
-  color: #4a567e;
+  color: #161824;
 }
 
 @media (min-width: 640px) {
