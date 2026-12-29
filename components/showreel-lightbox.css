@@ -79,13 +79,17 @@ html:has(.showreel-lightbox[open]) {
 }
 
 .showreel-lightbox-spec {
-  padding: 3px 8px;
-  border: 1px solid var(--stroke);
-  border-radius: 999px;
-  background: var(--background);
-  color: var(--text-label);
+  padding: 4px 10px;
+  border: 1px solid var(--glass-control-border);
+  border-radius: 9999px;
+  background: var(--glass-control-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--glass-control-shadow);
+  color: var(--glass-pill-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 9px;
+  font-size: 9.5px;
+  font-weight: 600;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
@@ -162,12 +166,17 @@ html:has(.showreel-lightbox[open]) {
 }
 
 .showreel-lightbox-hint {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgb(25 31 54 / 82%);
-  color: var(--on-media);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  border: 1px solid var(--glass-pill-border);
+  border-radius: 9999px;
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--glass-pill-text);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 

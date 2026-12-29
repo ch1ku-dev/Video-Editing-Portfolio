@@ -62,39 +62,41 @@
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border: 1px solid rgb(173 187 218 / 38%);
-  border-radius: 999px;
-  background: rgb(25 31 54 / 78%);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--on-media);
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--glass-pill-border);
+  border-radius: 9999px;
+  background: var(--glass-pill-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+  box-shadow: var(--glass-pill-shadow);
+  color: var(--glass-pill-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   line-height: 1;
   text-transform: uppercase;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ba-label-before {
   left: clamp(12px, 1.8vw, 20px);
-  color: rgb(245 242 249 / 92%);
+  color: var(--glass-pill-text);
 }
 
 .ba-label-after {
   right: clamp(12px, 1.8vw, 20px);
+  color: var(--glass-pill-text);
 }
 
 .ba-label-after::before {
   content: "";
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--glass-pill-accent);
 }
 
 .ba-label[data-hidden="true"] {

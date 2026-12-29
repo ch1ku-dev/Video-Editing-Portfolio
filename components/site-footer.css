@@ -278,9 +278,12 @@
   max-width: 100%;
   margin: 12px 0 14px;
   padding: 6px 12px;
-  border: 1px solid rgba(75, 91, 176, 0.24);
-  border-radius: 999px;
-  background: rgba(75, 91, 176, 0.1);
+  border: 1px solid var(--glass-control-border);
+  border-radius: 9999px;
+  background: var(--glass-control-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: var(--glass-control-shadow);
   color: #3b499e;
   font-size: 12.5px;
   font-weight: 500;
@@ -442,8 +445,9 @@
 }
 
 [data-theme="dark"] .footer-copied-badge {
-  background: #b58a5c;
-  color: #141210;
+  border: 1px solid var(--glass-active-border);
+  background: var(--glass-active-bg);
+  color: var(--glass-active-text);
 }
 
 [data-theme="dark"] .footer-socials .footer-socialIcon {
