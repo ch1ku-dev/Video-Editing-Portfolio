@@ -83,10 +83,10 @@ html:has(.showreel-lightbox[open]) {
   border: 1px solid var(--glass-control-border);
   border-radius: 9999px;
   background: var(--glass-control-bg);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
   box-shadow: var(--glass-control-shadow);
-  color: var(--glass-pill-text);
+  color: var(--glass-control-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 9.5px;
   font-weight: 600;
@@ -166,14 +166,15 @@ html:has(.showreel-lightbox[open]) {
 }
 
 .showreel-lightbox-hint {
-  padding: 6px 12px;
+  padding: 5px 11px;
   border: 1px solid var(--glass-pill-border);
   border-radius: 9999px;
   background: var(--glass-pill-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(175%);
-  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
   box-shadow: var(--glass-pill-shadow);
   color: var(--glass-pill-text);
+  text-shadow: var(--glass-pill-text-shadow);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;

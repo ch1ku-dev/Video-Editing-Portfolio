@@ -442,14 +442,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--glass-pill-border);
+  padding: 5px 11px;
+  border: 1px solid var(--glass-control-border);
   border-radius: 9999px;
-  background: var(--glass-pill-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(175%);
-  backdrop-filter: blur(16px) saturate(175%);
-  box-shadow: var(--glass-pill-shadow);
-  color: var(--glass-pill-text);
+  background: var(--glass-control-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: var(--glass-control-shadow);
+  color: var(--glass-control-text);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -464,14 +464,12 @@
 
 .flagship-badge-star {
   flex: 0 0 auto;
-  color: var(--glass-pill-accent);
+  color: var(--glass-control-accent);
 }
 
 .flagship-showcase:hover .flagship-badge {
-  border-color: rgba(255, 255, 255, 0.94);
-  box-shadow:
-    0 6px 18px rgba(26, 29, 43, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  border-color: var(--glass-active-border);
+  box-shadow: var(--glass-active-shadow);
 }
 
 .flagship-category {
@@ -558,32 +556,6 @@
   border-color: rgba(189, 147, 104, 0.15);
   background: rgba(23, 22, 19, 0.84);
   box-shadow: 0 22px 54px -16px rgba(0, 0, 0, 0.56);
-}
-
-[data-theme="dark"] .flagship-badge {
-  border-color: rgba(200, 151, 101, 0.3);
-  background: linear-gradient(
-    180deg,
-    rgba(28, 26, 23, 0.76) 0%,
-    rgba(18, 17, 15, 0.66) 100%
-  );
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  color: #eae5dc;
-}
-
-[data-theme="dark"] .flagship-badge-star {
-  color: #c89765;
-}
-
-[data-theme="dark"] .flagship-showcase:hover .flagship-badge {
-  border-color: rgba(200, 151, 101, 0.5);
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 [data-theme="dark"] .flagship-footer {
