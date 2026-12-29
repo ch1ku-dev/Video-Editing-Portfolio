@@ -177,14 +177,21 @@ export function PixelRippleLayer() {
 
       const originCol = Math.round(event.clientX / CELL);
       const originRow = Math.round(event.clientY / CELL);
+      const createdAt = performance.now();
 
       ripples.push({
         originCol,
         originRow,
-        startTime: performance.now(),
+        startTime: createdAt,
         seed: seedCounter++,
       });
       if (ripples.length > 6) ripples.shift();
+
+      window.dispatchEvent(
+        new CustomEvent("koi:ripple-attract", {
+          detail: { x: event.clientX, y: event.clientY, createdAt },
+        }),
+      );
       ensureLoop();
     };
 

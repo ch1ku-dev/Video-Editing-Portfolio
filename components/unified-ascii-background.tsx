@@ -160,6 +160,10 @@ export function UnifiedAsciiBackground() {
     let creatures: Creature[] = [];
     const wakeParticles: WakeParticle[] = [];
     const activeRipples = new Map<number, number>(); // cellKey -> age (seconds)
+    const ATTRACT_LIFETIME_MS = 3200;
+    const ATTRACT_ORBIT_RADIUS = 45;
+    const MAX_ATTRACT_TARGETS = 3;
+    const attractTargets: Array<{ x: number; y: number; createdAt: number }> = [];
 
     const cellDensity = new Map<number, number>();
     const cellPalette = new Map<number, number>();
@@ -453,15 +457,66 @@ export function UnifiedAsciiBackground() {
         // Update marine creatures only when visible or fading
         if (koiAlpha > 0.004) {
           simTime += dt;
+          const nowMs = performance.now();
+          while (
+            attractTargets.length > 0 &&
+            nowMs - attractTargets[0].createdAt >= ATTRACT_LIFETIME_MS
+          ) {
+            attractTargets.shift();
+          }
+
+          const activeTarget =
+            attractTargets.length > 0
+              ? attractTargets[attractTargets.length - 1]
+              : null;
+          const targetStrength = activeTarget
+            ? Math.pow(
+                Math.max(
+                  0,
+                  1 - (nowMs - activeTarget.createdAt) / ATTRACT_LIFETIME_MS,
+                ),
+                1.8,
+              )
+            : 0;
+
           const pad = 160;
           for (let i = 0; i < creatures.length; i++) {
             const c = creatures[i];
             const wander =
               Math.sin(simTime * 0.28 + c.turnOffset) * 0.26 +
               Math.sin(simTime * 0.13 + c.turnOffset * 2.1) * 0.14;
-            c.angle += wander * dt;
+            c.angle += wander * dt * (1 - targetStrength * 0.45);
 
-            if (pointer.active) {
+            let speedMult = 1;
+            if (activeTarget && targetStrength > 0.005) {
+              const rx = activeTarget.x - c.x;
+              const ry = activeTarget.y - c.y;
+              const rDist = Math.hypot(rx, ry);
+              if (rDist > 0.5) {
+                const toAngle = Math.atan2(ry, rx);
+                // Smoothly blend radial pull into gentle tangential orbit within ~45px to prevent jitter.
+                const orbitDir = i % 2 === 0 ? 1 : -1;
+                const tangentAngle = toAngle + (Math.PI / 2) * orbitDir;
+                const orbitBlend = Math.max(
+                  0,
+                  Math.min(1, 1 - (rDist - ATTRACT_ORBIT_RADIUS * 0.55) / ATTRACT_ORBIT_RADIUS),
+                );
+                const desiredAngle =
+                  toAngle + normalizeAngle(tangentAngle - toAngle) * orbitBlend;
+                const diff = normalizeAngle(desiredAngle - c.angle);
+                const maxTurn = 2.1 * dt;
+                const turnStep = Math.max(
+                  -maxTurn,
+                  Math.min(maxTurn, diff * 1.9 * dt),
+                );
+                c.angle += turnStep * targetStrength;
+
+                const approachFactor = Math.min(1, rDist / 160);
+                speedMult = 1 + 0.25 * targetStrength * (0.35 + 0.65 * approachFactor);
+              }
+            }
+
+            if (pointer.active && targetStrength < 0.15) {
               const dx = c.x - pointer.x;
               const dy = c.y - pointer.y;
               const dist = Math.hypot(dx, dy);
@@ -472,8 +527,8 @@ export function UnifiedAsciiBackground() {
               }
             }
 
-            c.x += Math.cos(c.angle) * c.speed * dt;
-            c.y += Math.sin(c.angle) * c.speed * dt;
+            c.x += Math.cos(c.angle) * c.speed * speedMult * dt;
+            c.y += Math.sin(c.angle) * c.speed * speedMult * dt;
 
             let wrapped = false;
             if (c.x < -pad) {
@@ -780,9 +835,39 @@ export function UnifiedAsciiBackground() {
       if (!isCalmStatic()) ensureLoop();
     });
 
+    const onRippleAttract = (event: Event) => {
+      if (reducedMotion.matches) return;
+      const custom = event as CustomEvent<{
+        x?: number;
+        y?: number;
+        createdAt?: number;
+      }>;
+      const detail = custom.detail;
+      if (
+        !detail ||
+        typeof detail.x !== "number" ||
+        typeof detail.y !== "number"
+      ) {
+        return;
+      }
+      attractTargets.push({
+        x: detail.x,
+        y: detail.y,
+        createdAt:
+          typeof detail.createdAt === "number"
+            ? detail.createdAt
+            : performance.now(),
+      });
+      if (attractTargets.length > MAX_ATTRACT_TARGETS) {
+        attractTargets.shift();
+      }
+      if (!isCalmStatic()) ensureLoop();
+    };
+
     resize();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("koi:ripple-attract", onRippleAttract);
     document.addEventListener("mouseleave", onPointerLeave, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
     reducedMotion.addEventListener("change", onMotionChange);
@@ -799,6 +884,7 @@ export function UnifiedAsciiBackground() {
       stopLoop();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("koi:ripple-attract", onRippleAttract);
       document.removeEventListener("mouseleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotion.removeEventListener("change", onMotionChange);
