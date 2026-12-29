@@ -11,13 +11,22 @@
   color: var(--hero-name-color, #1a1d2b);
 }
 
+/* Single steady italic serif word with continuous right-to-left gradient */
 .hero-title-accent {
+  display: inline-block;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.034em;
   padding-right: 0.08em;
   margin-right: -0.08em;
+  padding-left: 0.04em;
+  margin-left: -0.04em;
+  background-image: var(--serif-accent-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .hero-char-enter {
@@ -30,26 +39,15 @@
   will-change: transform;
 }
 
-/* Unified seamless right-to-left gradient across "Mandal." character spans */
-.hero-char-accent {
-  padding-right: 0.08em;
-  margin-right: -0.08em;
-  background-image: var(--serif-accent-gradient);
-  background-size: calc(var(--char-count, 7) * 100%) 100%;
-  background-position: calc(
-      var(--char-index, 0) / (var(--char-count, 7) - 1) * 100%
-    )
-    0;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hero-char-enter {
     animation: hero-char-settle 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: calc(var(--enter-index, 0) * 28ms + 40ms);
+  }
+
+  .hero-accent-enter {
+    animation: hero-char-settle 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: 220ms;
   }
 }
 

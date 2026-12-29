@@ -5,9 +5,7 @@ import { readDomTheme, subscribeToTheme } from "./theme";
 import "./interactive-hero-title.css";
 
 const FIRST_CHARS = Array.from("Soumen");
-const LAST_CHARS = Array.from("Mandal.");
-const LAST_COUNT = LAST_CHARS.length;
-const TOTAL_CHARS = FIRST_CHARS.length + LAST_COUNT;
+const FIRST_COUNT = FIRST_CHARS.length;
 
 const INTERACTIVE_QUERY =
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
@@ -31,18 +29,18 @@ function mixRgb(
 }
 
 export function InteractiveHeroTitle() {
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstWordRef = useRef<HTMLSpanElement>(null);
   const charRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
-    const heading = headingRef.current;
-    if (!heading) return;
+    const word = firstWordRef.current;
+    if (!word) return;
 
     const preference = window.matchMedia(INTERACTIVE_QUERY);
     let isDark = readDomTheme() === "dark";
-    let centers: Array<{ x: number; y: number }> = [];
-    const influences = new Array<number>(TOTAL_CHARS).fill(0);
-    let pointer: { x: number; y: number } | null = null;
+    let centers: number[] = [];
+    const influences = new Array<number>(FIRST_COUNT).fill(0);
+    let targetX: number | null = null;
     let rafId = 0;
     let prevTime = 0;
     let active = true;
@@ -55,7 +53,6 @@ export function InteractiveHeroTitle() {
         if (!el) continue;
         el.style.transform = "";
         el.style.color = "";
-        el.style.filter = "";
       }
       influences.fill(0);
     };
@@ -66,14 +63,11 @@ export function InteractiveHeroTitle() {
     });
 
     const measure = () => {
-      const box = heading.getBoundingClientRect();
+      const box = word.getBoundingClientRect();
       centers = charRefs.current.map((el) => {
-        if (!el) return { x: -9999, y: -9999 };
+        if (!el) return -9999;
         const r = el.getBoundingClientRect();
-        return {
-          x: r.left - box.left + r.width / 2,
-          y: r.top - box.top + r.height / 2,
-        };
+        return r.left - box.left + r.width / 2;
       });
     };
 
@@ -89,20 +83,15 @@ export function InteractiveHeroTitle() {
 
       let moving = false;
 
-      for (let i = 0; i < TOTAL_CHARS; i++) {
+      for (let i = 0; i < FIRST_COUNT; i++) {
         const el = charRefs.current[i];
         if (!el) continue;
 
         let target = 0;
-        if (pointer !== null) {
-          const c = centers[i];
-          if (c) {
-            const dx = c.x - pointer.x;
-            const dy = (c.y - pointer.y) * 1.1;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < (INFLUENCE_RADIUS * 1.8) ** 2) {
-              target = Math.exp(-distSq / twoSigmaSq);
-            }
+        if (targetX !== null) {
+          const dx = (centers[i] ?? -9999) - targetX;
+          if (Math.abs(dx) < INFLUENCE_RADIUS * 1.8) {
+            target = Math.exp(-(dx * dx) / twoSigmaSq);
           }
         }
 
@@ -112,31 +101,21 @@ export function InteractiveHeroTitle() {
 
         if (w > 0.002) {
           moving = true;
-          const isAccent = i >= FIRST_CHARS.length;
           const liftY = -5 * w;
           const scale = 1 + 0.045 * w;
-
-          if (isAccent) {
-            const tilt = -2 * w;
-            const brightness = 1 + 0.12 * w;
-            el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${tilt.toFixed(2)}deg)`;
-            el.style.filter = `brightness(${brightness.toFixed(3)})`;
-          } else {
-            el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-            el.style.color = mixRgb(
-              isDark ? DARK_FIRST_BASE : LIGHT_FIRST_BASE,
-              isDark ? DARK_FIRST_PEAK : LIGHT_FIRST_PEAK,
-              w,
-            );
-          }
+          el.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          el.style.color = mixRgb(
+            isDark ? DARK_FIRST_BASE : LIGHT_FIRST_BASE,
+            isDark ? DARK_FIRST_PEAK : LIGHT_FIRST_PEAK,
+            w,
+          );
         } else {
           if (el.style.transform !== "") el.style.transform = "";
           if (el.style.color !== "") el.style.color = "";
-          if (el.style.filter !== "") el.style.filter = "";
         }
       }
 
-      if (moving || pointer !== null) {
+      if (moving || targetX !== null) {
         rafId = window.requestAnimationFrame(tick);
       } else {
         prevTime = 0;
@@ -152,21 +131,21 @@ export function InteractiveHeroTitle() {
     const onPointerEnter = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       measure();
-      const box = heading.getBoundingClientRect();
-      pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+      const box = word.getBoundingClientRect();
+      targetX = event.clientX - box.left;
       ensureLoop();
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       if (centers.length === 0) measure();
-      const box = heading.getBoundingClientRect();
-      pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+      const box = word.getBoundingClientRect();
+      targetX = event.clientX - box.left;
       ensureLoop();
     };
 
     const onPointerLeave = () => {
-      pointer = null;
+      targetX = null;
       ensureLoop();
     };
 
@@ -178,7 +157,7 @@ export function InteractiveHeroTitle() {
         rafId = 0;
       }
       prevTime = 0;
-      pointer = null;
+      targetX = null;
       clearStyles();
 
       if (!preference.matches) return;
@@ -191,14 +170,14 @@ export function InteractiveHeroTitle() {
       resizeObserver = new ResizeObserver(() => {
         if (active && preference.matches) measure();
       });
-      resizeObserver.observe(heading);
+      resizeObserver.observe(word);
 
       listeners = new AbortController();
       const opts = { passive: true, signal: listeners.signal };
-      heading.addEventListener("pointerenter", onPointerEnter, opts);
-      heading.addEventListener("pointermove", onPointerMove, opts);
-      heading.addEventListener("pointerleave", onPointerLeave, opts);
-      heading.addEventListener("pointercancel", onPointerLeave, opts);
+      word.addEventListener("pointerenter", onPointerEnter, opts);
+      word.addEventListener("pointermove", onPointerMove, opts);
+      word.addEventListener("pointerleave", onPointerLeave, opts);
+      word.addEventListener("pointercancel", onPointerLeave, opts);
     };
 
     setup();
@@ -216,14 +195,9 @@ export function InteractiveHeroTitle() {
   }, []);
 
   return (
-    <h1
-      ref={headingRef}
-      id="hero-title"
-      className="studio-hero-title"
-      aria-label="Soumen Mandal."
-    >
+    <h1 id="hero-title" className="studio-hero-title" aria-label="Soumen Mandal.">
       <span className="studio-name-mask" aria-hidden="true">
-        <span className="hero-title-line hero-title-first">
+        <span ref={firstWordRef} className="hero-title-line hero-title-first">
           {FIRST_CHARS.map((char, index) => (
             <span
               key={`f-${index}`}
@@ -243,31 +217,7 @@ export function InteractiveHeroTitle() {
         </span>
       </span>
       <span className="studio-name-mask" aria-hidden="true">
-        <em className="hero-title-line hero-title-accent">
-          {LAST_CHARS.map((char, index) => {
-            const globalIndex = FIRST_CHARS.length + index;
-            return (
-              <span
-                key={`l-${index}`}
-                className="hero-char-enter"
-                style={{ ["--enter-index" as string]: globalIndex }}
-              >
-                <span
-                  ref={(el) => {
-                    charRefs.current[globalIndex] = el;
-                  }}
-                  className="hero-char hero-char-accent"
-                  style={{
-                    ["--char-count" as string]: LAST_COUNT,
-                    ["--char-index" as string]: index,
-                  }}
-                >
-                  {char}
-                </span>
-              </span>
-            );
-          })}
-        </em>
+        <em className="hero-title-accent hero-accent-enter">Mandal.</em>
       </span>
     </h1>
   );
