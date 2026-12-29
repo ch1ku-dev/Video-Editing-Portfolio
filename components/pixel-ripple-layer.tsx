@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import { readDomTheme, subscribeToTheme } from "./theme";
 
 const CELL = 10;
-const BLOCK_SIZE = CELL - 2; // 8px square pixels aligned to 10px ASCII koi grid
-const RIPPLE_DURATION_MS = 700;
-const MAX_RADIUS_CELLS = 9.5; // ~95px radial reach
-const RING_THICKNESS = 2.6;
-const PEAK_ALPHA = 0.24;
+const BLOCK_SIZE = CELL - 2; // 8px crisp square pixels with 2px gap
+const RIPPLE_DURATION_MS = 850;
+const MAX_RADIUS_CELLS = 15; // ~150px radial reach
+const RING_THICKNESS = 4.2;
+const PEAK_ALPHA = 0.5;
 
 const INTERACTIVE_SELECTOR = [
   "a",
@@ -22,7 +22,6 @@ const INTERACTIVE_SELECTOR = [
   "summary",
   '[role="button"]',
   '[role="link"]',
-  "[tabindex]",
   '[data-cursor="play" i]',
   '[data-cursor="scrub" i]',
   '[data-cursor="drag" i]',
@@ -43,7 +42,10 @@ interface PixelRipple {
 
 /** Deterministic integer coordinate hash in [0, 1). */
 function hashCell(col: number, row: number, seed: number): number {
-  let n = Math.imul(col, 374761393) + Math.imul(row, 668265263) + Math.imul(seed, 1442695041);
+  let n =
+    Math.imul(col, 374761393) +
+    Math.imul(row, 668265263) +
+    Math.imul(seed, 1442695041);
   n = (n ^ (n >>> 13)) >>> 0;
   n = Math.imul(n, 1274126177) >>> 0;
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
@@ -54,8 +56,9 @@ function easeOutCubic(t: number): number {
 }
 
 /**
- * Lightweight grid-aligned pixel ripple dissolve on non-clickable canvas clicks.
- * Shares the 10px grid pitch of UnifiedAsciiBackground without altering the koi loop.
+ * Grid-aligned pixel ripple dissolve triggered by clicking non-clickable blank areas.
+ * Renders at z-index 1 (above page backgrounds/grid, pointer-events: none) without
+ * touching the ASCII koi animation or custom cursor.
  */
 export function PixelRippleLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -78,8 +81,8 @@ export function PixelRippleLayer() {
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewW = window.innerWidth;
-      viewH = window.innerHeight;
+      viewW = Math.max(window.innerWidth, document.documentElement.clientWidth, 1);
+      viewH = Math.max(window.innerHeight, document.documentElement.clientHeight, 1);
       canvas.width = Math.max(1, Math.floor(viewW * dpr));
       canvas.height = Math.max(1, Math.floor(viewH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -98,7 +101,7 @@ export function PixelRippleLayer() {
 
       const alive: PixelRipple[] = [];
       const primaryRgb = isDark ? "200, 151, 101" : "75, 91, 176";
-      const accentRgb = isDark ? "230, 190, 148" : "123, 140, 230";
+      const accentRgb = isDark ? "235, 195, 150" : "110, 128, 226";
 
       for (let i = 0; i < ripples.length; i++) {
         const ripple = ripples[i];
@@ -109,7 +112,7 @@ export function PixelRippleLayer() {
 
         const eased = easeOutCubic(Math.max(0, progress));
         const front = eased * MAX_RADIUS_CELLS;
-        const globalFade = 1 - eased;
+        const globalFade = Math.pow(1 - progress, 1.35);
         const bound = Math.ceil(front + RING_THICKNESS);
 
         for (let dy = -bound; dy <= bound; dy++) {
@@ -127,17 +130,20 @@ export function PixelRippleLayer() {
             if (px + BLOCK_SIZE < 0 || px > viewW) continue;
 
             const noise = hashCell(col, row, ripple.seed);
-            // Organic pixel-dissolve threshold: cells drop out smoothly as the wave fades.
-            const threshold = 0.22 + progress * 0.62;
+            // Wide trailing dissolve: inner ring edge breaks into scattered pixels as wave fades.
+            const edgeFactor = band / RING_THICKNESS;
+            const threshold = 0.08 + progress * 0.56 + edgeFactor * 0.24;
             if (noise < threshold) continue;
 
-            const ringProfile = 1 - band / RING_THICKNESS;
-            const jitter = 0.55 + (noise - threshold) / Math.max(1 - threshold, 0.01) * 0.45;
+            const ringProfile = 1 - edgeFactor;
+            const shimmer =
+              0.62 +
+              ((noise - threshold) / Math.max(1 - threshold, 0.01)) * 0.38;
             const alpha = Math.min(
               PEAK_ALPHA,
-              ringProfile * ringProfile * globalFade * jitter * PEAK_ALPHA * 1.45,
+              ringProfile * globalFade * shimmer * PEAK_ALPHA * 1.4,
             );
-            if (alpha < 0.012) continue;
+            if (alpha < 0.018) continue;
 
             const useAccent = (col * 3 + row * 7 + ripple.seed) % 3 === 0;
             ctx.fillStyle = `rgba(${useAccent ? accentRgb : primaryRgb}, ${alpha.toFixed(3)})`;
@@ -178,7 +184,6 @@ export function PixelRippleLayer() {
         startTime: performance.now(),
         seed: seedCounter++,
       });
-      // Keep active ripple count bounded during rapid clicking.
       if (ripples.length > 6) ripples.shift();
       ensureLoop();
     };
@@ -199,6 +204,8 @@ export function PixelRippleLayer() {
     };
 
     resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(document.documentElement);
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     reducedMotion.addEventListener("change", onMotionChange);
@@ -206,6 +213,7 @@ export function PixelRippleLayer() {
     return () => {
       active = false;
       unsubscribeTheme();
+      resizeObserver.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
@@ -220,9 +228,9 @@ export function PixelRippleLayer() {
       style={{
         position: "fixed",
         inset: 0,
-        zIndex: 0,
-        width: "100%",
-        height: "100%",
+        zIndex: 1,
+        width: "100vw",
+        height: "100vh",
         pointerEvents: "none",
       }}
     />
