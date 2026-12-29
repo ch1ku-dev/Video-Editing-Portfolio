@@ -3,22 +3,34 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 101;
+  z-index: 9999;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
   will-change: transform, opacity;
-  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cc-follower-ring {
   display: block;
-  width: 6px;
-  height: 6px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
-  border: 0;
-  background: rgba(75, 91, 176, 0.52);
+  border: 1.5px solid rgba(75, 91, 176, 0.65);
+  background: transparent;
   pointer-events: none;
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    border-color 240ms ease;
+}
+
+.cc-follower[data-hover="true"] .cc-follower-ring {
+  width: 34px;
+  height: 34px;
+  border-color: rgba(75, 91, 176, 0.85);
+  background: rgba(75, 91, 176, 0.07);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -26,12 +38,33 @@
     display: block;
   }
 
+  html.custom-cursor-active,
+  html.custom-cursor-active body,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role="button"],
+  html.custom-cursor-active summary,
+  html.custom-cursor-active label {
+    cursor: none !important;
+  }
+
+  html.custom-cursor-active :is(input, textarea, select, [contenteditable]:not([contenteditable="false"]), video[controls], iframe, dialog[open]),
+  html.custom-cursor-active :is(input, textarea, select, [contenteditable]:not([contenteditable="false"]), video[controls], iframe, dialog[open]) * {
+    cursor: auto !important;
+  }
+
   html.custom-cursor-active:has(dialog[open], :fullscreen) .cc-follower {
     opacity: 0 !important;
   }
 }
 
-/* Dark Mode (Espresso Onyx) subtle warm lerp dot */
+/* Dark Mode (Espresso Onyx) hollow circular ring */
 [data-theme="dark"] .cc-follower-ring {
-  background: rgba(200, 151, 101, 0.55);
+  border-color: rgba(200, 151, 101, 0.65);
+  background: transparent;
+}
+
+[data-theme="dark"] .cc-follower[data-hover="true"] .cc-follower-ring {
+  border-color: rgba(200, 151, 101, 0.85);
+  background: rgba(200, 151, 101, 0.08);
 }

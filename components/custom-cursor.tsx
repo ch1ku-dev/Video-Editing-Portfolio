@@ -7,12 +7,13 @@ const POINTER_QUERY =
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 const SUPPRESS_TARGETS =
   "input,textarea,select,[contenteditable]:not([contenteditable='false']),video[controls],iframe,dialog[open]";
+const INTERACTIVE_TARGETS = "a,button,[role='button']";
 
-const LERP_FACTOR = 0.14;
+const LERP_FACTOR = 0.2;
 
 /**
- * Lightweight, non-snapping lerp follower cursor.
- * Never locks onto, magnetizes, or distorts interactive controls.
+ * Lightweight, non-snapping circular ring custom cursor.
+ * Never locks onto, magnetizes, or discolors text underneath.
  */
 export function CustomCursor() {
   const followerRef = useRef<HTMLDivElement>(null);
@@ -30,16 +31,24 @@ export function CustomCursor() {
     let fy = -100;
     let initialized = false;
     let visible = false;
+    let hovering = false;
     let rafId = 0;
     let prevTime = 0;
     let active = true;
     let listeners: AbortController | undefined;
+
+    const setHovering = (next: boolean) => {
+      if (hovering === next) return;
+      hovering = next;
+      follower.dataset.hover = next ? "true" : "false";
+    };
 
     const setVisible = (show: boolean) => {
       if (visible === show) return;
       visible = show;
       root.classList.toggle("custom-cursor-active", show);
       follower.style.opacity = show ? "1" : "0";
+      if (!show) setHovering(false);
     };
 
     const tick = (now: number) => {
@@ -107,6 +116,26 @@ export function CustomCursor() {
         initialized = true;
       }
 
+      setHovering(Boolean(target.closest(INTERACTIVE_TARGETS)));
+      setVisible(true);
+      ensureLoop();
+    };
+
+    const handleMouseEnter = (event: MouseEvent) => {
+      if (!preference.matches) return;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      if (!target || target.closest(SUPPRESS_TARGETS) || document.fullscreenElement) {
+        return;
+      }
+      tx = event.clientX;
+      ty = event.clientY;
+      if (!initialized) {
+        fx = tx;
+        fy = ty;
+        follower.style.transform = `translate3d(${fx.toFixed(2)}px, ${fy.toFixed(2)}px, 0) translate(-50%, -50%)`;
+        initialized = true;
+      }
+      setHovering(Boolean(target.closest(INTERACTIVE_TARGETS)));
       setVisible(true);
       ensureLoop();
     };
@@ -125,6 +154,7 @@ export function CustomCursor() {
       listeners = new AbortController();
       const opts = { passive: true, signal: listeners.signal };
       window.addEventListener("pointermove", handleMove, opts);
+      document.addEventListener("mouseenter", handleMouseEnter, opts);
       document.addEventListener("mouseleave", handleMouseLeave, opts);
       window.addEventListener("blur", hideAll, opts);
       document.addEventListener(
