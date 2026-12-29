@@ -182,11 +182,33 @@ function MotionCard({
       )}
       {!showcase && item.featured && (
         <span className="motion-badge motion-badge-flagship">
-          FEATURED · FLAGSHIP
+          <svg
+            className="motion-badge-star"
+            width="11"
+            height="11"
+            viewBox="0 0 12 12"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M6 0.5C6.45 3.65 8.35 5.55 11.5 6C8.35 6.45 6.45 8.35 6 11.5C5.55 8.35 3.65 6.45 0.5 6C3.65 5.55 5.55 3.65 6 0.5Z" />
+          </svg>
+          <span>FEATURED</span>
         </span>
       )}
       {!showcase && !item.featured && shortForm?.featured && (
-        <span className="motion-badge">Featured</span>
+        <span className="motion-badge">
+          <svg
+            className="motion-badge-star"
+            width="11"
+            height="11"
+            viewBox="0 0 12 12"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M6 0.5C6.45 3.65 8.35 5.55 11.5 6C8.35 6.45 6.45 8.35 6 11.5C5.55 8.35 3.65 6.45 0.5 6C3.65 5.55 5.55 3.65 6 0.5Z" />
+          </svg>
+          <span>FEATURED</span>
+        </span>
       )}
       {featured && <span className="motion-badge">★ FEATURED SHOWREEL</span>}
       {item.videoAvailable && (

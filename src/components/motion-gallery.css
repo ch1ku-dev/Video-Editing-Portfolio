@@ -194,14 +194,45 @@
 .motion-badge {
   top: clamp(12px, 2.5vw, 30px);
   left: clamp(12px, 2.5vw, 30px);
-  padding: 6px 10px;
-  border: 1px solid rgb(112 145 230 / 60%);
-  border-radius: 999px;
-  background: rgb(25 31 54 / 82%);
-  color: var(--on-media);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(240, 243, 255, 0.64) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow:
+    0 4px 16px rgba(26, 29, 43, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #1a1d2b;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.motion-badge-star {
+  flex: 0 0 auto;
+  color: #4b5bb0;
+}
+
+.motion-card:is(:hover, :focus-visible) .motion-badge {
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 6px 18px rgba(26, 29, 43, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .motion-play {
@@ -273,14 +304,34 @@
 }
 
 .motion-badge-flagship {
-  border-color: rgb(245 242 249 / 38%);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
 }
 
+[data-theme="dark"] .motion-badge,
 [data-theme="dark"] .motion-badge-flagship {
-  border-color: rgba(213, 178, 136, 0.38);
-  background: rgba(14, 13, 12, 0.84);
-  color: #d5b288;
+  border-color: rgba(200, 151, 101, 0.3);
+  background: linear-gradient(
+    180deg,
+    rgba(28, 26, 23, 0.76) 0%,
+    rgba(18, 17, 15, 0.66) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #eae5dc;
+}
+
+[data-theme="dark"] .motion-badge-star {
+  color: #c89765;
+}
+
+[data-theme="dark"] .motion-card:is(:hover, :focus-visible) .motion-badge {
+  border-color: rgba(200, 151, 101, 0.5);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .motion-tile-featured .motion-title {

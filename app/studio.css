@@ -1280,9 +1280,6 @@ html[data-theme="dark"] ::selection {
   font-family: var(--display);
   letter-spacing: 0;
 }
-.work-page .motion-badge {
-  color: var(--on-media);
-}
 .work-page .motion-tile {
   scroll-margin-top: 10px;
 }
