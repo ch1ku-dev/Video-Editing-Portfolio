@@ -278,9 +278,9 @@
 }
 
 [data-theme="dark"] .motion-badge-flagship {
-  border-color: rgba(229, 195, 141, 0.42);
+  border-color: rgba(213, 178, 136, 0.38);
   background: rgba(14, 13, 12, 0.84);
-  color: #e5c38d;
+  color: #d5b288;
 }
 
 .motion-tile-featured .motion-title {
@@ -475,7 +475,7 @@ html:has(.motion-dialog[open]) {
 }
 
 [data-theme="dark"] .motion-dialog-panel {
-  border-color: rgba(200, 151, 101, 0.16);
+  border-color: rgba(189, 147, 104, 0.15);
   background: #171613;
   box-shadow: 0 32px 88px rgba(0, 0, 0, 0.72);
 }

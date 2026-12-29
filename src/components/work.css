@@ -385,8 +385,8 @@
 .flagship-play-overlay:hover .flagship-play-circle,
 .flagship-play-overlay:focus-visible .flagship-play-circle {
   transform: scale(1.07);
-  background: rgba(43, 58, 140, 0.86);
-  border-color: rgba(255, 255, 255, 0.72);
+  background: rgba(74, 86, 126, 0.88);
+  border-color: rgba(245, 246, 252, 0.64);
 }
 
 .flagship-play-overlay:focus-visible {
@@ -395,16 +395,16 @@
 }
 
 [data-theme="dark"] .flagship-play-circle {
-  border-color: rgba(229, 195, 141, 0.42);
+  border-color: rgba(213, 178, 136, 0.38);
   background: rgba(14, 13, 12, 0.62);
-  color: #e5e3db;
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .flagship-play-overlay:hover .flagship-play-circle,
 [data-theme="dark"] .flagship-play-overlay:focus-visible .flagship-play-circle {
-  background: rgba(200, 151, 101, 0.92);
-  border-color: rgba(229, 195, 141, 0.78);
-  color: #12100e;
+  background: rgba(181, 138, 92, 0.92);
+  border-color: rgba(213, 178, 136, 0.72);
+  color: #141210;
 }
 
 .flagship-media .work-player {
@@ -535,15 +535,15 @@
 }
 
 [data-theme="dark"] .flagship-showcase {
-  border-color: rgba(200, 151, 101, 0.16);
+  border-color: rgba(189, 147, 104, 0.15);
   background: rgba(23, 22, 19, 0.84);
   box-shadow: 0 22px 54px -16px rgba(0, 0, 0, 0.56);
 }
 
 [data-theme="dark"] .flagship-badge {
-  border-color: rgba(229, 195, 141, 0.35);
-  background: rgba(200, 151, 101, 0.12);
-  color: #e5c38d;
+  border-color: rgba(213, 178, 136, 0.32);
+  background: rgba(189, 147, 104, 0.12);
+  color: #d5b288;
 }
 
 [data-theme="dark"] .flagship-footer {

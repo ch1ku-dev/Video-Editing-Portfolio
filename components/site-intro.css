@@ -167,11 +167,11 @@
   background:
     radial-gradient(
       circle at 50% 50%,
-      rgba(200, 151, 101, 0.05),
+      rgba(189, 147, 104, 0.05),
       transparent 52%
     ),
     #0b0a09;
-  color: #e5e3db;
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .site-intro-brand {
@@ -193,11 +193,11 @@
 }
 
 [data-theme="dark"] .site-intro-words {
-  color: #e5e3db;
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .site-intro-dot {
-  color: #c89765;
+  color: #bd9368;
 }
 
 [data-theme="dark"] .site-intro-track {
@@ -208,18 +208,18 @@
   margin-top: 20px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(229, 227, 219, 0.1);
+  background: rgba(221, 217, 207, 0.1);
 }
 
 [data-theme="dark"] .site-intro-track > div {
   border-radius: 999px;
-  background: #c89765;
+  background: #b58a5c;
 }
 
 [data-theme="dark"] .site-intro-count {
   right: max(36px, env(safe-area-inset-right));
   bottom: max(32px, env(safe-area-inset-bottom));
-  color: #c89765;
+  color: #bd9368;
   font-variant-numeric: tabular-nums lining-nums;
   line-height: 0.86;
 }

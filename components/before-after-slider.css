@@ -201,17 +201,17 @@
 }
 
 [data-theme="dark"] .ba-handle-inner {
-  border-color: rgba(200, 151, 101, 0.34);
+  border-color: rgba(189, 147, 104, 0.32);
   background: rgba(23, 22, 19, 0.94);
-  color: #e5e3db;
+  color: #ddd9cf;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56);
 }
 
 [data-theme="dark"] .ba-slider:hover .ba-handle-inner,
 [data-theme="dark"] .ba-slider[data-dragging="true"] .ba-handle-inner,
 [data-theme="dark"] .ba-handle:focus-visible .ba-handle-inner {
-  border-color: #c89765;
-  color: #e5c38d;
+  border-color: #bd9368;
+  color: #d5b288;
   background: #24211c;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.66);
 }

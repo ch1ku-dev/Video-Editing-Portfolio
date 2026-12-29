@@ -1,6 +1,6 @@
 .site-footer {
-  --grid-line: rgba(43, 58, 140, 0.14);
-  --grid-tick: #2b3a8c;
+  --grid-line: rgba(74, 86, 126, 0.13);
+  --grid-tick: #4a567e;
   position: relative;
   z-index: 1;
   padding-block: clamp(32px, 5vw, 72px) clamp(28px, 3.6vw, 48px);
@@ -74,7 +74,7 @@
   font-family: var(--serif);
   font-size: 1.12em;
   font-weight: 400;
-  color: #2b3a8c;
+  color: #5c678e;
 }
 
 .footer-arrow-cell {
@@ -90,10 +90,10 @@
   width: clamp(68px, 7.6vw, 108px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(43, 58, 140, 0.34);
+  border: 1px solid rgba(74, 86, 126, 0.24);
   border-radius: 50%;
   background: color-mix(in srgb, var(--surface) 76%, transparent);
-  color: #2b3a8c;
+  color: #4a567e;
   transition:
     background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -103,10 +103,10 @@
 
 .footer-cta-orb:hover,
 .footer-cta-orb:focus-visible {
-  background: #2b3a8c;
-  border-color: #2b3a8c;
-  color: var(--accent-foreground);
-  box-shadow: 0 12px 30px rgba(43, 58, 140, 0.24);
+  background: #4a567e;
+  border-color: #4a567e;
+  color: #f5f6fc;
+  box-shadow: 0 12px 30px rgba(74, 86, 126, 0.18);
 }
 
 .footer-cta-orb svg {
@@ -137,7 +137,7 @@
 
 .footer-brand-name {
   margin: 0;
-  color: #2b3a8c;
+  color: #4a567e;
   font: italic 400 clamp(32px, 3.6vw, 48px)/0.95 var(--serif);
 }
 
@@ -185,7 +185,7 @@
 
 .footer-email-btn:hover,
 .footer-email-btn:focus-visible {
-  color: #2b3a8c;
+  color: #4a567e;
 }
 
 .footer-email-icon {
@@ -195,7 +195,7 @@
 }
 
 .footer-email-btn:hover .footer-email-icon {
-  color: #2b3a8c;
+  color: #4a567e;
 }
 
 .footer-copied-badge {
@@ -203,8 +203,8 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #2b3a8c;
-  color: var(--accent-foreground);
+  background: #4a567e;
+  color: #f5f6fc;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -253,9 +253,9 @@
 }
 
 .footer-socials a.footer-socialIcon:is(:hover, :focus-visible) {
-  border-color: #2b3a8c;
+  border-color: #4a567e;
   background: var(--surface);
-  color: #2b3a8c;
+  color: #4a567e;
 }
 
 .footer-colophon {
@@ -296,7 +296,7 @@
   font-size: clamp(3.3rem, 15.8vw, 14.5rem);
   line-height: 0.88;
   letter-spacing: -0.03em;
-  color: #2b3a8c;
+  color: #4a567e;
   cursor: default;
   user-select: none;
   padding-top: 16px;
@@ -306,7 +306,7 @@
   display: inline-block;
   transform-origin: bottom center;
   will-change: transform;
-  color: #2b3a8c;
+  color: #4a567e;
 }
 
 @media (min-width: 640px) {
@@ -367,7 +367,7 @@
 /* Dark Mode (Espresso Onyx) Architectural Footer */
 [data-theme="dark"] .site-footer {
   --grid-line: rgba(229, 227, 219, 0.08);
-  --grid-tick: #c89765;
+  --grid-tick: #bd9368;
 }
 
 [data-theme="dark"] .footer-arch-frame {
@@ -375,42 +375,42 @@
 }
 
 [data-theme="dark"] .footer-cta-heading {
-  color: #e5e3db;
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .footer-cta-heading em {
-  color: #c89765;
+  color: #bd9368;
 }
 
 [data-theme="dark"] .footer-cta-orb {
-  border-color: rgba(200, 151, 101, 0.26);
+  border-color: rgba(189, 147, 104, 0.24);
   background: #171613;
-  color: #e5e3db;
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .footer-cta-orb:hover,
 [data-theme="dark"] .footer-cta-orb:focus-visible {
-  background: #c89765;
-  border-color: rgba(229, 195, 141, 0.5);
-  color: #12100e;
+  background: #b58a5c;
+  border-color: rgba(213, 178, 136, 0.45);
+  color: #141210;
   box-shadow:
-    inset 0 1px 0 rgba(255, 245, 224, 0.3),
+    inset 0 1px 0 rgba(255, 245, 224, 0.26),
     0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
 [data-theme="dark"] .footer-brand-name {
-  color: #e5e3db;
+  color: #ddd9cf;
 }
 
 [data-theme="dark"] .footer-email-btn:hover,
 [data-theme="dark"] .footer-email-btn:focus-visible,
 [data-theme="dark"] .footer-email-btn:hover .footer-email-icon {
-  color: #c89765;
+  color: #bd9368;
 }
 
 [data-theme="dark"] .footer-copied-badge {
-  background: #c89765;
-  color: #12100e;
+  background: #b58a5c;
+  color: #141210;
 }
 
 [data-theme="dark"] .footer-socials .footer-socialIcon {
@@ -419,12 +419,12 @@
 }
 
 [data-theme="dark"] .footer-socials a.footer-socialIcon:is(:hover, :focus-visible) {
-  border-color: rgba(229, 195, 141, 0.42);
+  border-color: rgba(213, 178, 136, 0.38);
   background: #24211c;
-  color: #e5c38d;
+  color: #d5b288;
 }
 
 [data-theme="dark"] .kinetic-wordmark,
 [data-theme="dark"] .kinetic-wordmark-char {
-  color: #c89765;
+  color: #bd9368;
 }
