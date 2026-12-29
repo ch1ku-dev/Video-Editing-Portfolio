@@ -91,6 +91,10 @@
   grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
 }
 
+#featured-parle-g .motion-label {
+  display: block;
+}
+
 #featured-short-01 .motion-poster {
   object-position: center 28%;
 }

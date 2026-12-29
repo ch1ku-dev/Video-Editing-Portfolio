@@ -18,12 +18,29 @@ export interface Project {
   role: string;
   software: readonly string[];
   description: string;
+  featured?: boolean;
   order: number;
   homeFeaturedOrder?: number;
 }
 
 // Add media to public/videos and public/images, then add an entry here.
 export const projects: readonly Project[] = [
+  {
+    id: "parle-g",
+    title: "Parle-G — Not Just a Biscuit",
+    category: "Motion Graphics",
+    videoSrc: "/videos/parle-g.mp4",
+    posterSrc: "/thumbnails/parle-g.jpg",
+    posterAlt: "Parle-G — Not Just a Biscuit 16:9 brand documentary preview frame.",
+    type: "2.5D Documentary · Motion & Sound Design",
+    role: "2.5D Documentary · Motion & Sound Design",
+    software: ["After Effects", "Premiere Pro"],
+    description:
+      "16:9 brand documentary tracing Parle-G's journey from 1939 Vile Parle to Indian tea stalls—crafted with 2.5D parallax depth, textured kinetic typography, and custom Foley sound design.",
+    featured: true,
+    order: 1,
+    homeFeaturedOrder: 1,
+  },
   {
     id: "short-01",
     title: "Understanding Autism",
@@ -37,7 +54,7 @@ export const projects: readonly Project[] = [
     description:
       "A talking-head edit focused on clear communication, readable captions, pacing, and storytelling.",
     order: 1,
-    homeFeaturedOrder: 2,
+    homeFeaturedOrder: 3,
   },
   {
     id: "short-02",
@@ -53,7 +70,7 @@ export const projects: readonly Project[] = [
     description:
       "A talking-head edit focused on growth mindset and problem solving, with kinetic captions, visual callouts, and clean pacing.",
     order: 2,
-    homeFeaturedOrder: 3,
+    homeFeaturedOrder: 4,
   },
   {
     id: "short-03",
@@ -69,7 +86,7 @@ export const projects: readonly Project[] = [
     description:
       "A high-contrast studio talking-head edit built around a strong opening hook, bold captions, and punchy short-form pacing.",
     order: 3,
-    homeFeaturedOrder: 4,
+    homeFeaturedOrder: 5,
   },
   {
     id: "motion-01",
@@ -84,8 +101,8 @@ export const projects: readonly Project[] = [
     software: [],
     description:
       "A fictional SaaS brand exploring typography, fluid transitions, and product-focused motion.",
-    order: 1,
-    homeFeaturedOrder: 1,
+    order: 2,
+    homeFeaturedOrder: 2,
   },
 ];
 
@@ -93,7 +110,12 @@ export type GalleryMedia = Pick<
   Project,
   "id" | "title" | "videoSrc" | "posterSrc" | "posterAlt" | "homeFeaturedOrder"
 > &
-  Partial<Pick<Project, "category" | "type" | "role" | "description">>;
+  Partial<
+    Pick<
+      Project,
+      "category" | "type" | "role" | "description" | "software" | "featured"
+    >
+  >;
 
 export const featuredShowreel: GalleryMedia & { videoSrc: string } = {
   id: SHOWREEL_CONFIG.id,
@@ -104,9 +126,9 @@ export const featuredShowreel: GalleryMedia & { videoSrc: string } = {
 };
 
 // Each pair is one Work gallery row. homeFeaturedOrder separately controls Home.
-export const motionGalleryProjects: readonly GalleryMedia[] = projects.filter(
-  (project) => project.category === "Motion Graphics",
-);
+export const motionGalleryProjects: readonly GalleryMedia[] = projects
+  .filter((project) => project.category === "Motion Graphics")
+  .sort((a, b) => a.order - b.order);
 
 export const homeFeaturedProjects = [
   featuredShowreel,

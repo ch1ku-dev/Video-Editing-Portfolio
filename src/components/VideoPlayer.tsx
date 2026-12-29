@@ -22,6 +22,7 @@ interface Props {
   videoAvailable: boolean;
   portrait?: boolean;
   fullscreenTarget?: RefObject<HTMLDivElement | null>;
+  autoPlay?: boolean;
 }
 
 function PlayerIcon({ name }: { name: "play" | "pause" | "muted" | "sound" }) {
@@ -68,17 +69,18 @@ export function VideoPlayer({
   videoAvailable,
   portrait = false,
   fullscreenTarget,
+  autoPlay = true,
 }: Props) {
   const expanded = Boolean(fullscreenTarget);
   const container = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const progress = useRef<HTMLInputElement>(null);
   const clock = useRef<HTMLOutputElement>(null);
-  const manuallyPaused = useRef(false);
+  const manuallyPaused = useRef(!expanded && !autoPlay);
   const visible = useRef(false);
   const manualPlayback = useRef(false);
   const reducedMotion = useRef(false);
-  const [nearby, setNearby] = useState(false);
+  const [nearby, setNearby] = useState(!autoPlay);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(!expanded);
   const [volume, setVolume] = useState(1);
@@ -285,9 +287,9 @@ export function VideoPlayer({
           <video
             ref={video}
             className="work-video"
-            src={expanded || nearby ? videoSrc : undefined}
-            poster={posterSrc}
-            preload={expanded || nearby ? "metadata" : "none"}
+            src={expanded || nearby || !autoPlay ? videoSrc : undefined}
+            poster={posterSrc || undefined}
+            preload="metadata"
             muted={muted}
             playsInline
             loop={!expanded}
@@ -352,7 +354,7 @@ export function VideoPlayer({
             className="work-controlButton"
             aria-label={`${playing ? "Pause" : "Play"} ${title}`}
             onClick={togglePlayback}
-            disabled={!expanded && !nearby}
+            disabled={!expanded && !nearby && autoPlay}
           >
             <PlayerIcon name={playing ? "pause" : "play"} />
           </button>

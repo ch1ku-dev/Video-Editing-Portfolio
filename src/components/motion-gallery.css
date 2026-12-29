@@ -89,6 +89,7 @@
   pointer-events: none;
 }
 
+.motion-preview-still,
 .motion-preview[data-playing],
 .motion-preview[data-scrubbing] {
   opacity: 1;
@@ -259,6 +260,27 @@
   font-size: clamp(15px, 1.5vw, 22px);
   font-weight: 600;
   line-height: 1.15;
+}
+
+.motion-tools {
+  display: block;
+  margin-top: 4px;
+  color: rgb(237 232 245 / 78%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.motion-badge-flagship {
+  border-color: rgb(245 242 249 / 38%);
+  letter-spacing: 0.14em;
+}
+
+[data-theme="dark"] .motion-badge-flagship {
+  border-color: rgba(229, 195, 141, 0.42);
+  background: rgba(14, 13, 12, 0.84);
+  color: #e5c38d;
 }
 
 .motion-tile-featured .motion-title {

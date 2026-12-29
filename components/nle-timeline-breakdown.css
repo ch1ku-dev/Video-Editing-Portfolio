@@ -87,8 +87,116 @@
 
 .nle-header-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.nle-seq-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(43, 58, 140, 0.16);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.nle-seq-btn {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.nle-seq-btn:hover {
+  color: #1a2456;
+}
+
+.nle-seq-btn[aria-pressed="true"] {
+  background: #2b3a8c;
+  color: #ffffff;
+}
+
+.nle-workspace-landscape {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 2.8vw, 28px);
+}
+
+.nle-workspace-landscape .nle-preview-shell {
+  width: 100%;
+  max-width: 760px;
+}
+
+.nle-viewport-landscape {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+}
+
+.nle-workspace-landscape .nle-grid {
+  grid-template-columns: minmax(190px, 260px) minmax(0, 1fr);
+}
+
+.nle-workspace-landscape .nle-track-name {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+[data-theme="dark"] .nle-seq-switcher {
+  border-color: rgba(200, 151, 101, 0.18);
+  background: #0e0d0c;
+}
+
+[data-theme="dark"] .nle-seq-btn {
+  color: #a39c90;
+}
+
+[data-theme="dark"] .nle-seq-btn:hover {
+  color: #e5e3db;
+}
+
+[data-theme="dark"] .nle-seq-btn[aria-pressed="true"] {
+  background: #c89765;
+  color: #12100e;
+}
+
+/* Dark V1 solo graceful dim when sequence has no separate raw file */
+.nle-viewport[data-solo="V1"][data-has-raw="false"] .nle-video-final {
+  filter: saturate(0.45) contrast(0.92);
+}
+
+/* Dark V3 safe zone adapts cleanly for 16:9 documentary */
+.nle-viewport-landscape .nle-safe-frame {
+  top: 10%;
+  bottom: 12%;
+  left: 6%;
+  right: 6%;
+  padding-bottom: 5%;
+}
+
+/* Keep adjacent wave tags cleanly positioned */
+@media (max-width: 900px) {
+  .nle-workspace-landscape .nle-grid {
+    grid-template-columns: minmax(112px, 142px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .nle-workspace-landscape .nle-grid {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
 }
 
 .nle-reset-btn {
@@ -818,12 +926,12 @@
   pointer-events: none;
 }
 
-/* Keep adjacent 13s SLASH and 15s WHOOSH badges cleanly separated */
-.nle-clip-a1 .nle-wave-tag:nth-of-type(1) {
+/* Keep adjacent 13s SLASH and 15s WHOOSH badges cleanly separated on Creator Short */
+.nle-card[data-sequence="creator-short"] .nle-clip-a1 .nle-wave-tag:nth-of-type(1) {
   transform: translateX(-85%);
 }
 
-.nle-clip-a1 .nle-wave-tag:nth-of-type(2) {
+.nle-card[data-sequence="creator-short"] .nle-clip-a1 .nle-wave-tag:nth-of-type(2) {
   transform: translateX(-12%);
 }
 

@@ -93,7 +93,8 @@ function MotionDialog({
         </header>
         <VideoPlayer
           title={item.title}
-          videoSrc={item.videoSrc}
+          videoSrc={item.posterAvailable ? item.videoSrc : `${item.videoSrc}#t=0.5`}
+          posterSrc={item.posterAvailable ? item.posterSrc : undefined}
           videoAvailable={item.videoAvailable}
           fullscreenTarget={panel}
         />
@@ -159,8 +160,13 @@ function MotionCard({
       {previewSrc && (
         <>
           <video
-            className="motion-preview"
-            preload="none"
+            className={
+              item.posterAvailable
+                ? "motion-preview"
+                : "motion-preview motion-preview-still"
+            }
+            src={item.posterAvailable ? undefined : `${previewSrc}#t=0.5`}
+            preload="metadata"
             muted
             loop
             playsInline
@@ -175,7 +181,12 @@ function MotionCard({
           </span>
         </>
       )}
-      {!showcase && shortForm?.featured && (
+      {!showcase && item.featured && (
+        <span className="motion-badge motion-badge-flagship">
+          FEATURED · FLAGSHIP
+        </span>
+      )}
+      {!showcase && !item.featured && shortForm?.featured && (
         <span className="motion-badge">Featured</span>
       )}
       {featured && <span className="motion-badge">★ FEATURED SHOWREEL</span>}
@@ -218,11 +229,18 @@ function MotionCard({
         <span className="motion-caption">
           <span>
             <span className="motion-label">
-              {featured ? "Showreel" : (item.category ?? "Motion Graphics")}
+              {featured
+                ? "Showreel"
+                : (item.type ?? item.category ?? "Motion Graphics")}
             </span>
             <span className="motion-title">{item.title}</span>
+            {item.featured && item.software && item.software.length > 0 && (
+              <span className="motion-tools">
+                {item.software.join(" · ")}
+              </span>
+            )}
           </span>
-          {featured && item.duration !== undefined && (
+          {item.duration !== undefined && (
             <span className="motion-duration">{formatTime(item.duration)}</span>
           )}
           {!item.videoAvailable && (
@@ -388,8 +406,9 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
 
       button.setAttribute("data-scrubbing", "");
       video.muted = true;
-      video.preload = "auto";
-      if (video.getAttribute("src") !== src) {
+      video.preload = "metadata";
+      const nextSrc = video.getAttribute("src");
+      if (!nextSrc || (nextSrc !== src && nextSrc !== `${src}#t=0.5`)) {
         video.src = src;
         video.load();
       }

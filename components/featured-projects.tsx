@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MotionGallery } from "@/src/components/MotionGallery";
 import { colorGradeComparisons } from "@/src/data/color-grades";
+import { readMp4Duration } from "@/src/data/mp4-duration";
 import { homeFeaturedProjects } from "@/src/data/projects";
 import { hasPublicAsset, withMediaAvailability } from "@/src/data/public-assets";
 import { ColorGradingFrame } from "./color-grading-frame";
@@ -10,7 +11,10 @@ import "./color-grading-showcase.css";
 
 export function FeaturedProjects() {
   const featured = homeFeaturedProjects
-    .map(withMediaAvailability)
+    .map((item) => ({
+      ...withMediaAvailability(item),
+      duration: item.videoSrc ? readMp4Duration(item.videoSrc) : undefined,
+    }))
     .filter(({ videoAvailable }) => videoAvailable)
     .slice(0, 4);
 
