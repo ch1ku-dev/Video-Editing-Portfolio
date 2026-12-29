@@ -13,6 +13,7 @@ export interface ColorGradeComparison {
   beforeLabel?: string;
   afterLabel?: string;
   aspectRatio?: string;
+  orientation?: "landscape" | "portrait";
   rawCrop?: BeforeAfterCrop;
 }
 
@@ -66,5 +67,20 @@ export const colorGradeComparisons: ColorGradeComparison[] = [
       width: 5472,
       height: 3648,
     },
+  },
+  {
+    id: "grade-03",
+    title: "Golden Canopy",
+    caption: "RAW Color Grade",
+    rawSrc: "/images/before-after/raw-03.jpg",
+    gradedSrc: "/images/before-after/graded-03.jpg",
+    rawAlt:
+      "Ungraded raw vertical frame of a woman in a flowing yellow dress twirling down a stone path beneath a green tree canopy",
+    gradedAlt:
+      "Color-graded vertical frame of the same woman in a golden dress with deep moody canopy shadows and warm dappled sunlight across the stone path",
+    beforeLabel: "RAW / LAYERS",
+    afterLabel: "FINAL GRADE",
+    aspectRatio: "2 / 3",
+    orientation: "portrait",
   },
 ];
