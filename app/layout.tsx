@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { CustomCursor } from "@/components/custom-cursor";
 import { Navbar } from "@/components/navbar";
 import { NoiseOverlay } from "@/components/noise-overlay";
+import { PixelRippleLayer } from "@/components/pixel-ripple-layer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteIntro } from "@/components/site-intro";
 import { THEME_INIT_SCRIPT } from "@/components/theme-config";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className={`min-h-full flex flex-col ${clashDisplay.variable} ${instrumentSerif.variable} ${generalSans.variable}`}
       >
         <UnifiedAsciiBackground />
+        <PixelRippleLayer />
         <SiteIntro />
         <a className="skip-link" href="#main">
           Skip to content
