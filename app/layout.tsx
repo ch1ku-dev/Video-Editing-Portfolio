@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     template: "%s | Soumen Mandal",
   },
   description:
-    "Video Editor & Motion Designer based in Kolkata, India. Crafting compelling visuals, seamless edits, and motion experiences that bring ideas to life.",
+    "Video Editor & Motion Designer crafting high-retention edits, documentary reels, and clean motion graphics.",
   icons: {
     icon: [{ url: "/logo.png", type: "image/png", sizes: "512x512" }],
     shortcut: "/logo.png",
@@ -56,13 +56,13 @@ export const metadata: Metadata = {
     siteName: "Soumen Mandal",
     title: "Soumen Mandal — Video Editor & Motion Designer",
     description:
-      "Video Editor & Motion Designer based in Kolkata, India. High-retention edits, 2.5D documentary storytelling, and crisp UI motion.",
+      "Video Editor & Motion Designer crafting high-retention edits, documentary reels, and clean motion graphics.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Soumen Mandal — Video Editor & Motion Designer",
     description:
-      "Video Editor & Motion Designer based in Kolkata, India. High-retention edits, 2.5D documentary storytelling, and crisp UI motion.",
+      "Video Editor & Motion Designer crafting high-retention edits, documentary reels, and clean motion graphics.",
   },
 };
 
