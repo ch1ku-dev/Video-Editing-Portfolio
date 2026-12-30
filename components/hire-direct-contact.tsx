@@ -1,8 +1,16 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { contact } from "@/src/data/site";
+import { contact, socialProfiles } from "@/src/data/site";
+import { WhatsAppIcon } from "./whatsapp-icon";
+
+const whatsappHref =
+  socialProfiles.whatsapp &&
+  URL.canParse(socialProfiles.whatsapp) &&
+  new URL(socialProfiles.whatsapp).protocol === "https:"
+    ? socialProfiles.whatsapp
+    : null;
 
 export function HireDirectContact() {
   const [copied, setCopied] = useState(false);
@@ -68,6 +76,24 @@ export function HireDirectContact() {
           )}
         </button>
       </div>
+      {whatsappHref && (
+        <a
+          className="hire-whatsapp-link"
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+        >
+          <WhatsAppIcon size={15} />
+          <span>Chat on WhatsApp</span>
+          <ArrowUpRight
+            className="hire-whatsapp-arrow"
+            size={13}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
+        </a>
+      )}
     </div>
   );
 }

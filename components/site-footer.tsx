@@ -76,7 +76,7 @@ export function SiteFooter() {
             <span className="footer-tick footer-tick-tl" aria-hidden="true" />
             <span className="footer-tick footer-tick-bl" aria-hidden="true" />
             <div>
-              <h2 className="footer-cell-label">Follow</h2>
+              <h2 className="footer-cell-label">Connect</h2>
               <FooterSocials />
             </div>
             {githubUrl && (
