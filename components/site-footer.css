@@ -265,50 +265,6 @@
   color: #3b499e;
 }
 
-.footer-github-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 6px 12px;
-  border: 1px solid var(--glass-control-border);
-  border-radius: 9999px;
-  background: var(--glass-control-bg);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
-  box-shadow: var(--glass-control-shadow);
-  color: var(--secondary);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  transition:
-    color 220ms ease,
-    border-color 220ms ease,
-    background-color 220ms ease,
-    box-shadow 220ms ease;
-}
-
-.footer-github-link svg {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-}
-
-.footer-github-link:is(:hover, :focus-visible) {
-  border-color: rgba(75, 91, 176, 0.34);
-  background: rgba(75, 91, 176, 0.09);
-  color: #4b5bb0;
-}
-
-@media (min-resolution: 2dppx) {
-  .footer-github-link {
-    border-width: 0.5px;
-  }
-}
-
 .footer-colophon {
   display: grid;
   justify-items: start;
@@ -429,8 +385,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .footer-cta-orb,
-  .footer-copied-badge,
-  .footer-github-link {
+  .footer-copied-badge {
     transition: none;
   }
 }
@@ -504,18 +459,6 @@
   border-color: rgba(213, 178, 136, 0.38);
   background: #24211c;
   color: #d5b288;
-}
-
-[data-theme="dark"] .footer-github-link {
-  border-color: rgba(181, 138, 92, 0.26);
-  background: rgba(181, 138, 92, 0.1);
-  color: #a39c90;
-}
-
-[data-theme="dark"] .footer-github-link:is(:hover, :focus-visible) {
-  border-color: rgba(200, 151, 101, 0.42);
-  background: rgba(200, 151, 101, 0.16);
-  color: #c89765;
 }
 
 [data-theme="dark"] .kinetic-wordmark,
