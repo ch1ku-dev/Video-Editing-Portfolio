@@ -35,8 +35,15 @@ export function PageMotion({
           ? playEntrance(entering, introExit, entranceStagger)
           : undefined;
 
+      const isMobileViewport = window.matchMedia(
+        "(max-width: 767px), (hover: none) and (pointer: coarse)",
+      ).matches;
+      const revealSelector = isMobileViewport
+        ? "[data-scroll-reveal], [data-scroll-reveal-mobile]"
+        : "[data-scroll-reveal]";
+
       const allSections = Array.from(
-        scope.querySelectorAll<HTMLElement>("[data-scroll-reveal]"),
+        scope.querySelectorAll<HTMLElement>(revealSelector),
       );
       const sections = alreadyVisible
         ? allSections.filter((section) => {
@@ -67,7 +74,7 @@ export function PageMotion({
             reveal(entry.target);
           });
         },
-        { threshold: 0.08 },
+        { threshold: isMobileViewport ? 0.04 : 0.08 },
       );
 
       let active = true;
@@ -82,7 +89,7 @@ export function PageMotion({
 
       function revealFocused(event: FocusEvent) {
         if (!(event.target instanceof Element)) return;
-        const section = event.target.closest("[data-scroll-reveal]");
+        const section = event.target.closest(revealSelector);
         if (!section || !scope?.contains(section)) return;
         observer.unobserve(section);
         reveal(section);

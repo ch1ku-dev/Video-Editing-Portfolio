@@ -1347,6 +1347,27 @@ html[data-theme="dark"] ::selection {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+
+  /* Mobile-only scroll reveal for additional section headings + GPU layer release */
+  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    :is([data-scroll-reveal], [data-scroll-reveal-mobile])[data-reveal-ready="true"] {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition:
+        opacity 520ms var(--motion-ease),
+        transform 520ms var(--motion-ease);
+    }
+
+    :is([data-scroll-reveal], [data-scroll-reveal-mobile])[data-reveal-ready="true"]:not([data-revealed="true"]) {
+      will-change: opacity, transform;
+    }
+
+    :is([data-scroll-reveal], [data-scroll-reveal-mobile])[data-reveal-ready="true"][data-revealed="true"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      will-change: auto;
+    }
+  }
 }
 
 .work-page .work-categoryHeader {

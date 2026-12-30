@@ -547,7 +547,7 @@ export function NleTimelineBreakdown() {
         <span className="nle-tick nle-tick-br" aria-hidden="true" />
 
         {/* Header Bar */}
-        <header className="nle-header">
+        <header className="nle-header" data-scroll-reveal-mobile>
           <div className="nle-title-group">
             <p className="nle-eyebrow">
               <span className="nle-eyebrow-rule" aria-hidden="true" />

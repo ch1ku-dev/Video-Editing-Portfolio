@@ -10,6 +10,8 @@ const WATERMARK_KOI_ALPHA = 0.42; // Subtle contrast on Home / Work / Info.
 const DENSITY_CHARS = [".", ":", "=", "+", "*", "%", "#", "@"] as const;
 const RIPPLE_CHARS = ["·", ":", "+", ":"] as const;
 const POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+const COARSE_POINTER_QUERY = "(hover: none), (pointer: coarse)";
+const MOBILE_FRAME_MS = 32; // ~30fps ambient pacing on mobile to save GPU/battery
 
 type Palette = {
   tile: string;
@@ -125,6 +127,7 @@ export function UnifiedAsciiBackground() {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia(POINTER_QUERY);
+    const coarsePointer = window.matchMedia(COARSE_POINTER_QUERY);
 
     // Offscreen pre-baked dot matrix (#F6F6FC + faint 10x10 · dots).
     const dotCanvas = document.createElement("canvas");
@@ -489,6 +492,7 @@ export function UnifiedAsciiBackground() {
       const targetKoi = getTargetKoiAlpha();
 
       if (dt > 0) {
+        const isCompact = coarsePointer.matches || width < 768;
         const fadeStep = 1 - Math.exp(-4.8 * dt);
         koiAlpha += (targetKoi - koiAlpha) * fadeStep;
         if (Math.abs(targetKoi - koiAlpha) < 0.004) koiAlpha = targetKoi;
@@ -639,8 +643,8 @@ export function UnifiedAsciiBackground() {
             }
 
             c.wakeTimer += dt;
-            const wakeInterval = width < 768 ? 0.22 : 0.14;
-            const maxWakeParticles = width < 768 ? 42 : 90;
+            const wakeInterval = isCompact ? 0.22 : 0.14;
+            const maxWakeParticles = isCompact ? 42 : 90;
             if (c.wakeTimer > wakeInterval) {
               c.wakeTimer = 0;
               const tEnd = c.history[c.history.length - 1];
@@ -784,6 +788,13 @@ export function UnifiedAsciiBackground() {
         return;
       }
 
+      if (prevTime && (coarsePointer.matches || width < 768)) {
+        if (now - prevTime < MOBILE_FRAME_MS) {
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+      }
+
       const dt = prevTime ? Math.min((now - prevTime) / 1000, 0.05) : 1 / 60;
       prevTime = now;
       drawScene(dt);
@@ -806,9 +817,20 @@ export function UnifiedAsciiBackground() {
     };
 
     const resize = () => {
-      width = Math.max(1, window.innerWidth);
-      height = Math.max(1, window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextWidth = Math.max(1, window.innerWidth);
+      const nextHeight = Math.max(1, window.innerHeight);
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (
+        creatures.length > 0 &&
+        nextWidth === width &&
+        nextHeight === height &&
+        nextDpr === dpr
+      ) {
+        return;
+      }
+      width = nextWidth;
+      height = nextHeight;
+      dpr = nextDpr;
       cols = Math.ceil(width / CELL);
       rows = Math.ceil(height / CELL);
 

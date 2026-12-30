@@ -130,6 +130,7 @@
   background: transparent;
   transform: translate3d(0, -50%, 0) translateX(-50%);
   cursor: ew-resize;
+  touch-action: pan-y;
   will-change: transform;
 }
 

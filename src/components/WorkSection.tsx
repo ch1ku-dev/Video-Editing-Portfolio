@@ -78,7 +78,7 @@ export function WorkSection() {
         <div className="work-categories">
           {motionProjects.length > 0 && (
             <section className="motion-projects" aria-labelledby="category-1">
-              <header className="work-categoryHeader">
+              <header className="work-categoryHeader" data-scroll-reveal-mobile>
                 <span className="work-categoryIndex" aria-hidden="true">
                   01
                 </span>
@@ -175,7 +175,7 @@ export function WorkSection() {
           />
           {shortFormProjects.length > 0 && (
             <section className="short-form" aria-labelledby="category-0">
-              <header className="work-categoryHeader">
+              <header className="work-categoryHeader" data-scroll-reveal-mobile>
                 <span className="work-categoryIndex" aria-hidden="true">
                   02
                 </span>

@@ -31,6 +31,7 @@ const INTERACTIVE_SELECTOR = [
   ".video-card",
   ".project-card",
   ".grade-slider",
+  ".ba-slider",
 ].join(",");
 
 interface PixelRipple {
@@ -181,11 +182,6 @@ export function PixelRippleLayer() {
       }
     };
 
-    const touchStarts = new Map<
-      number,
-      { startX: number; startY: number }
-    >();
-
     const spawnRippleAt = (clientX: number, clientY: number) => {
       const originCol = Math.round(clientX / CELL);
       const originRow = Math.round(clientY / CELL);
@@ -221,36 +217,12 @@ export function PixelRippleLayer() {
 
       if (event.pointerType === "touch") {
         if (!isEligibleTarget(event.target)) return;
-        touchStarts.set(event.pointerId, {
-          startX: event.clientX,
-          startY: event.clientY,
-        });
+        spawnRippleAt(event.clientX, event.clientY);
         return;
       }
 
       if (event.button !== 0 || !isEligibleTarget(event.target)) return;
       spawnRippleAt(event.clientX, event.clientY);
-    };
-
-    const onPointerUp = (event: PointerEvent) => {
-      if (event.pointerType !== "touch") return;
-      const start = touchStarts.get(event.pointerId);
-      touchStarts.delete(event.pointerId);
-      if (!start || reducedMotion.matches) return;
-
-      const moved = Math.hypot(
-        event.clientX - start.startX,
-        event.clientY - start.startY,
-      );
-      if (moved >= 10 || !isEligibleTarget(event.target)) return;
-
-      spawnRippleAt(event.clientX, event.clientY);
-    };
-
-    const onPointerCancel = (event: PointerEvent) => {
-      if (event.pointerType === "touch") {
-        touchStarts.delete(event.pointerId);
-      }
     };
 
     const unsubscribeTheme = subscribeToTheme((next) => {
@@ -260,7 +232,6 @@ export function PixelRippleLayer() {
     const onMotionChange = () => {
       if (reducedMotion.matches) {
         ripples = [];
-        touchStarts.clear();
         if (rafId) {
           window.cancelAnimationFrame(rafId);
           rafId = 0;
@@ -274,8 +245,6 @@ export function PixelRippleLayer() {
     resizeObserver.observe(document.documentElement);
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    window.addEventListener("pointerup", onPointerUp, { passive: true });
-    window.addEventListener("pointercancel", onPointerCancel, { passive: true });
     reducedMotion.addEventListener("change", onMotionChange);
 
     return () => {
@@ -285,8 +254,6 @@ export function PixelRippleLayer() {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerCancel);
       reducedMotion.removeEventListener("change", onMotionChange);
     };
   }, []);
