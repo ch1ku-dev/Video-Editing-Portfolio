@@ -5,7 +5,7 @@ export const contact = {
 
 // Replace null with the confirmed HTTPS profile URL to enable its footer link.
 export const socialProfiles: Record<
-  "instagram" | "fiverr" | "whatsapp" | "github",
+  "instagram" | "fiverr" | "whatsapp" | "github" | "discord",
   string | null
 > = {
   instagram: "https://www.instagram.com/urs_ch1ku/",
@@ -13,4 +13,5 @@ export const socialProfiles: Record<
   whatsapp:
     "https://wa.me/916295682265?text=Hi%20Soumen%2C%20I%20checked%20out%20your%20portfolio%20and%20want%20to%20discuss%20a%20project.",
   github: "https://github.com/ch1ku-dev",
+  discord: "https://discord.com/users/775684656623255612",
 };
