@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   },
   description:
     "Video Editor & Motion Designer based in Kolkata, India. Crafting compelling visuals, seamless edits, and motion experiences that bring ideas to life.",
+  icons: {
+    icon: [{ url: "/logo.png", type: "image/png", sizes: "512x512" }],
+    shortcut: "/logo.png",
+    apple: [{ url: "/logo.png", type: "image/png", sizes: "512x512" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
