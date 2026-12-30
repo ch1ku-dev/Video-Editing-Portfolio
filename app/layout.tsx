@@ -57,12 +57,21 @@ export const metadata: Metadata = {
     title: "Soumen Mandal — Video Editor & Motion Designer",
     description:
       "Video Editor & Motion Designer crafting high-retention edits, documentary reels, and clean motion graphics.",
+    images: [
+      {
+        url: "/og-image.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Soumen Mandal — Video Editor & Motion Designer",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Soumen Mandal — Video Editor & Motion Designer",
     description:
       "Video Editor & Motion Designer crafting high-retention edits, documentary reels, and clean motion graphics.",
+    images: ["/og-image.jpg"],
   },
 };
 
