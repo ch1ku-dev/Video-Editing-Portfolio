@@ -1,3 +1,27 @@
+.showreel-stage-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.showreel-stage-eyebrow {
+  margin: 0 0 10px;
+  color: var(--text-label);
+  font-size: clamp(10px, 1vw, 12px);
+  line-height: 1.4;
+  letter-spacing: 0.15em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.showreel-stage-status {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: clamp(12px, 0.95vw, 13px);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-align: left;
+}
+
 .showreel-stage {
   position: relative;
   display: block;

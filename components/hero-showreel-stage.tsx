@@ -61,40 +61,46 @@ export function HeroShowreelStage() {
 
   return (
     <>
-      <button
-        ref={stageRef}
-        type="button"
-        className="showreel-stage"
-        data-cursor="play"
-        aria-label={`Play ${SHOWREEL_CONFIG.title} with sound`}
-        aria-haspopup="dialog"
-        onClick={() => setLightboxOpen(true)}
-      >
-        <video
-          ref={videoRef}
-          className="showreel-stage-video"
-          src={SHOWREEL_CONFIG.src}
-          poster={SHOWREEL_CONFIG.posterSrc}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
+      <div className="showreel-stage-wrap">
+        <p className="showreel-stage-eyebrow">SHOWREEL — IN PROGRESS</p>
+        <button
+          ref={stageRef}
+          type="button"
+          className="showreel-stage"
+          data-cursor="play"
+          aria-label={`Play ${SHOWREEL_CONFIG.title} with sound`}
+          aria-haspopup="dialog"
+          onClick={() => setLightboxOpen(true)}
+        >
+          <video
+            ref={videoRef}
+            className="showreel-stage-video"
+            src={SHOWREEL_CONFIG.src}
+            poster={SHOWREEL_CONFIG.posterSrc}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+          />
 
-        <span className="showreel-stage-scrim" aria-hidden="true" />
+          <span className="showreel-stage-scrim" aria-hidden="true" />
 
-        {/* Calm stationary frosted pill (reveals cleanly on hover/focus with zero magnetic drift) */}
-        <span className="showreel-stage-pill" aria-hidden="true">
-          <span className="showreel-stage-pill-inner">
-            <span className="showreel-stage-badge">
-              <Play size={11} fill="currentColor" strokeWidth={0} />
+          {/* Calm stationary frosted pill (reveals cleanly on hover/focus with zero magnetic drift) */}
+          <span className="showreel-stage-pill" aria-hidden="true">
+            <span className="showreel-stage-pill-inner">
+              <span className="showreel-stage-badge">
+                <Play size={11} fill="currentColor" strokeWidth={0} />
+              </span>
+              <span className="showreel-stage-label">Play with sound</span>
             </span>
-            <span className="showreel-stage-label">Play with sound</span>
           </span>
-        </span>
-      </button>
+        </button>
+        <p className="showreel-stage-status">
+          Currently editing the full showreel — dropping soon.
+        </p>
+      </div>
 
       <ShowreelLightbox
         src={SHOWREEL_CONFIG.src}
