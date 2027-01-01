@@ -8,7 +8,7 @@ export const socialProfiles: Record<
   "instagram" | "fiverr" | "whatsapp" | "github" | "discord",
   string | null
 > = {
-  instagram: "https://www.instagram.com/urs_ch1ku/",
+  instagram: "https://www.instagram.com/soumen.archives",
   fiverr: "https://www.fiverr.com/soum3n",
   whatsapp:
     "https://wa.me/916295682265?text=Hi%20Soumen%2C%20I%20checked%20out%20your%20portfolio%20and%20want%20to%20discuss%20a%20project.",
